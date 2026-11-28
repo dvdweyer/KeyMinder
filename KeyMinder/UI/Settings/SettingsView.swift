@@ -197,6 +197,10 @@ final class SettingsModel {
         didSet { UserDefaults.standard.showConflictIndicator = showConflictIndicator }
     }
 
+    var editShortcutsNatively: Bool = UserDefaults.standard.editShortcutsNatively {
+        didSet { UserDefaults.standard.editShortcutsNatively = editShortcutsNatively }
+    }
+
     var wrapLongSections: Bool = UserDefaults.standard.wrapLongSections {
         didSet { UserDefaults.standard.wrapLongSections = wrapLongSections }
     }
@@ -1029,6 +1033,16 @@ private struct DeveloperSettingsBody: View {
                 Toggle("Show conflict indicator", isOn: $model.showConflictIndicator)
                 ExperimentalBadge()
             }
+
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Toggle("Edit shortcuts in the popup", isOn: $model.editShortcutsNatively)
+                ExperimentalBadge()
+            }
+
+            Text("Right-click a command to change its shortcut. KeyMinder saves it in the app’s settings, like the App Shortcuts in System Settings. Not available for sandboxed apps.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             Divider()
 

@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import AppKit
+import Security
+import os
+
+/// Reads and writes another app's `NSUserKeyEquivalents`, the same per-user setting
+/// System Settings › Keyboard › App Shortcuts uses.
+///
+/// Only for apps that aren't sandboxed: their preferences live in
+/// `~/Library/Preferences/<id>.plist`, which needs no permission. A sandboxed app
+/// reads its container's copy, which is TCC-protected; those fall back to the
+/// CustomShortcuts hand-off.
+enum UserKeyEquivalentStore {
+    static let preferenceKey = "NSUserKeyEquivalents"
+    /// Behind an experimental Settings toggle, off by default.
+    static var isEnabled: Bool { UserDefaults.standard.editShortcutsNatively }
+
+    /// The app's current dictionary, empty when it has none.
+    static func equivalents(for bundleID: String) -> [String: String] {
+        CFPreferencesCopyAppValue(preferenceKey as CFString, bundleID as CFString) as? [String: String] ?? [:]
+    }
+
+    /// The value KeyMinder (or System Settings) set for this menu item, if any.
+    static func value(for menuPathKey: String, bundleID: String) -> String? {
+        equivalents(for: bundleID)[menuPathKey]
+    }
+
+    /// Sets (`value != nil`) or removes the entry. Returns false when the
+    /// preferences couldn't be written.
+    @discardableResult
+    static func set(_ value: String?, for menuPathKey: String, bundleID: String) -> Bool {
+        let domain = bundleID as CFString
+        var dict = equivalents(for: bundleID)
+        dict[menuPathKey] = value
+        CFPreferencesSetValue(preferenceKey as CFString, dict.isEmpty ? nil : dict as CFDictionary,
+                              domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        guard CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
+            Logger.integration.error("Could not write \(preferenceKey, privacy: .public) for \(bundleID, privacy: .public)")
+            return false
+        }
+        if value != nil { registerWithSystemSettings(bundleID) }
+        return true
+    }
+
+    /// Adds the app to the list System Settings shows under App Shortcuts. Best effort:
+    /// `com.apple.universalaccess` may be protected, and the shortcut works without it.
+    private static func registerWithSystemSettings(_ bundleID: String) {
+        let domain = "com.apple.universalaccess" as CFString
+        let key = "com.apple.custommenu.apps" as CFString
+        var apps = CFPreferencesCopyValue(key, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] ?? []
+        guard !apps.contains(bundleID) else { return }
+        apps.append(bundleID)
+        CFPreferencesSetValue(key, apps as CFArray, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        if !CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) {
+            Logger.integration.info("Could not add \(bundleID, privacy: .public) to System Settings' App Shortcuts list")
+        }
+    }
+
+    // MARK: - Sandbox check
+
+    @MainActor private static var sandboxCache: [String: Bool] = [:]
+
+    /// True when KeyMinder can edit this app's shortcuts itself: it's installed
+    /// and not sandboxed. Read from the code signature, which needs no permission.
+    @MainActor
+    static func canEdit(bundleID: String) -> Bool {
+        if let cached = sandboxCache[bundleID] { return !cached }
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return false }
+        let sandboxed = isSandboxed(appAt: url) ?? true
+        sandboxCache[bundleID] = sandboxed
+        return !sandboxed
+    }
+
+    /// `nil` when the signature can't be read.
+    static func isSandboxed(appAt url: URL) -> Bool? {
+        var code: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code else { return nil }
+        var info: CFDictionary?
+        guard SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+              let dict = info as? [String: Any] else { return nil }
+        let entitlements = dict[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
+        return entitlements?["com.apple.security.app-sandbox"] as? Bool ?? false
+    }
+}
+
+extension UserDefaults {
+    private static let editShortcutsNativelyKey = "editShortcutsNatively"
+
+    /// Mac-local, not synced: it lets KeyMinder write into other apps' preferences.
+    var editShortcutsNatively: Bool {
+        get { bool(forKey: Self.editShortcutsNativelyKey) }
+        set { set(newValue, forKey: Self.editShortcutsNativelyKey) }
+    }
+}

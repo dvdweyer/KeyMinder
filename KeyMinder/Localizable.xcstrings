@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is used by “%@” · press again to use it" : {
+      "comment" : "Shown in a recording popup row. First: the key combination (e.g. ⇧⌘K). Second: the menu command that already uses it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is used by “%2$@” · press again to use it"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gehört zu „%2$@“ · erneut drücken, um es zu übernehmen"
+          }
+        }
+      }
+    },
     "Accessibility" : {
       "localizations" : {
         "ar" : {
@@ -446,6 +463,17 @@
         }
       }
     },
+    "Change Shortcut…" : {
+      "comment" : "Popup row context-menu item: record a new keyboard shortcut for a menu command.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenkürzel ändern…"
+          }
+        }
+      }
+    },
     "Copy Picture of Entire Screen" : {
       "localizations" : {
         "ar" : {
@@ -738,6 +766,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷貝所選區域的圖片"
+          }
+        }
+      }
+    },
+    "Edit shortcuts in the popup" : {
+      "comment" : "Settings toggle (experimental) for native shortcut editing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenkürzel im Popup bearbeiten"
           }
         }
       }
@@ -3265,6 +3304,28 @@
         }
       }
     },
+    "Restore Default Shortcut" : {
+      "comment" : "Popup row context-menu item: remove the user's custom shortcut so the app's own one applies again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard-Tastenkürzel wiederherstellen"
+          }
+        }
+      }
+    },
+    "Right-click a command to change its shortcut. KeyMinder saves it in the app’s settings, like the App Shortcuts in System Settings. Not available for sandboxed apps." : {
+      "comment" : "Caption under the 'Edit shortcuts in the popup' toggle.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicken Sie mit der rechten Maustaste auf einen Befehl, um sein Tastenkürzel zu ändern. KeyMinder sichert es in den Einstellungen der App, wie die App-Kurzbefehle in den Systemeinstellungen. Nicht für Apps in der Sandbox verfügbar."
+          }
+        }
+      }
+    },
     "Save Picture of Entire Screen" : {
       "localizations" : {
         "ar" : {
@@ -4149,6 +4210,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選取上一個輸入方式"
+          }
+        }
+      }
+    },
+    "Set Shortcut…" : {
+      "comment" : "Popup row context-menu item: record a keyboard shortcut for a menu command that has none.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastenkürzel festlegen…"
           }
         }
       }
@@ -6369,6 +6441,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切換到空間 10"
+          }
+        }
+      }
+    },
+    "The shortcut couldn’t be saved" : {
+      "comment" : "Shown in a recording popup row when writing the app's preferences failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tastenkürzel konnte nicht gesichert werden"
           }
         }
       }
@@ -9373,6 +9456,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存為 Markdown 檔案，或拷貝到剪貼板。"
+          }
+        }
+      }
+    },
+    "Type the new shortcut · Esc cancels" : {
+      "comment" : "Shown in a popup row while it records a shortcut. Keep it short; the row is narrow.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Tastenkürzel drücken · Esc bricht ab"
+          }
+        }
+      }
+    },
+    "Type the new shortcut · ⌫ restores the default" : {
+      "comment" : "Shown in a popup row while it records a shortcut for a command that already has a custom one. Keep it short.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Tastenkürzel drücken · ⌫ stellt den Standard her"
+          }
+        }
+      }
+    },
+    "Use ⌘, ⌃ or ⌥ with the key" : {
+      "comment" : "Shown in a recording popup row when the key pressed has no modifier.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste mit ⌘, ⌃ oder ⌥ kombinieren"
           }
         }
       }

@@ -57,6 +57,9 @@ final class PopupFilterModel {
 
     var selectedIndex: Int? = nil
 
+    /// The row recording a new shortcut, if any. Set by `PopupController`.
+    var recording: ShortcutRecording? = nil
+
     /// Cached flat list of visible shortcuts in column-layout order (left to right,
     /// top to bottom within each column). Defines the Tab navigation sequence.
     /// Recomputed once per query change; callers may read it multiple times for free.
@@ -335,6 +338,8 @@ struct PopupRootView: View {
     var onActivate: (Shortcut) -> Void = { _ in }
     /// Opens the shortcut in CustomShortcuts. `nil` when CustomShortcuts isn't installed.
     var onCustomize: ((Shortcut) -> Void)? = nil
+    /// Native editing for this app; `nil` when off or not possible.
+    var editor: NativeShortcutEditor? = nil
 
     var body: some View {
         Group {
@@ -366,7 +371,8 @@ struct PopupRootView: View {
     private func shortcutsView(_ app: AppShortcuts) -> some View {
         if let model, !app.isEmpty {
             FilterableShortcutsView(model: model, scrolls: scrolls, onActivate: onActivate,
-                                    onCustomize: onCustomize, onOpenSettings: onOpenSettings)
+                                    onCustomize: onCustomize, editor: editor,
+                                    onOpenSettings: onOpenSettings)
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -394,6 +400,7 @@ private struct FilterableShortcutsView: View {
     let scrolls: Bool
     let onActivate: (Shortcut) -> Void
     var onCustomize: ((Shortcut) -> Void)? = nil
+    var editor: NativeShortcutEditor? = nil
     var onOpenSettings: () -> Void = {}
     @FocusState private var searchFocused: Bool
     @State private var copied = false
@@ -474,6 +481,8 @@ private struct FilterableShortcutsView: View {
                                         selectedShortcutID: model.selectedShortcut?.id,
                                         onActivate: onActivate,
                                         onCustomize: onCustomize,
+                                        editor: editor,
+                                        recording: model.recording,
                                         onToggleFavourite: { model.toggleFavourite($0) })
                     }
                 }
@@ -678,6 +687,8 @@ struct MenuSectionView: View {
     var selectedShortcutID: UUID? = nil
     var onActivate: (Shortcut) -> Void = { _ in }
     var onCustomize: ((Shortcut) -> Void)? = nil
+    var editor: NativeShortcutEditor? = nil
+    var recording: ShortcutRecording? = nil
     var onToggleFavourite: (Shortcut) -> Void = { _ in }
 
     private func passesGate(_ shortcut: Shortcut) -> Bool {
@@ -789,6 +800,8 @@ struct MenuSectionView: View {
                                             isConflicted: !shortcut.keys.isEmpty && conflictingKeys.contains(shortcut.keys),
                                             onActivate: onActivate,
                                             onCustomize: onCustomize,
+                                            editor: editor,
+                                            recording: recording?.shortcutID == shortcut.id ? recording : nil,
                                             onToggleFavourite: { onToggleFavourite(shortcut) })
                             }
                         }
@@ -834,12 +847,20 @@ struct ShortcutRow: View {
     var isConflicted: Bool = false
     var onActivate: (Shortcut) -> Void = { _ in }
     var onCustomize: ((Shortcut) -> Void)? = nil
+    var editor: NativeShortcutEditor? = nil
+    /// Set while this row records a new shortcut.
+    var recording: ShortcutRecording? = nil
     var onToggleFavourite: () -> Void = {}
 
     @State private var hovered = false
 
+    private var editable: Bool { !dimmed && CustomShortcutsBridge.canEdit(shortcut) }
+
+    /// Native editing wins; the CustomShortcuts hand-off covers apps it can't edit.
+    private var nativeEditor: NativeShortcutEditor? { editable ? editor : nil }
+
     private var customizable: Bool {
-        onCustomize != nil && !dimmed && CustomShortcutsBridge.canEdit(shortcut)
+        onCustomize != nil && editable && editor == nil
     }
 
     private var clickable: Bool { shortcut.axElement != nil && !dimmed }
@@ -857,17 +878,26 @@ struct ShortcutRow: View {
                         .foregroundStyle(Theme.conflictAccent)
                         .help("This shortcut is assigned to multiple commands")
                 }
-                keysText(shortcut.keys)
+                keysText(recording.map { $0.preview.isEmpty ? "…" : $0.preview } ?? shortcut.keys)
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(dimmed ? Theme.fadedText : ThemeSettings.shared.keyAccent)
             }
             .frame(width: Theme.keyColumnWidth, alignment: .trailing)
-            Text(shortcut.title)
-                .font(.system(size: 12))
-                .foregroundStyle(dimmed ? Theme.fadedText : Color.primary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(shortcut.title)
+            if let recording {
+                recordingNote(recording.note)
+                    .font(.system(size: 11))
+                    .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.orange)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(shortcut.title)
+            } else {
+                Text(shortcut.title)
+                    .font(.system(size: 12))
+                    .foregroundStyle(dimmed ? Theme.fadedText : Color.primary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(shortcut.title)
+            }
             Spacer(minLength: 0)
             Button(action: onToggleFavourite) {
                 Image(systemName: isFavourite ? "star.fill" : "star")
@@ -887,9 +917,19 @@ struct ShortcutRow: View {
                     Color.primary.opacity(clickable && hovered ? 0.07 : 0)
                 )
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(ThemeSettings.shared.keyAccent, lineWidth: recording == nil ? 0 : 1)
+        )
         .onHover { hovered = $0 }
-        .onTapGesture { if clickable { onActivate(shortcut) } }
+        .onTapGesture { if clickable && recording == nil { onActivate(shortcut) } }
         .contextMenu {
+            if let nativeEditor {
+                Button(shortcut.keys.isEmpty ? "Set Shortcut…" : "Change Shortcut…") { nativeEditor.record(shortcut) }
+                if nativeEditor.isCustomized(shortcut) {
+                    Button("Restore Default Shortcut") { nativeEditor.restoreDefault(shortcut) }
+                }
+            }
             if customizable, let onCustomize {
                 Button("Change Shortcut in CustomShortcuts…") { onCustomize(shortcut) }
             }
@@ -909,6 +949,27 @@ struct ShortcutRow: View {
         }
         .accessibilityAction(named: Text("Change Shortcut in CustomShortcuts…")) {
             if customizable, let onCustomize { onCustomize(shortcut) }
+        }
+        .accessibilityAction(named: Text("Change Shortcut…")) {
+            nativeEditor?.record(shortcut)
+        }
+    }
+
+    @ViewBuilder
+    private func recordingNote(_ note: ShortcutRecording.Note) -> some View {
+        switch note {
+        case .prompt:
+            if nativeEditor?.isCustomized(shortcut) == true {
+                Text("Type the new shortcut · ⌫ restores the default")
+            } else {
+                Text("Type the new shortcut · Esc cancels")
+            }
+        case .needsModifier:
+            Text("Use ⌘, ⌃ or ⌥ with the key")
+        case .conflict(let keys, let title):
+            Text("\(keys) is used by “\(title)” · press again to use it")
+        case .failed:
+            Text("The shortcut couldn’t be saved")
         }
     }
 }

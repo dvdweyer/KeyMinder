@@ -401,7 +401,8 @@ final class PopupController {
             onOpenSettings: { [weak self] in self?.onOpenSettings() },
             onShowGuide: { [weak self] in self?.onShowGuide() },
             onActivate: { [weak self] shortcut in self?.activate(shortcut) },
-            onCustomize: customizeHandler(for: model)
+            onCustomize: customizeHandler(for: model),
+            editor: nativeEditor(for: model)
         )
     }
 
@@ -485,6 +486,10 @@ final class PopupController {
             matching: [.keyDown],
             handler: { [weak self] event in
                 guard let self else { return event }
+                if self.filterModel?.recording != nil {
+                    self.handleRecordingKey(event)
+                    return nil
+                }
                 switch event.keyCode {
                 case 53: // Esc
                     _ = self.handleEscape()
@@ -623,6 +628,96 @@ final class PopupController {
         }
     }
 
+    // MARK: - Native shortcut editing
+
+    /// The editor for the popup's app, or `nil` when native editing is off or the
+    /// app is sandboxed (its preferences are TCC-protected).
+    private func nativeEditor(for model: PopupFilterModel?) -> NativeShortcutEditor? {
+        guard UserKeyEquivalentStore.isEnabled, let model,
+              let bundleID = model.app.bundleIdentifier, !bundleID.isEmpty,
+              UserKeyEquivalentStore.canEdit(bundleID: bundleID) else { return nil }
+        return NativeShortcutEditor(
+            customizedKeys: Set(UserKeyEquivalentStore.equivalents(for: bundleID).keys),
+            record: { [weak self] shortcut in self?.startRecording(shortcut) },
+            restoreDefault: { [weak self] shortcut in self?.save(nil, for: shortcut) }
+        )
+    }
+
+    private func startRecording(_ shortcut: Shortcut) {
+        guard let model = filterModel else { return }
+        model.disambiguation = nil
+        model.recording = ShortcutRecording(shortcutID: shortcut.id)
+        // Keys must reach the local monitor, not the frontmost app.
+        panel?.makeKey()
+    }
+
+    private func recordingShortcut(_ model: PopupFilterModel) -> Shortcut? {
+        guard let id = model.recording?.shortcutID else { return nil }
+        return model.app.sections.lazy.flatMap(\.shortcuts).first { $0.id == id }
+    }
+
+    /// Every key press while a row records lands here and is swallowed.
+    private func handleRecordingKey(_ event: NSEvent) {
+        guard let model = filterModel, var state = model.recording,
+              let shortcut = recordingShortcut(model) else {
+            filterModel?.recording = nil
+            return
+        }
+        switch UserKeyEquivalent.action(for: event) {
+        case .cancel:
+            model.recording = nil
+        case .clear:
+            let key = UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title)
+            if let bundleID = model.app.bundleIdentifier,
+               UserKeyEquivalentStore.value(for: key, bundleID: bundleID) != nil {
+                save(nil, for: shortcut)
+            } else {
+                model.recording = nil
+            }
+        case .invalid:
+            state.note = .needsModifier
+            state.pendingValue = nil
+            model.recording = state
+        case .record(let value):
+            guard let display = SystemShortcutsProvider.formatUserKeyEquivalent(value) else { return }
+            if display == shortcut.keys {
+                model.recording = nil
+                return
+            }
+            if state.pendingValue != value, let other = conflict(for: display, excluding: shortcut, in: model) {
+                state.note = .conflict(keys: display, title: other.title)
+                state.pendingValue = value
+                model.recording = state
+                return
+            }
+            save(value, for: shortcut)
+        }
+    }
+
+    /// Another command in this app (menus the popup hides included) that already uses `keys`.
+    private func conflict(for keys: String, excluding shortcut: Shortcut, in model: PopupFilterModel) -> Shortcut? {
+        let all = model.app.sections.flatMap(\.shortcuts) + ignoredMenuShortcuts
+        return all.first { $0.id != shortcut.id && !$0.isDisabled && !$0.isSeparator && $0.keys == keys }
+    }
+
+    /// Writes (or with `nil` removes) the shortcut, then closes the popup so the
+    /// next one scrapes the app again.
+    private func save(_ value: String?, for shortcut: Shortcut) {
+        guard let model = filterModel, let bundleID = model.app.bundleIdentifier else { return }
+        let key = UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title)
+        guard UserKeyEquivalentStore.set(value, for: key, bundleID: bundleID) else {
+            if var state = model.recording {
+                state.note = .failed
+                state.pendingValue = nil
+                model.recording = state
+            }
+            return
+        }
+        model.recording = nil
+        hide()
+        onCustomShortcutRequested()
+    }
+
     /// Dismisses the popup and fires the AX press action for `shortcut`.
     private func activate(_ shortcut: Shortcut) {
         let element = shortcut.axElement
@@ -650,6 +745,10 @@ final class PopupController {
     /// modifier filter, then favourites filter, then dismiss.
     @discardableResult
     private func handleEscape() -> Bool {
+        if let filterModel, filterModel.recording != nil {
+            filterModel.recording = nil
+            return true
+        }
         if let filterModel, filterModel.disambiguation != nil {
             withAnimation { filterModel.disambiguation = nil }
             return true
@@ -672,8 +771,23 @@ final class PopupController {
 
     /// Updates `filterModel.heldModifiers` to reflect which modifier keys are
     /// currently pressed, as reported by a `flagsChanged` event.
+    private static func modifierPreview(_ flags: NSEvent.ModifierFlags) -> String {
+        var result = ""
+        if flags.contains(.control) { result += "⌃" }
+        if flags.contains(.option)  { result += "⌥" }
+        if flags.contains(.shift)   { result += "⇧" }
+        if flags.contains(.command) { result += "⌘" }
+        return result
+    }
+
     private func handleFlagsChanged(_ event: NSEvent) {
         guard let filterModel else { return }
+        // While recording, held modifiers preview the new shortcut instead of filtering.
+        if var state = filterModel.recording {
+            state.preview = Self.modifierPreview(event.modifierFlags)
+            filterModel.recording = state
+            return
+        }
         filterModel.heldModifiers = Self.extractModifiers(from: event.modifierFlags)
     }
 
