@@ -6,6 +6,22 @@
         <language>en</language>
         <!-- Items are populated by generate_appcast during the release pipeline. -->
         <item>
+            <title>1.0.233</title>
+            <pubDate>Sun, 29 Nov 2026 08:48:26 +0900</pubDate>
+            <sparkle:channel>alpha</sparkle:channel>
+            <sparkle:version>622</sparkle:version>
+            <sparkle:shortVersionString>1.0.233</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<ul>
+<li><strong>Fixed:</strong> name the conflicting commands in the conflict tooltip</li>
+<li><strong>New:</strong> edit sandboxed apps&#x27; shortcuts with opt-in Full Disk Access</li>
+<li><strong>New:</strong> offer to relaunch the app after a native shortcut change</li>
+<li><strong>New:</strong> edit shortcuts natively in the popup (experimental)</li>
+</ul>
+]]></description>
+            <enclosure url="https://keyminder.app/KeyMinder_1.0.233.zip" length="4636569" type="application/octet-stream" sparkle:edSignature="roAbUGmoh4MBEDoeHK1ncVqkp1kdzYKVP+B93or7519x5pRpC2O9JPr3uw5KhsQk4KJHPrhw42ip5qY+wnNEDA=="/>
+        </item>
+        <item>
             <title>1.0.232</title>
             <pubDate>Sat, 28 Nov 2026 19:05:30 +0900</pubDate>
             <sparkle:channel>beta</sparkle:channel>
@@ -20,6 +36,7 @@
 </ul>
 ]]></description>
             <enclosure url="https://keyminder.app/KeyMinder_1.0.232.zip" length="4543989" type="application/octet-stream" sparkle:edSignature="fVd9roAC0hjGS8/ZFokv29RugRnP+FqtAV3tukC23dHwwg9xdh6EmQ7IhoN1otiuJNMqyK3s6aInFGahqG76Cg=="/>
+            <sparkle:minimumAutoupdateVersion>622</sparkle:minimumAutoupdateVersion>
         </item>
         <item>
             <title>1.0.232</title>
