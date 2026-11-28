@@ -20,8 +20,10 @@ struct ShortcutRecording: Equatable {
 }
 
 /// Native shortcut editing for the app shown in the popup. `nil` on the views when
-/// the feature is off or the app can't be edited (sandboxed, no bundle ID).
+/// the feature is off or the app can't be edited (no bundle ID, unreadable signature).
 struct NativeShortcutEditor {
+    /// Sandboxed app without Full Disk Access: "Set Shortcut…" explains instead of recording.
+    let needsFullDiskAccess: Bool
     /// `NSUserKeyEquivalents` keys the app already has.
     let customizedKeys: Set<String>
     let record: (Shortcut) -> Void

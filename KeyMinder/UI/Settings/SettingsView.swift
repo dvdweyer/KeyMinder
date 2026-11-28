@@ -792,6 +792,29 @@ private struct PopupSettingsBody: View {
     }
 }
 
+// MARK: - FullDiskAccessRow
+
+/// Full Disk Access state for native shortcut editing, re-read whenever the row appears.
+private struct FullDiskAccessRow: View {
+    @State private var granted = FullDiskAccess.isGranted
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: granted ? "checkmark.circle.fill" : "lock.circle")
+                .foregroundStyle(granted ? Color.green : Color.secondary)
+            Text(granted ? "Full Disk Access granted" : "No Full Disk Access (sandboxed apps can’t be edited)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            if !granted {
+                Button("Open Settings…") { FullDiskAccess.openSettings() }
+                    .controlSize(.small)
+            }
+        }
+        .onAppear { granted = FullDiskAccess.isGranted }
+    }
+}
+
 // MARK: - ExperimentalBadge
 
 private struct ExperimentalBadge: View {
@@ -1039,10 +1062,15 @@ private struct DeveloperSettingsBody: View {
                 ExperimentalBadge()
             }
 
-            Text("Right-click a command to change its shortcut. KeyMinder saves it in the app’s settings, like the App Shortcuts in System Settings. Not available for sandboxed apps.")
+            Text("Right-click a command to change its shortcut. KeyMinder saves it in the app’s settings, like the App Shortcuts in System Settings. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if model.editShortcutsNatively {
+                FullDiskAccessRow()
+                    .padding(.leading, 20)
+            }
 
             Divider()
 

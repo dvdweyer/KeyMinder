@@ -631,16 +631,30 @@ final class PopupController {
     // MARK: - Native shortcut editing
 
     /// The editor for the popup's app, or `nil` when native editing is off or the
-    /// app is sandboxed (its preferences are TCC-protected).
+    /// app can't be edited. A sandboxed app without Full Disk Access gets an editor
+    /// whose "Set Shortcut…" explains how to grant it.
     private func nativeEditor(for model: PopupFilterModel?) -> NativeShortcutEditor? {
         guard UserKeyEquivalentStore.isEnabled, let model,
-              let bundleID = model.app.bundleIdentifier, !bundleID.isEmpty,
-              UserKeyEquivalentStore.canEdit(bundleID: bundleID) else { return nil }
-        return NativeShortcutEditor(
-            customizedKeys: Set(UserKeyEquivalentStore.equivalents(for: bundleID).keys),
-            record: { [weak self] shortcut in self?.startRecording(shortcut) },
-            restoreDefault: { [weak self] shortcut in self?.save(nil, for: shortcut) }
-        )
+              let bundleID = model.app.bundleIdentifier, !bundleID.isEmpty else { return nil }
+        let appName = model.app.appName
+        switch UserKeyEquivalentStore.access(bundleID: bundleID) {
+        case .unavailable:
+            return nil
+        case .needsFullDiskAccess:
+            let explain: (Shortcut) -> Void = { [weak self] _ in
+                self?.hide()
+                Task { FullDiskAccess.explain(appName: appName) }
+            }
+            return NativeShortcutEditor(needsFullDiskAccess: true, customizedKeys: [],
+                                        record: explain, restoreDefault: explain)
+        case .writable:
+            return NativeShortcutEditor(
+                needsFullDiskAccess: false,
+                customizedKeys: Set(UserKeyEquivalentStore.equivalents(for: bundleID).keys),
+                record: { [weak self] shortcut in self?.startRecording(shortcut) },
+                restoreDefault: { [weak self] shortcut in self?.save(nil, for: shortcut) }
+            )
+        }
     }
 
     private func startRecording(_ shortcut: Shortcut) {

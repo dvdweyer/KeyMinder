@@ -1,19 +1,306 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is sandboxed, so its shortcuts are stored in a protected folder. To change them, add KeyMinder under Full Disk Access in System Settings › Privacy & Security, then quit and reopen KeyMinder when asked. KeyMinder only uses this access to write the shortcuts you set." : {
+      "comment" : "Alert text. %@ is the app name. 'Full Disk Access' and 'Privacy & Security' are macOS System Settings names; use the macOS wording.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ يعمل في بيئة معزولة (Sandbox)، لذا تُحفظ اختصاراته في مجلد محمي. لتغييرها، أضف KeyMinder ضمن الوصول الكامل إلى القرص في إعدادات النظام › الخصوصية والأمن، ثم أنهِ KeyMinder وأعد فتحه عندما يُطلب منك ذلك. يستخدم KeyMinder هذا الوصول فقط لحفظ الاختصارات التي تعيّنها."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ স্যান্ডবক্সে চলে, তাই এর শর্টকাটগুলো একটি সুরক্ষিত ফোল্ডারে থাকে। এগুলো বদলাতে System Settings › Privacy & Security-এ Full Disk Access-এর অধীনে KeyMinder যোগ করুন, তারপর জিজ্ঞাসা করা হলে KeyMinder বন্ধ করে আবার খুলুন। KeyMinder এই অ্যাক্সেস শুধু আপনার সেট করা শর্টকাটগুলো সংরক্ষণ করতে ব্যবহার করে।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kører i en sandkasse, så dets genveje gemmes i en beskyttet mappe. For at ændre dem skal du tilføje KeyMinder under Fuld diskadgang i Systemindstillinger › Anonymitet & sikkerhed og derefter afslutte og genåbne KeyMinder, når du bliver spurgt. KeyMinder bruger kun denne adgang til at gemme de genveje, du indstiller."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ läuft in einer Sandbox, daher liegen seine Tastenkürzel in einem geschützten Ordner. Um sie zu ändern, fügen Sie KeyMinder in den Systemeinstellungen unter Datenschutz & Sicherheit › Festplattenvollzugriff hinzu und beenden und öffnen KeyMinder neu, wenn Sie gefragt werden. KeyMinder nutzt diesen Zugriff nur, um die Tastenkürzel zu sichern, die Sie festlegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se ejecuta en un entorno aislado (sandbox), así que sus atajos se guardan en una carpeta protegida. Para cambiarlos, añade KeyMinder en Acceso total al disco en Ajustes del Sistema › Privacidad y seguridad, y luego cierra y vuelve a abrir KeyMinder cuando se te pida. KeyMinder solo usa este acceso para guardar los atajos que definas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ toimii hiekkalaatikossa, joten sen pikakuvakkeet tallennetaan suojattuun kansioon. Jos haluat muuttaa niitä, lisää KeyMinder kohtaan Täysi levyn käyttöoikeus kohdassa Järjestelmäasetukset › Tietosuoja ja suojaus ja lopeta ja avaa KeyMinder uudelleen, kun sitä pyydetään. KeyMinder käyttää tätä oikeutta vain asettamiesi pikakuvakkeiden tallentamiseen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est sandboxé : ses raccourcis sont stockés dans un dossier protégé. Pour les modifier, ajoutez KeyMinder sous Accès complet au disque dans Réglages Système › Confidentialité et sécurité, puis quittez et rouvrez KeyMinder lorsque cela vous est demandé. KeyMinder utilise cet accès uniquement pour enregistrer les raccourcis que vous définissez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ פועל בארגז חול, ולכן קיצורי הדרך שלו נשמרים בתיקייה מוגנת. כדי לשנות אותם, הוסף את KeyMinder תחת ’גישה מלאה לדיסק‘ ב’הגדרות המערכת‘ › ’פרטיות ואבטחה‘, ולאחר מכן צא מ‑KeyMinder ופתח אותו מחדש כשתתבקש. KeyMinder משתמש בגישה זו רק כדי לשמור את קיצורי הדרך שאתה מגדיר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ सैंडबॉक्स में चलता है, इसलिए इसके शॉर्टकट एक सुरक्षित फ़ोल्डर में रखे जाते हैं। इन्हें बदलने के लिए सिस्टम सेटिंग्ज़ › गोपनीयता और सुरक्षा में पूर्ण डिस्क ऐक्सेस के अंतर्गत KeyMinder जोड़ें, फिर पूछे जाने पर KeyMinder को बंद करके दोबारा खोलें। KeyMinder इस ऐक्सेस का उपयोग केवल आपके सेट किए गए शॉर्टकट सहेजने के लिए करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ berjalan di sandbox, jadi pintasannya disimpan di folder yang dilindungi. Untuk mengubahnya, tambahkan KeyMinder di Akses Disk Penuh pada Pengaturan Sistem › Privasi & Keamanan, lalu keluar dan buka kembali KeyMinder saat diminta. KeyMinder hanya menggunakan akses ini untuk menyimpan pintasan yang Anda atur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è in sandbox, quindi le sue scorciatoie sono salvate in una cartella protetta. Per modificarle, aggiungi KeyMinder in Accesso completo al disco in Impostazioni di Sistema › Privacy e sicurezza, poi esci e riapri KeyMinder quando richiesto. KeyMinder usa questo accesso solo per salvare le scorciatoie che imposti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はサンドボックス内で動作するため、ショートカットは保護されたフォルダに保存されています。変更するには、「システム設定」›「プライバシーとセキュリティ」の「フルディスクアクセス」にKeyMinderを追加し、確認されたらKeyMinderを終了して再度開いてください。KeyMinderはこのアクセスを、設定したショートカットの保存にのみ使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@은(는) 샌드박스에서 실행되므로 단축키가 보호된 폴더에 저장됩니다. 변경하려면 시스템 설정 › 개인정보 보호 및 보안의 전체 디스크 접근 권한에 KeyMinder를 추가한 다음, 요청이 있을 때 KeyMinder를 종료하고 다시 여세요. KeyMinder는 이 권한을 설정한 단축키를 저장하는 데에만 사용합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kjører i en sandkasse, så snarveiene lagres i en beskyttet mappe. For å endre dem legger du til KeyMinder under Full disktilgang i Systeminnstillinger › Personvern og sikkerhet, og avslutter og åpner KeyMinder igjen når du blir spurt. KeyMinder bruker bare denne tilgangen til å lagre snarveiene du angir."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ draait in een sandbox, dus de sneltoetsen worden in een beveiligde map bewaard. Om ze te wijzigen, voeg je KeyMinder toe onder Volledige schijftoegang in Systeeminstellingen › Privacy en beveiliging. Stop daarna KeyMinder en open het opnieuw wanneer daarom wordt gevraagd. KeyMinder gebruikt deze toegang alleen om de sneltoetsen te bewaren die je instelt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ działa w piaskownicy, więc jego skróty są przechowywane w chronionym folderze. Aby je zmienić, dodaj KeyMinder w sekcji Pełny dostęp do dysku w Ustawieniach systemowych › Prywatność i ochrona, a następnie zakończ i ponownie otwórz KeyMinder, gdy pojawi się taka prośba. KeyMinder używa tego dostępu wyłącznie do zapisywania ustawionych przez Ciebie skrótów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ é executado em sandbox, então seus atalhos ficam em uma pasta protegida. Para alterá-los, adicione o KeyMinder em Acesso Total ao Disco em Ajustes do Sistema › Privacidade e Segurança e, em seguida, encerre e reabra o KeyMinder quando solicitado. O KeyMinder usa esse acesso apenas para salvar os atalhos que você definir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ работает в песочнице, поэтому его горячие клавиши хранятся в защищённой папке. Чтобы изменить их, добавьте KeyMinder в раздел «Полный доступ к диску» в «Системных настройках» › «Конфиденциальность и безопасность», затем закройте и снова откройте KeyMinder, когда появится запрос. KeyMinder использует этот доступ только для сохранения заданных вами горячих клавиш."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ körs i en sandlåda, så dess genvägar sparas i en skyddad mapp. För att ändra dem lägger du till KeyMinder under Fullständig skivåtkomst i Systeminställningar › Integritet och säkerhet och avslutar och öppnar sedan KeyMinder igen när du blir ombedd. KeyMinder använder bara den här åtkomsten för att spara genvägarna du ställer in."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ทำงานในแซนด์บ็อกซ์ แป้นลัดของแอปจึงถูกเก็บไว้ในโฟลเดอร์ที่มีการป้องกัน หากต้องการเปลี่ยน ให้เพิ่ม KeyMinder ในส่วนการเข้าถึงดิสก์เต็มรูปแบบใน การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย แล้วออกและเปิด KeyMinder ใหม่เมื่อระบบถาม KeyMinder ใช้สิทธิ์นี้เพื่อบันทึกแป้นลัดที่คุณตั้งค่าเท่านั้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sanal alanda çalışır, bu yüzden kısayolları korumalı bir klasörde saklanır. Bunları değiştirmek için Sistem Ayarları › Gizlilik ve Güvenlik bölümünde Tam Disk Erişimi altına KeyMinder'ı ekleyin, ardından sorulduğunda KeyMinder'dan çıkıp yeniden açın. KeyMinder bu erişimi yalnızca ayarladığınız kısayolları kaydetmek için kullanır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ chạy trong sandbox, vì vậy phím tắt của ứng dụng được lưu trong một thư mục được bảo vệ. Để thay đổi, hãy thêm KeyMinder vào mục Truy cập toàn bộ ổ đĩa trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật, sau đó thoát và mở lại KeyMinder khi được hỏi. KeyMinder chỉ dùng quyền này để lưu các phím tắt bạn đặt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”运行在沙盒中，因此其快捷键存储在受保护的文件夹中。要更改它们，请在“系统设置”›“隐私与安全性”的“完全磁盘访问权限”中添加 KeyMinder，然后在系统询问时退出并重新打开 KeyMinder。KeyMinder 仅使用此权限来存储你设置的快捷键。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」在沙盒中執行，因此其快捷鍵儲存在受保護的檔案夾中。若要更改，請在「系統設定」›「隱私權與安全性」的「完整磁碟取用權限」中加入 KeyMinder，然後在系統詢問時結束並重新打開 KeyMinder。KeyMinder 只會使用此權限來儲存你設定的快捷鍵。"
+          }
+        }
+      }
+    },
     "%@ is used by “%@” · press again to use it" : {
       "comment" : "Shown in a recording popup row. First: the key combination (e.g. ⇧⌘K). Second: the menu command that already uses it.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ is used by “%2$@” · press again to use it"
+            "value" : "%1$@ مستخدم بواسطة «%2$@» · اضغط مرة أخرى لاستخدامه"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” ব্যবহার করছে · ব্যবহার করতে আবার চাপুন"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bruges af “%2$@” · tryk igen for at bruge den"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ gehört zu „%2$@“ · erneut drücken, um es zu übernehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is used by “%2$@” · press again to use it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lo usa “%2$@” · pulsa de nuevo para usarlo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ on komennon ”%2$@” käytössä · paina uudelleen käyttääksesi sitä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ est utilisé par « %2$@ » · appuyez à nouveau pour l’utiliser"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ בשימוש על ידי ”%2$@“ · לחץ שוב כדי להשתמש בו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” द्वारा उपयोग में है · उपयोग करने के लिए फिर से दबाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ digunakan oleh “%2$@” · tekan lagi untuk menggunakannya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ è usata da “%2$@” · premi di nuovo per usarla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@は「%2$@」で使用されています · もう一度押すと使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@은(는) ‘%2$@’에서 사용 중 · 사용하려면 다시 누르세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ brukes av «%2$@» · trykk igjen for å bruke den"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wordt gebruikt door ‘%2$@’ · druk nogmaals om hem te gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ jest używany przez „%2$@” · naciśnij ponownie, aby go użyć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ é usado por “%2$@” · pressione novamente para usá-lo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ используется командой «%2$@» · нажмите ещё раз, чтобы использовать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ används av ”%2$@” · tryck igen för att använda den"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ถูกใช้โดย “%2$@” · กดอีกครั้งเพื่อใช้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” tarafından kullanılıyor · kullanmak için yeniden basın"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ đang được dùng bởi “%2$@” · nhấn lại để dùng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 已被“%2$@”使用 · 再按一次以使用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 已被「%2$@」使用 · 再按一次以使用"
           }
         }
       }
@@ -162,6 +449,155 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輔助使用"
+          }
+        }
+      }
+    },
+    "Allow Full Disk Access?" : {
+      "comment" : "Alert title when the user tries to edit a sandboxed app's shortcut without Full Disk Access.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول الكامل إلى القرص؟"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Disk Access দেবেন?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad fuld diskadgang?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Festplattenvollzugriff erlauben?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Permitir el acceso total al disco?"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sallitaanko täysi levyn käyttöoikeus?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’accès complet au disque ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לאפשר גישה מלאה לדיסק?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण डिस्क ऐक्सेस की अनुमति दें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan Akses Disk Penuh?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentire l’accesso completo al disco?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルディスクアクセスを許可しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 디스크 접근 권한을 허용하시겠습니까?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du tillate full disktilgang?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volledige schijftoegang toestaan?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwolić na pełny dostęp do dysku?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir Acesso Total ao Disco?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить полный доступ к диску?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåta fullständig skivåtkomst?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตการเข้าถึงดิสก์เต็มรูปแบบไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam Disk Erişimine izin verilsin mi?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép truy cập toàn bộ ổ đĩa?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许完全磁盘访问权限？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要允許完整磁碟取用權限嗎？"
           }
         }
       }
@@ -466,10 +902,148 @@
     "Change Shortcut…" : {
       "comment" : "Popup row context-menu item: record a new keyboard shortcut for a menu command.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير الاختصار…"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শর্টকাট পরিবর্তন করুন…"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skift genvej…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tastenkürzel ändern…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar atajo…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muuta pikakuvaketta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le raccourci…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שנה קיצור דרך…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शॉर्टकट बदलें…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubah Pintasan…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica scorciatoia…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットを変更…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단축키 변경…"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endre snarvei…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig sneltoets…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień skrót…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar Atalho…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить горячую клавишу…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändra genväg…"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปลี่ยนแป้นลัด…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayolu Değiştir…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi phím tắt…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改快捷键…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改快捷鍵…"
           }
         }
       }
@@ -773,10 +1347,297 @@
     "Edit shortcuts in the popup" : {
       "comment" : "Settings toggle (experimental) for native shortcut editing.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل الاختصارات في النافذة المنبثقة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পপআপে শর্টকাট সম্পাদনা করুন"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger genveje i pop op-vinduet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tastenkürzel im Popup bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar atajos en la ventana emergente"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muokkaa pikakuvakkeita ponnahdusikkunassa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les raccourcis dans le popup"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ערוך קיצורי דרך בחלון הקופץ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पॉपअप में शॉर्टकट संपादित करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit pintasan di popup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica le scorciatoie nel popup"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポップアップでショートカットを編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팝업에서 단축키 편집"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger snarveier i popup-vinduet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sneltoetsen bewerken in het pop-upvenster"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj skróty w oknie podręcznym"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar atalhos no popup"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменять горячие клавиши во всплывающем окне"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redigera genvägar i popupfönstret"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แก้ไขแป้นลัดในป๊อปอัป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayolları açılır pencerede düzenle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa phím tắt trong cửa sổ bật lên"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在弹出窗口中编辑快捷键"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在彈出視窗中編輯快捷鍵"
+          }
+        }
+      }
+    },
+    "Full Disk Access granted" : {
+      "comment" : "Settings status line for native shortcut editing.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم منح الوصول الكامل إلى القرص"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Disk Access দেওয়া আছে"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuld diskadgang givet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Festplattenvollzugriff erteilt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso total al disco concedido"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Täysi levyn käyttöoikeus myönnetty"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès complet au disque accordé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ניתנה גישה מלאה לדיסק"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण डिस्क ऐक्सेस दी गई है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses Disk Penuh diberikan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso completo al disco concesso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルディスクアクセスが許可されています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 디스크 접근 권한 허용됨"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full disktilgang er gitt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volledige schijftoegang verleend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyznano pełny dostęp do dysku"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso Total ao Disco concedido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полный доступ к диску предоставлен"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fullständig skivåtkomst beviljad"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ได้รับการเข้าถึงดิสก์เต็มรูปแบบแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam Disk Erişimi verildi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cấp quyền truy cập toàn bộ ổ đĩa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已授予完全磁盘访问权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已給予完整磁碟取用權限"
           }
         }
       }
@@ -3155,6 +4016,304 @@
         }
       }
     },
+    "No Full Disk Access (sandboxed apps can’t be edited)" : {
+      "comment" : "Settings status line for native shortcut editing.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد وصول كامل إلى القرص (لا يمكن تعديل التطبيقات المعزولة)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Disk Access নেই (স্যান্ডবক্সড অ্যাপ সম্পাদনা করা যায় না)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen fuld diskadgang (apps i sandkasse kan ikke redigeres)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Festplattenvollzugriff (Apps in der Sandbox lassen sich nicht bearbeiten)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin acceso total al disco (las apps aisladas no se pueden editar)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei täyttä levyn käyttöoikeutta (hiekkalaatikossa toimivia appeja ei voi muokata)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d’accès complet au disque (les apps sandboxées ne peuvent pas être modifiées)"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין גישה מלאה לדיסק (לא ניתן לערוך אפליקציות בארגז חול)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण डिस्क ऐक्सेस नहीं (सैंडबॉक्स वाली ऐप्स संपादित नहीं की जा सकतीं)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada Akses Disk Penuh (app dalam sandbox tidak dapat diedit)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun accesso completo al disco (le app in sandbox non possono essere modificate)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルディスクアクセスなし（サンドボックス化されたアプリは編集できません）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 디스크 접근 권한 없음(샌드박스 앱은 편집할 수 없음)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen full disktilgang (apper i sandkasse kan ikke redigeres)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen volledige schijftoegang (apps in een sandbox kunnen niet worden bewerkt)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak pełnego dostępu do dysku (nie można edytować aplikacji w piaskownicy)"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem Acesso Total ao Disco (apps em sandbox não podem ser editados)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет полного доступа к диску (приложения в песочнице нельзя изменить)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen fullständig skivåtkomst (appar i sandlåda kan inte redigeras)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีการเข้าถึงดิสก์เต็มรูปแบบ (แก้ไขแอปที่อยู่ในแซนด์บ็อกซ์ไม่ได้)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam Disk Erişimi yok (sanal alandaki uygulamalar düzenlenemez)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có quyền truy cập toàn bộ ổ đĩa (không thể sửa ứng dụng trong sandbox)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无完全磁盘访问权限（无法编辑沙盒 App）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無完整磁碟取用權限（無法編輯沙盒 App）"
+          }
+        }
+      }
+    },
+    "Open System Settings" : {
+      "comment" : "Alert button that opens System Settings › Privacy & Security › Full Disk Access.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح إعدادات النظام"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Settings খুলুন"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Systemindstillinger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemeinstellungen öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes del Sistema"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Järjestelmäasetukset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages Système"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתח את הגדרות המערכת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम सेटिंग्ज़ खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Pengaturan Sistem"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni di Sistema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정 열기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Systeminnstillinger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Systeeminstellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia systemowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes do Sistema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Системные настройки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Systeminställningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดการตั้งค่าระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları'nı Aç"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt hệ thống"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开系统设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開系統設定"
+          }
+        }
+      }
+    },
     "Open System Settings…" : {
       "comment" : "Button that opens macOS System Settings at the app-access pane.",
       "localizations" : {
@@ -3307,10 +4466,148 @@
     "Relaunch %@?" : {
       "comment" : "Alert title after changing a shortcut. %@ is the app name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تشغيل %@؟"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ আবার চালু করবেন?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genstart %@?"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ neu starten?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reiniciar %@?"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käynnistetäänkö %@ uudelleen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relancer %@ ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להפעיל מחדש את %@?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ फिर से लॉन्च करें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luncurkan ulang %@?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavviare %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を再起動しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 다시 실행하시겠습니까?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte %@ på nytt?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ opnieuw starten?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchomić ponownie %@?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir %@?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезапустить %@?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta om %@?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด %@ ใหม่ไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yeniden başlatılsın mı?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khởi động lại %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动“%@”？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重新啟動「%@」嗎？"
           }
         }
       }
@@ -3318,21 +4615,297 @@
     "Restore Default Shortcut" : {
       "comment" : "Popup row context-menu item: remove the user's custom shortcut so the app's own one applies again.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعادة الاختصار الافتراضي"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডিফল্ট শর্টকাট ফিরিয়ে আনুন"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gendan standardgenvej"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard-Tastenkürzel wiederherstellen"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar atajo predeterminado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palauta oletuspikakuvake"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir le raccourci par défaut"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שחזר את קיצור הדרך המוגדר כברירת מחדל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिफ़ॉल्ट शॉर्टकट पुनर्स्थापित करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulihkan Pintasan Default"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina scorciatoia predefinita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトのショートカットに戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 단축키 복원"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjenopprett standardsnarvei"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herstel standaardsneltoets"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślny skrót"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar Atalho Padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить горячую клавишу по умолчанию"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Återställ standardgenväg"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คืนค่าแป้นลัดเริ่มต้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılan Kısayolu Geri Yükle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục phím tắt mặc định"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复默认快捷键"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復預設快捷鍵"
+          }
         }
       }
     },
-    "Right-click a command to change its shortcut. KeyMinder saves it in the app’s settings, like the App Shortcuts in System Settings. Not available for sandboxed apps." : {
+    "Right-click a command to change its shortcut. KeyMinder saves it in the app’s settings, like the App Shortcuts in System Settings. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access." : {
       "comment" : "Caption under the 'Edit shortcuts in the popup' toggle.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر بزر الماوس الأيمن على أمر لتغيير اختصاره. يحفظه KeyMinder في إعدادات التطبيق، مثل اختصارات التطبيقات في إعدادات النظام. تحتاج التطبيقات المعزولة مثل Safari والبريد والملاحظات أيضًا إلى الوصول الكامل إلى القرص."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোনো কমান্ডের শর্টকাট বদলাতে তাতে রাইট-ক্লিক করুন। KeyMinder এটি অ্যাপের সেটিংসে সংরক্ষণ করে, System Settings-এর App Shortcuts-এর মতো। Safari, Mail বা Notes-এর মতো স্যান্ডবক্সড অ্যাপের জন্য Full Disk Access-ও লাগে।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Højreklik på en kommando for at ændre dens genvej. KeyMinder gemmer den i appens indstillinger, ligesom Appgenveje i Systemindstillinger. Apps i sandkasse som Safari, Mail eller Noter kræver også fuld diskadgang."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicken Sie mit der rechten Maustaste auf einen Befehl, um sein Tastenkürzel zu ändern. KeyMinder sichert es in den Einstellungen der App, wie die App-Kurzbefehle in den Systemeinstellungen. Nicht für Apps in der Sandbox verfügbar."
+            "value" : "Klicken Sie mit der rechten Maustaste auf einen Befehl, um sein Tastenkürzel zu ändern. KeyMinder sichert es in den Einstellungen der App, wie die App-Kurzbefehle in den Systemeinstellungen. Apps in der Sandbox wie Safari, Mail oder Notizen brauchen zusätzlich Festplattenvollzugriff."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic derecho en un comando para cambiar su atajo. KeyMinder lo guarda en los ajustes de la app, como las funciones rápidas de apps de Ajustes del Sistema. Las apps aisladas como Safari, Mail o Notas también necesitan acceso total al disco."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muuta komennon pikakuvaketta napsauttamalla sitä hiiren oikealla painikkeella. KeyMinder tallentaa sen apin asetuksiin, kuten Järjestelmäasetusten appien pikanäppäimet. Hiekkalaatikossa toimivat apit, kuten Safari, Mail tai Muistiinpanot, tarvitsevat lisäksi täyden levyn käyttöoikeuden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez avec le bouton droit sur une commande pour modifier son raccourci. KeyMinder l’enregistre dans les réglages de l’app, comme les raccourcis des apps dans Réglages Système. Les apps sandboxées comme Safari, Mail ou Notes nécessitent aussi l’accès complet au disque."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לחץ לחיצה ימנית על פקודה כדי לשנות את קיצור הדרך שלה. KeyMinder שומר אותו בהגדרות האפליקציה, כמו קיצורי האפליקציות ב’הגדרות המערכת‘. אפליקציות בארגז חול כגון Safari, ‏דואר או פתקים זקוקות גם לגישה מלאה לדיסק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी कमांड का शॉर्टकट बदलने के लिए उस पर राइट-क्लिक करें। KeyMinder इसे ऐप की सेटिंग्ज़ में सहेजता है, जैसे सिस्टम सेटिंग्ज़ में ऐप शॉर्टकट। Safari, Mail या नोट्स जैसी सैंडबॉक्स वाली ऐप्स को पूर्ण डिस्क ऐक्सेस भी चाहिए।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik kanan perintah untuk mengubah pintasannya. KeyMinder menyimpannya di pengaturan app, seperti Pintasan App di Pengaturan Sistem. App dalam sandbox seperti Safari, Mail, atau Catatan juga memerlukan Akses Disk Penuh."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic destro su un comando per modificarne la scorciatoia. KeyMinder la salva nelle impostazioni dell’app, come le abbreviazioni app in Impostazioni di Sistema. Le app in sandbox come Safari, Mail o Note richiedono anche l’accesso completo al disco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コマンドを右クリックするとショートカットを変更できます。KeyMinderは、「システム設定」の「アプリのショートカット」と同様に、アプリの設定に保存します。Safari、メール、メモなどのサンドボックス化されたアプリには、フルディスクアクセスも必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령을 오른쪽 클릭하여 단축키를 변경하세요. KeyMinder는 시스템 설정의 앱 단축키처럼 앱 설정에 저장합니다. Safari, Mail, 메모 같은 샌드박스 앱은 전체 디스크 접근 권한도 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyreklikk på en kommando for å endre snarveien. KeyMinder lagrer den i appens innstillinger, slik som Appsnarveier i Systeminnstillinger. Apper i sandkasse som Safari, Mail eller Notater trenger også full disktilgang."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik met de rechtermuisknop op een opdracht om de sneltoets te wijzigen. KeyMinder bewaart hem in de instellingen van de app, net als de appsneltoetsen in Systeeminstellingen. Apps in een sandbox zoals Safari, Mail of Notities hebben ook volledige schijftoegang nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij polecenie prawym przyciskiem, aby zmienić jego skrót. KeyMinder zapisuje go w ustawieniach aplikacji, tak jak skróty aplikacji w Ustawieniach systemowych. Aplikacje w piaskownicy, takie jak Safari, Mail czy Notatki, wymagają też pełnego dostępu do dysku."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique com o botão direito em um comando para alterar seu atalho. O KeyMinder o salva nos ajustes do app, como os Atalhos de Apps nos Ajustes do Sistema. Apps em sandbox como Safari, Mail ou Notas também precisam de Acesso Total ao Disco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на команду правой кнопкой мыши, чтобы изменить её горячую клавишу. KeyMinder сохраняет её в настройках приложения, как «Сочетания клавиш приложений» в Системных настройках. Приложениям в песочнице, таким как Safari, Почта или Заметки, также нужен полный доступ к диску."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Högerklicka på ett kommando för att ändra dess genväg. KeyMinder sparar den i appens inställningar, precis som Appkortkommandon i Systeminställningar. Appar i sandlåda som Safari, Mail eller Anteckningar behöver även fullständig skivåtkomst."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คลิกขวาที่คำสั่งเพื่อเปลี่ยนแป้นลัด KeyMinder จะบันทึกไว้ในการตั้งค่าของแอป เช่นเดียวกับปุ่มลัดของแอปในการตั้งค่าระบบ แอปที่อยู่ในแซนด์บ็อกซ์ เช่น Safari, Mail หรือโน้ต ต้องได้รับการเข้าถึงดิสก์เต็มรูปแบบด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir komutun kısayolunu değiştirmek için komuta sağ tıklayın. KeyMinder kısayolu, Sistem Ayarları'ndaki Uygulama Kısayolları gibi uygulamanın ayarlarına kaydeder. Safari, Mail veya Notlar gibi sanal alandaki uygulamalar ayrıca Tam Disk Erişimi gerektirir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm chuột phải vào một lệnh để thay đổi phím tắt của lệnh đó. KeyMinder lưu phím tắt trong cài đặt của ứng dụng, giống như Phím tắt ứng dụng trong Cài đặt hệ thống. Các ứng dụng trong sandbox như Safari, Mail hoặc Ghi chú cũng cần quyền truy cập toàn bộ ổ đĩa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右键点按命令以更改其快捷键。KeyMinder 将其存储在 App 的设置中，就像“系统设置”中的 App 快捷键一样。Safari 浏览器、邮件或备忘录等沙盒 App 还需要完全磁盘访问权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在命令上按一下右鍵以更改其快捷鍵。KeyMinder 會將其儲存在 App 的設定中，如同「系統設定」中的 App 快速鍵。Safari、郵件或備忘錄等沙盒 App 也需要完整磁碟取用權限。"
           }
         }
       }
@@ -4228,10 +5801,148 @@
     "Set Shortcut…" : {
       "comment" : "Popup row context-menu item: record a keyboard shortcut for a menu command that has none.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين اختصار…"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শর্টকাট সেট করুন…"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indstil genvej…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tastenkürzel festlegen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir atajo…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aseta pikakuvake…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir un raccourci…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדר קיצור דרך…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शॉर्टकट सेट करें…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur Pintasan…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta scorciatoia…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットを設定…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단축키 설정…"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angi snarvei…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel sneltoets in…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw skrót…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir Atalho…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задать горячую клавишу…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ställ in genväg…"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งแป้นลัด…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayol Ayarla…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt phím tắt…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设定快捷键…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定快捷鍵…"
           }
         }
       }
@@ -6459,10 +8170,22 @@
     "The new shortcut takes effect when %@ starts again. %@ may ask you to save open documents first." : {
       "comment" : "Alert text after changing a shortcut. Both %@ are the app name.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The new shortcut takes effect when %1$@ starts again. %2$@ may ask you to save open documents first."
+            "value" : "يسري الاختصار الجديد عندما يبدأ %1$@ من جديد. قد يطلب منك %2$@ حفظ المستندات المفتوحة أولاً."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ আবার চালু হলে নতুন শর্টকাট কার্যকর হবে। %2$@ আগে খোলা ডকুমেন্ট সংরক্ষণ করতে বলতে পারে।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den nye genvej træder i kraft, når %1$@ starter igen. %2$@ beder dig måske om at gemme åbne dokumenter først."
           }
         },
         "de" : {
@@ -6470,16 +8193,280 @@
             "state" : "translated",
             "value" : "Das neue Tastenkürzel gilt, sobald %1$@ neu startet. %2$@ fragt eventuell, ob Sie offene Dokumente sichern möchten."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new shortcut takes effect when %1$@ starts again. %2$@ may ask you to save open documents first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo atajo se aplica cuando %1$@ vuelva a abrirse. Puede que %2$@ te pida guardar antes los documentos abiertos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uusi pikakuvake tulee voimaan, kun %1$@ käynnistyy uudelleen. %2$@ saattaa ensin pyytää tallentamaan avoimet dokumentit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nouveau raccourci prend effet au prochain démarrage de %1$@. %2$@ peut vous demander d’enregistrer d’abord les documents ouverts."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קיצור הדרך החדש ייכנס לתוקף כש‑%1$@ יופעל מחדש. ייתכן ש‑%2$@ יבקש ממך לשמור קודם מסמכים פתוחים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया शॉर्टकट %1$@ के दोबारा शुरू होने पर लागू होगा। %2$@ पहले खुले दस्तावेज़ सहेजने के लिए कह सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pintasan baru berlaku saat %1$@ dibuka kembali. %2$@ mungkin meminta Anda menyimpan dokumen yang terbuka terlebih dahulu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuova scorciatoia avrà effetto al prossimo avvio di %1$@. %2$@ potrebbe chiederti prima di salvare i documenti aperti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいショートカットは%1$@の次回起動時に有効になります。%2$@から、開いている書類の保存を求められる場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 단축키는 %1$@을(를) 다시 시작하면 적용됩니다. %2$@에서 먼저 열린 문서를 저장하라고 요청할 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den nye snarveien trer i kraft når %1$@ starter på nytt. %2$@ kan be deg om å lagre åpne dokumenter først."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nieuwe sneltoets werkt zodra %1$@ opnieuw start. %2$@ vraagt je mogelijk eerst om open documenten te bewaren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy skrót zacznie działać po ponownym uruchomieniu %1$@. %2$@ może najpierw poprosić o zachowanie otwartych dokumentów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O novo atalho entra em vigor quando %1$@ for aberto novamente. %2$@ pode pedir que você salve os documentos abertos antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая горячая клавиша заработает после перезапуска %1$@. %2$@ может сначала предложить сохранить открытые документы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den nya genvägen gäller när %1$@ startar igen. %2$@ kan be dig spara öppna dokument först."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แป้นลัดใหม่จะมีผลเมื่อ %1$@ เริ่มทำงานอีกครั้ง %2$@ อาจขอให้คุณบันทึกเอกสารที่เปิดอยู่ก่อน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni kısayol, %1$@ yeniden başladığında geçerli olur. %2$@ önce açık belgeleri kaydetmenizi isteyebilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím tắt mới có hiệu lực khi %1$@ khởi động lại. %2$@ có thể yêu cầu bạn lưu các tài liệu đang mở trước."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新快捷键将在“%1$@”再次启动时生效。“%2$@”可能会先要求你存储打开的文稿。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新快捷鍵會在「%1$@」再次啟動時生效。「%2$@」可能會先要求你儲存打開的文件。"
+          }
         }
       }
     },
     "The shortcut couldn’t be saved" : {
       "comment" : "Shown in a recording popup row when writing the app's preferences failed.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ الاختصار"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শর্টকাটটি সংরক্ষণ করা যায়নি"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genvejen kunne ikke gemmes"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Tastenkürzel konnte nicht gesichert werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el atajo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pikakuvaketta ei voitu tallentaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le raccourci"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לשמור את קיצור הדרך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शॉर्टकट सहेजा नहीं जा सका"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pintasan tidak dapat disimpan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare la scorciatoia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットを保存できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단축키를 저장할 수 없습니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snarveien kunne ikke lagres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De sneltoets kan niet worden bewaard"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać skrótu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o atalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить горячую клавишу"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genvägen kunde inte sparas"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่สามารถบันทึกแป้นลัดได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayol kaydedilemedi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể lưu phím tắt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储快捷键"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存快捷鍵"
           }
         }
       }
@@ -9491,10 +11478,148 @@
     "Type the new shortcut · Esc cancels" : {
       "comment" : "Shown in a popup row while it records a shortcut. Keep it short; the row is narrow.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب الاختصار الجديد · Esc للإلغاء"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন শর্টকাট টাইপ করুন · Esc বাতিল করে"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tast den nye genvej · Esc annullerer"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neues Tastenkürzel drücken · Esc bricht ab"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nuevo atajo · Esc cancela"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjoita uusi pikakuvake · Esc peruu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapez le nouveau raccourci · Échap annule"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקלד את קיצור הדרך החדש · Esc מבטל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया शॉर्टकट टाइप करें · Esc रद्द करता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketik pintasan baru · Esc membatalkan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digita la nuova scorciatoia · Esc annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいショートカットを入力 · Escでキャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 단축키 입력 · Esc는 취소"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv inn den nye snarveien · Esc avbryter"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ de nieuwe sneltoets · Esc annuleert"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz nowy skrót · Esc anuluje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite o novo atalho · Esc cancela"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите новую горячую клавишу · Esc — отмена"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv den nya genvägen · Esc avbryter"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พิมพ์แป้นลัดใหม่ · Esc เพื่อยกเลิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni kısayolu yazın · Esc iptal eder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập phím tắt mới · Esc để hủy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键入新快捷键 · Esc 取消"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入新快捷鍵 · Esc 取消"
           }
         }
       }
@@ -9502,10 +11627,148 @@
     "Type the new shortcut · ⌫ restores the default" : {
       "comment" : "Shown in a popup row while it records a shortcut for a command that already has a custom one. Keep it short.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب الاختصار الجديد · ⌫ يستعيد الافتراضي"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নতুন শর্টকাট টাইপ করুন · ⌫ ডিফল্ট ফিরিয়ে আনে"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tast den nye genvej · ⌫ gendanner standarden"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neues Tastenkürzel drücken · ⌫ stellt den Standard her"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nuevo atajo · ⌫ restaura el predeterminado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjoita uusi pikakuvake · ⌫ palauttaa oletuksen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapez le nouveau raccourci · ⌫ rétablit celui par défaut"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקלד את קיצור הדרך החדש · ⌫ משחזר את ברירת המחדל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया शॉर्टकट टाइप करें · ⌫ डिफ़ॉल्ट पुनर्स्थापित करता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketik pintasan baru · ⌫ memulihkan default"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digita la nuova scorciatoia · ⌫ ripristina quella predefinita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいショートカットを入力 · ⌫でデフォルトに戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 단축키 입력 · ⌫는 기본값 복원"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv inn den nye snarveien · ⌫ gjenoppretter standard"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ de nieuwe sneltoets · ⌫ herstelt de standaard"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz nowy skrót · ⌫ przywraca domyślny"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite o novo atalho · ⌫ restaura o padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите новую горячую клавишу · ⌫ — по умолчанию"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv den nya genvägen · ⌫ återställer standard"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พิมพ์แป้นลัดใหม่ · ⌫ เพื่อคืนค่าเริ่มต้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni kısayolu yazın · ⌫ varsayılanı geri yükler"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập phím tắt mới · ⌫ để khôi phục mặc định"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键入新快捷键 · ⌫ 恢复默认"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入新快捷鍵 · ⌫ 回復預設"
           }
         }
       }
@@ -9513,10 +11776,148 @@
     "Use ⌘, ⌃ or ⌥ with the key" : {
       "comment" : "Shown in a recording popup row when the key pressed has no modifier.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم ⌘ أو ⌃ أو ⌥ مع المفتاح"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কী-এর সাথে ⌘, ⌃ বা ⌥ ব্যবহার করুন"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brug ⌘, ⌃ eller ⌥ sammen med tasten"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taste mit ⌘, ⌃ oder ⌥ kombinieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa ⌘, ⌃ u ⌥ con la tecla"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytä näppäimen kanssa ⌘, ⌃ tai ⌥"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez ⌘, ⌃ ou ⌥ avec la touche"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השתמש ב‑⌘, ⌃ או ⌥ יחד עם המקש"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी के साथ ⌘, ⌃ या ⌥ का उपयोग करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan ⌘, ⌃, atau ⌥ dengan tombol"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa ⌘, ⌃ o ⌥ con il tasto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘、⌃、⌥のいずれかとキーを組み合わせてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키와 함께 ⌘, ⌃ 또는 ⌥를 사용하세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruk ⌘, ⌃ eller ⌥ sammen med tasten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik ⌘, ⌃ of ⌥ met de toets"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj ⌘, ⌃ lub ⌥ razem z klawiszem"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use ⌘, ⌃ ou ⌥ com a tecla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используйте ⌘, ⌃ или ⌥ вместе с клавишей"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd ⌘, ⌃ eller ⌥ med tangenten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ ⌘, ⌃ หรือ ⌥ ร่วมกับปุ่ม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuşla birlikte ⌘, ⌃ veya ⌥ kullanın"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng ⌘, ⌃ hoặc ⌥ cùng với phím"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请将按键与 ⌘、⌃ 或 ⌥ 组合使用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請將按鍵與 ⌘、⌃ 或 ⌥ 組合使用"
           }
         }
       }

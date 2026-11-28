@@ -859,8 +859,9 @@ struct ShortcutRow: View {
     /// Native editing wins; the CustomShortcuts hand-off covers apps it can't edit.
     private var nativeEditor: NativeShortcutEditor? { editable ? editor : nil }
 
+    /// The CustomShortcuts hand-off, when native editing is off or still needs Full Disk Access.
     private var customizable: Bool {
-        onCustomize != nil && editable && editor == nil
+        onCustomize != nil && editable && (editor == nil || editor?.needsFullDiskAccess == true)
     }
 
     private var clickable: Bool { shortcut.axElement != nil && !dimmed }

@@ -6,10 +6,9 @@ import os
 /// Reads and writes another app's `NSUserKeyEquivalents`, the same per-user setting
 /// System Settings › Keyboard › App Shortcuts uses.
 ///
-/// Only for apps that aren't sandboxed: their preferences live in
-/// `~/Library/Preferences/<id>.plist`, which needs no permission. A sandboxed app
-/// reads its container's copy, which is TCC-protected; those fall back to the
-/// CustomShortcuts hand-off.
+/// Apps that aren't sandboxed keep their preferences in `~/Library/Preferences/<id>.plist`,
+/// which needs no permission. For a sandboxed app, cfprefsd serves the copy in its
+/// container instead, which is TCC-protected: writing it needs Full Disk Access.
 enum UserKeyEquivalentStore {
     static let preferenceKey = "NSUserKeyEquivalents"
     /// Behind an experimental Settings toggle, off by default.
@@ -67,17 +66,31 @@ enum UserKeyEquivalentStore {
 
     // MARK: - Sandbox check
 
+    enum EditAccess {
+        /// Not sandboxed, or sandboxed with Full Disk Access granted.
+        case writable
+        /// Sandboxed; editing needs Full Disk Access first.
+        case needsFullDiskAccess
+        case unavailable
+    }
+
     @MainActor private static var sandboxCache: [String: Bool] = [:]
 
-    /// True when KeyMinder can edit this app's shortcuts itself: it's installed
-    /// and not sandboxed. Read from the code signature, which needs no permission.
+    /// Whether KeyMinder can edit this app's shortcuts itself. The sandbox flag comes
+    /// from the code signature, which needs no permission; Full Disk Access is probed live.
     @MainActor
-    static func canEdit(bundleID: String) -> Bool {
-        if let cached = sandboxCache[bundleID] { return !cached }
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return false }
-        let sandboxed = isSandboxed(appAt: url) ?? true
-        sandboxCache[bundleID] = sandboxed
-        return !sandboxed
+    static func access(bundleID: String) -> EditAccess {
+        let sandboxed: Bool
+        if let cached = sandboxCache[bundleID] {
+            sandboxed = cached
+        } else {
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID),
+                  let flag = isSandboxed(appAt: url) else { return .unavailable }
+            sandboxCache[bundleID] = flag
+            sandboxed = flag
+        }
+        if !sandboxed { return .writable }
+        return FullDiskAccess.isGranted ? .writable : .needsFullDiskAccess
     }
 
     /// `nil` when the signature can't be read.
