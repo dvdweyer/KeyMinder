@@ -143,6 +143,8 @@ enum SystemShortcutsProvider {
 
     /// Reads `NSUserKeyEquivalents` from `~/.GlobalPreferences.plist` and returns
     /// a `ShortcutGroup` for "All Applications" shortcuts, or `nil` if none exist.
+    static let appShortcutsGroupTitle = "All Applications"
+
     private static func loadAppShortcuts() -> ShortcutGroup? {
         let url = FileManager.default
             .homeDirectoryForCurrentUser
@@ -162,7 +164,7 @@ enum SystemShortcutsProvider {
             return Shortcut(title: title, keys: keys)
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
 
-        return shortcuts.isEmpty ? nil : ShortcutGroup(title: "All Applications", shortcuts: shortcuts)
+        return shortcuts.isEmpty ? nil : ShortcutGroup(title: appShortcutsGroupTitle, shortcuts: shortcuts)
     }
 
     /// Converts an `NSUserKeyEquivalents` key into a display title. Menu-path keys

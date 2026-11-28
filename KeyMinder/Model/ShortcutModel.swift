@@ -166,14 +166,70 @@ extension AppShortcuts {
     }
 
     /// Key strings that are assigned to two or more shortcuts in this app.
-    /// Empty key strings (all-entries mode items with no binding) are excluded, as are
-    /// disabled shortcuts (deactivated system shortcuts) — a live shortcut can't
-    /// actually collide with one that can't fire.
-    var conflictingKeys: Set<String> {
-        var tally: [String: Int] = [:]
-        for shortcut in sections.flatMap(\.shortcuts) where !shortcut.keys.isEmpty && !shortcut.isDisabled {
-            tally[shortcut.keys, default: 0] += 1
+    var conflictingKeys: Set<String> { Set(conflicts().keys) }
+
+    /// The live shortcuts behind each key string that two or more of them share.
+    ///
+    /// Not counted: items without a binding (all-entries mode), disabled shortcuts
+    /// (deactivated system shortcuts can't fire), items the ignore list hides
+    /// (`hiddenPatterns`, "show when filtering" mode), and the "All Applications"
+    /// App Shortcuts, which rename keys of the app's own menu items and would
+    /// otherwise collide with the very item they changed.
+    func conflicts(hiddenPatterns: [String] = []) -> [String: [ShortcutConflictEntry]] {
+        var byKeys: [String: [ShortcutConflictEntry]] = [:]
+        for section in sections {
+            for group in section.groups where group.title != SystemShortcutsProvider.appShortcutsGroupTitle {
+                if let title = group.title, !hiddenPatterns.isEmpty,
+                   IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) { continue }
+                for shortcut in group.shortcuts
+                where !shortcut.keys.isEmpty && !shortcut.isDisabled && !shortcut.isSeparator {
+                    if !hiddenPatterns.isEmpty,
+                       IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns) { continue }
+                    byKeys[shortcut.keys, default: []].append(
+                        ShortcutConflictEntry(shortcut: shortcut, sectionTitle: section.title, groupTitle: group.title))
+                }
+            }
         }
-        return Set(tally.filter { $0.value > 1 }.keys)
+        return byKeys.filter { $0.value.count > 1 }
+    }
+}
+
+/// One of the shortcuts that share a key string, with where it lives.
+struct ShortcutConflictEntry: Hashable {
+    let id: UUID
+    let title: String
+    /// "File › Export" for a menu item, "System › Mission Control" or the registry
+    /// app's name for a system-wide one.
+    let location: String
+    /// System and third-party global shortcuts: they fire before any app sees the key.
+    let isSystemWide: Bool
+
+    init(shortcut: Shortcut, sectionTitle: String, groupTitle: String?) {
+        id = shortcut.id
+        title = shortcut.title
+        isSystemWide = shortcut.axElement == nil && shortcut.parents.isEmpty
+        let path = shortcut.parents.isEmpty ? [sectionTitle] + [groupTitle].compactMap { $0 } : shortcut.parents
+        location = path.joined(separator: " › ")
+    }
+
+    /// "Title (File › Export)", as listed in a conflict tooltip.
+    var label: String { "\(title) (\(location))" }
+}
+
+extension Shortcut {
+    /// The tooltip for a row whose keys are shared; `nil` when they aren't.
+    /// A system-wide shortcut wins over any app's menu item with the same keys.
+    static func conflictHelp(for shortcutID: UUID, among entries: [ShortcutConflictEntry]) -> String? {
+        guard let me = entries.first(where: { $0.id == shortcutID }) else { return nil }
+        let others = entries.filter { $0.id != shortcutID }
+        guard !others.isEmpty else { return nil }
+        let list = others.map(\.label).formatted(.list(type: .and))
+        if !me.isSystemWide, let winner = others.first(where: \.isSystemWide) {
+            return String(localized: "The system-wide shortcut \(winner.label) takes precedence")
+        }
+        if me.isSystemWide, others.contains(where: { !$0.isSystemWide }) {
+            return String(localized: "System-wide, so it takes precedence over \(list)")
+        }
+        return String(localized: "Also assigned to \(list)")
     }
 }

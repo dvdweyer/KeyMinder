@@ -83,7 +83,7 @@ final class PopupFilterModel {
     /// dims non-matching rows rather than hiding them (layout stays stable).
     var fitsWithoutScrolling: Bool
 
-    private let cachedConflictingKeys: Set<String>
+    private let cachedConflicts: [String: [ShortcutConflictEntry]]
     /// Ignore-list patterns for this app, computed once at init. Empty when the
     /// ignore list is disabled or "show when filtering" is off.
     let hiddenPatterns: [String]
@@ -92,11 +92,12 @@ final class PopupFilterModel {
         self.app = app
         self.columns = columns
         self.fitsWithoutScrolling = fitsWithoutScrolling
-        cachedConflictingKeys = UserDefaults.standard.showConflictIndicator ? app.conflictingKeys : []
         let store = IgnoreListStore.shared
         hiddenPatterns = (store.isEnabled && store.showWhenFiltering)
             ? store.ignoredTitles(for: app.bundleIdentifier)
             : []
+        cachedConflicts = UserDefaults.standard.showConflictIndicator
+            ? app.conflicts(hiddenPatterns: hiddenPatterns) : [:]
         updateVisibleShortcuts()
     }
 
@@ -225,9 +226,9 @@ final class PopupFilterModel {
         }
     }
 
-    /// Key strings assigned to two or more shortcuts in this app — forwarded
-    /// to `MenuSectionView` to flag conflicted rows. Empty when the setting is off.
-    var conflictingKeys: Set<String> { cachedConflictingKeys }
+    /// Shortcuts sharing a key string, by key string — forwarded to `MenuSectionView`
+    /// to flag conflicted rows. Empty when the setting is off.
+    var conflicts: [String: [ShortcutConflictEntry]] { cachedConflicts }
 
     // MARK: Onboarding tips
 
@@ -466,7 +467,7 @@ private struct FilterableShortcutsView: View {
                                         modifierFilter: model.modifierFilter,
                                         showOnlyFavourites: model.showOnlyFavourites,
                                         appID: model.app.bundleIdentifier ?? model.app.appName,
-                                        conflictingKeys: model.conflictingKeys,
+                                        conflicts: model.conflicts,
                                         hiddenPatterns: model.hiddenPatterns,
                                         showDeactivatedSystemShortcuts: UserDefaults.standard.showDeactivatedSystemShortcuts,
                                         alwaysShowFavourites: model.alwaysShowFavourites,
@@ -664,8 +665,8 @@ struct MenuSectionView: View {
     var showOnlyFavourites: Bool = false
     /// App identifier for favourites lookup. Empty string disables star buttons.
     var appID: String = ""
-    /// Key strings that appear in two or more shortcuts — used to flag conflicted rows.
-    var conflictingKeys: Set<String> = []
+    /// Shortcuts sharing a key string, by key string — used to flag conflicted rows.
+    var conflicts: [String: [ShortcutConflictEntry]] = [:]
     /// Ignore-list patterns for this app; empty when the ignore list is off or
     /// "show when filtering" is disabled. Pre-computed by `PopupFilterModel`.
     var hiddenPatterns: [String] = []
@@ -786,7 +787,9 @@ struct MenuSectionView: View {
                                             appID: appID,
                                             selected: selectedShortcutID == shortcut.id,
                                             dimmed: isDimmed(shortcut),
-                                            isConflicted: !shortcut.keys.isEmpty && conflictingKeys.contains(shortcut.keys),
+                                            conflictHelp: conflicts[shortcut.keys].flatMap {
+                                                Shortcut.conflictHelp(for: shortcut.id, among: $0)
+                                            },
                                             onActivate: onActivate,
                                             onCustomize: onCustomize,
                                             onToggleFavourite: { onToggleFavourite(shortcut) })
@@ -830,8 +833,8 @@ struct ShortcutRow: View {
     var selected: Bool = false
     /// True when the row is shown but does not match the active filter (dim mode).
     var dimmed: Bool = false
-    /// True when this key binding is shared by two or more commands in the same app.
-    var isConflicted: Bool = false
+    /// Set when this key binding is shared with other commands: says which ones.
+    var conflictHelp: String? = nil
     var onActivate: (Shortcut) -> Void = { _ in }
     var onCustomize: ((Shortcut) -> Void)? = nil
     var onToggleFavourite: () -> Void = {}
@@ -851,11 +854,11 @@ struct ShortcutRow: View {
     var body: some View {
         HStack(spacing: 8) {
             HStack(spacing: 3) {
-                if isConflicted && !dimmed {
+                if let conflictHelp, !dimmed {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 8, weight: .bold))
                         .foregroundStyle(Theme.conflictAccent)
-                        .help("This shortcut is assigned to multiple commands")
+                        .help(conflictHelp)
                 }
                 keysText(shortcut.keys)
                     .font(.system(size: 12, weight: .medium, design: .rounded))
