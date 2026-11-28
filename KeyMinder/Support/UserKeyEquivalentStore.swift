@@ -39,7 +39,16 @@ enum UserKeyEquivalentStore {
             return false
         }
         if value != nil { registerWithSystemSettings(bundleID) }
+        notifyRunningApps()
         return true
+    }
+
+    /// System Settings' App Shortcuts posts this after each change. Running apps still
+    /// apply a change only on relaunch (Script Editor, macOS 27.2), hence `AppRelauncher`.
+    private static func notifyRunningApps() {
+        DistributedNotificationCenter.default().postNotificationName(
+            Notification.Name("com.apple.userkeyequivalentsdidchange"),
+            object: nil, userInfo: nil, deliverImmediately: true)
     }
 
     /// Adds the app to the list System Settings shows under App Shortcuts. Best effort:

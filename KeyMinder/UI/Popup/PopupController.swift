@@ -714,8 +714,10 @@ final class PopupController {
             return
         }
         model.recording = nil
+        let appName = model.app.appName
         hide()
         onCustomShortcutRequested()
+        Task { AppRelauncher.offerRelaunch(bundleID: bundleID, appName: appName) }
     }
 
     /// Dismisses the popup and fires the AX press action for `shortcut`.

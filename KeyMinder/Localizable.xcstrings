@@ -3304,6 +3304,17 @@
         }
       }
     },
+    "Relaunch %@?" : {
+      "comment" : "Alert title after changing a shortcut. %@ is the app name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ neu starten?"
+          }
+        }
+      }
+    },
     "Restore Default Shortcut" : {
       "comment" : "Popup row context-menu item: remove the user's custom shortcut so the app's own one applies again.",
       "localizations" : {
@@ -6441,6 +6452,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切換到空間 10"
+          }
+        }
+      }
+    },
+    "The new shortcut takes effect when %@ starts again. %@ may ask you to save open documents first." : {
+      "comment" : "Alert text after changing a shortcut. Both %@ are the app name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new shortcut takes effect when %1$@ starts again. %2$@ may ask you to save open documents first."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das neue Tastenkürzel gilt, sobald %1$@ neu startet. %2$@ fragt eventuell, ob Sie offene Dokumente sichern möchten."
           }
         }
       }
