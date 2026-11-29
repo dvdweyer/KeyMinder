@@ -96,20 +96,6 @@ the About panel) that opens a Ko-fi, GitHub Sponsors, or similar page.
 
 ---
 
-## Right-click to assign a shortcut
-
-Right-clicking a command row could open **System Settings → Keyboard →
-Keyboard Shortcuts → App Shortcuts** with the app pre-filled, so the user
-can assign or change the shortcut without navigating there manually.
-
-**Notes:** the deep-link URL scheme for System Settings panels is
-`x-apple.systempreferences:com.apple.preference.keyboard?Shortcuts`; the
-app name field would need to be pre-filled via AppleScript or by writing a
-temporary `com.apple.symbolichotkeys` plist entry. Needs investigation —
-macOS does not expose a direct API to pre-populate the Add Shortcut sheet.
-
----
-
 ## Emoji search
 
 A dedicated search mode (or a separate popup trigger) that lets the user

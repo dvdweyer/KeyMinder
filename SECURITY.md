@@ -79,8 +79,7 @@ timeline.
 KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
 
 1. **The Accessibility API grant** — KeyMinder reads menu-bar structure from
-   the frontmost app. It does not inject input, does not read window contents,
-   and does not access files outside its own container.
+   the frontmost app. It does not inject input and does not read window contents.
 2. **Scraped strings from the frontmost app** — Menu item titles, app names, and
    `NSUserKeyEquivalents` keys are **attacker-controlled** when a hostile app is
    frontmost (or has written to `.GlobalPreferences.plist`, which requires no
@@ -99,6 +98,14 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
    appcast; the Ed25519 signature prevents installing unsigned packages, and
    `sparkle:minimumAutoupdateVersion` floors block replay of genuine old signed
    enclosures.
+5. **Native shortcut editing** (experimental, off by default; Settings → Developer
+   → "Edit shortcuts in the popup") — when the user records a shortcut, KeyMinder
+   writes that one menu item's entry into the target app's `NSUserKeyEquivalents`
+   preference through CFPreferences, as System Settings → Keyboard → App Shortcuts
+   does, and may relaunch the app on request. For sandboxed apps this needs Full
+   Disk Access, which the user grants by hand; KeyMinder uses it only for those
+   preferences and checks for it by listing a protected folder such as
+   `~/Library/Safari` without opening files there.
 
 ## Security Best Practices for Users
 
@@ -110,8 +117,9 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
   spctl --assess --type execute /Applications/KeyMinder.app
   ```
 - Grant the Accessibility permission only to the copy installed in
-  `/Applications`. KeyMinder does not need Full Disk Access, Screen Recording,
-  or any other TCC permission.
+  `/Applications`. KeyMinder needs no other TCC permission, except Full Disk
+  Access if you choose to edit the shortcuts of sandboxed apps; it never needs
+  Screen Recording.
 - If you no longer use KeyMinder, revoke its Accessibility permission:
   ```
   tccutil reset Accessibility org.afaik.KeyMinder

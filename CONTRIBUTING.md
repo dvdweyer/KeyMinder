@@ -23,16 +23,16 @@ open /Applications/KeyMinder.app
 
 ## Versioning
 
-Every commit that changes behaviour must bump the patch number of `MARKETING_VERSION` in `KeyMinder.xcodeproj/project.pbxproj`. The version is tagged `vX.Y.Z` after each release. Check the current version with:
+Don't change the version in a pull request; the maintainer sets `MARKETING_VERSION` when preparing a release. The build number is the commit count, set by a build phase. Each published build is tagged `v<version>-<build>`. Check the latest with:
 
 ```bash
-git tag --sort=-v:refname | head -1
+git describe --tags --abbrev=0
 ```
 
 ## Submitting changes
 
 1. Fork the repository and create a branch from `main`.
-2. Make your changes with a version bump if applicable.
+2. Make your changes.
 3. Build and run the tests yourself before you open the pull request; there is no CI. The tests are a host-app target, so running them launches KeyMinder:
 
    ```bash

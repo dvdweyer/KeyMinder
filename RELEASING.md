@@ -14,7 +14,7 @@ Profile: macos, direct, public repo. `dev doctor --matrix` shows the same with t
 | macOS build into scratch DerivedData, signed per INSTALL_SIGNING | `dev build` | ready |
 | Install into /Applications with staging and backup | `dev install` | ready |
 | Restore a previously installed version | `dev install --rollback` | ready |
-| pre-commit: bump version (and build) on app-code commits; dev version bump/set | `dev version set X.Y.Z` | ready |
+| dev version bump/set; the build is the commit count, the build tagged at its upload | `dev version set X.Y.Z` | ready |
 | dev changelog: draft Unreleased entries from git history | `dev changelog --write` | ready |
 | Fill version, links and changelog into the page | `dev web render` | ready |
 | Links, language pairs, versions, required pages | `dev web check` | ready |
@@ -22,13 +22,13 @@ Profile: macos, direct, public repo. `dev doctor --matrix` shows the same with t
 | Fetch the live pages and downloads | `dev web verify` | ready |
 | dev docs check: required documents, links, private details, store texts | `dev docs check --release X.Y.Z` | ready |
 | Release checks (privacy manifest, icons, entitlements, ...) | `dev preflight` | ready |
-| Developer ID export, notarize, staple | `dev release --channel direct` | ready |
+| Developer ID export, notarize, staple | `dev release --direct` | ready |
 | Sparkle appcast with EdDSA signature | `dev sparkle appcast` | ready |
 | dev alpha and dev beta: channel builds through the appcast | `dev alpha, dev beta` | ready |
 | Publish a direct release: Sites copy, deploy, live check (asks) | `dev release` | ready |
 | Homebrew cask and tap | `dev cask update` | ready |
 | Purge changed URLs on the CDN | `dev cdn purge` | ready |
-| Fill missing translations (Anthropic API) | `dev localize --fill` | ready |
+| Fill missing translations (claude -p, or the Claude API with --api) | `dev localize --fill` | ready |
 | dev strings check: catalogs complete, format arguments, knownRegions | `dev strings check` | ready |
 
 <!-- dev:releasing:end -->
@@ -52,6 +52,6 @@ Before a stable release:
 1. `CHANGELOG.md` needs an entry for the version: turn `## [Unreleased]` into a heading such as `## v1.0.196–v1.0.230 — Title (2026-12-01)` and leave a new empty Unreleased above it. The release notes users see in the update window come from every section since the last stable release (`dev sparkle notes` shows them; `dev changelog --write` drafts entries from the commits).
 2. `dev web render` moves the download links, the button and the structured data in `Website/index.html` to the project version; the page's "What's new" section is written by hand. Commit both.
 3. `dev strings check` must pass (`dev localize --fill` fills missing translations after asking).
-4. Push with `git push --follow-tags`.
+4. Push with `dev push` (plain `git push --follow-tags` skips lightweight tags).
 
 `dev release` refuses while one of these is missing. Website-only changes: `dev web publish`.
