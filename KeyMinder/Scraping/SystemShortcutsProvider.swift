@@ -27,16 +27,17 @@ private let _cgsIsHKEnabFn: _CGSIsHKEnabFn? = _cgsHandle
 
 // MARK: -
 
-/// Reads macOS system-wide shortcuts from the Window Server (live state) or
-/// `com.apple.symbolichotkeys.plist` as fallback, and returns them as a
-/// `MenuSection` ready to append to the popup.
+/// Reads macOS system-wide shortcuts and returns them as a `MenuSection` ready to append to
+/// the popup. macOS 15 and earlier: from the Window Server (private CGS calls). macOS 26 and
+/// later: the bundled tables with `com.apple.symbolichotkeys.plist`'s overrides, until a public
+/// source exists (PC-005, decided 2026-11-29); the CGS path stays capped at 15.
 enum SystemShortcutsProvider {
 
     // MARK: - Public API
 
     /// Loads system shortcuts and user-defined application shortcuts.
-    /// Queries the Window Server directly when the private CGS APIs are available;
-    /// falls back to plist parsing otherwise.
+    /// Queries the Window Server on macOS 15 and earlier; otherwise, or when the private CGS
+    /// symbols are missing, the bundled tables with the plist's overrides.
     /// Returns `nil` when no displayable shortcuts can be resolved.
     static func load() -> MenuSection? {
         if let resolved = loadViaCGS() {
