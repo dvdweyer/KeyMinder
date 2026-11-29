@@ -45,6 +45,13 @@ final class ConflictDetectorTests: XCTestCase {
         XCTAssertEqual(a.conflictingKeys, ["⌘K"])
     }
 
+    func testGreyedOutItemNotCounted() {
+        var greyed = Shortcut(title: "Paste and Match Style", keys: "⌥⇧⌘V")
+        greyed.isGreyedOut = true
+        let a = app([section([Shortcut(title: "Paste Style", keys: "⌥⇧⌘V"), greyed])])
+        XCTAssertTrue(a.conflictingKeys.isEmpty)
+    }
+
     func testConflictAcrossSections() {
         let s1 = section([Shortcut(title: "Cut",   keys: "⌘X")])
         let s2 = section([Shortcut(title: "Close", keys: "⌘X")])

@@ -102,7 +102,8 @@ enum MenuScraper {
             let submenu = children(item).first
 
             if let keys = shortcutKeys {
-                topLevel.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: path))
+                topLevel.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: path,
+                                         isGreyedOut: isGreyedOut(item)))
             } else if includeAll, submenu == nil {
                 // Leaf item with no shortcut: include with empty keys so the full
                 // menu structure is discoverable.
@@ -176,7 +177,8 @@ enum MenuScraper {
             let submenu = children(item).first
 
             if let keys = shortcutKeys {
-                result.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: path))
+                result.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: path,
+                                       isGreyedOut: isGreyedOut(item)))
             } else if includeAll, submenu == nil {
                 result.append(Shortcut(title: title, keys: "", axElement: item, isDisabled: false, parents: path))
             }
@@ -229,6 +231,12 @@ enum MenuScraper {
 
     private static func int(_ element: AXUIElement, _ attribute: String) -> Int? {
         (value(element, attribute) as? NSNumber)?.intValue
+    }
+
+    /// Only an explicit "not enabled" counts; an app that doesn't report the attribute is
+    /// treated as enabled. Read only for items with a shortcut (one AX call each).
+    private static func isGreyedOut(_ item: AXUIElement) -> Bool {
+        (value(item, kAXEnabledAttribute) as? Bool) == false
     }
 }
 

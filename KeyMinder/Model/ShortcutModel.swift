@@ -26,6 +26,10 @@ struct Shortcut: Identifiable, Hashable, @unchecked Sendable {
     /// `["Format", "Font"]` for Format › Font › Bigger. Empty for synthetic shortcuts
     /// (system, third-party registry, user key equivalents) that aren't menu items.
     var parents: [String] = []
+    /// True when the app had greyed out the menu item at scrape time (`kAXEnabledAttribute`).
+    /// Shown as usual, since that state changes with context (Copy without a selection), but not
+    /// counted by the conflict indicator.
+    var isGreyedOut: Bool = false
 
     // AXUIElement is a CFTypeRef (opaque class) and can't participate in
     // automatic Hashable synthesis. Identity is fully determined by the UUID.
@@ -171,7 +175,7 @@ extension AppShortcuts {
     /// The live shortcuts behind each key string that two or more of them share.
     ///
     /// Not counted: items without a binding (all-entries mode), disabled shortcuts
-    /// (deactivated system shortcuts can't fire), items the ignore list hides
+    /// (deactivated system shortcuts can't fire), menu items the app greyed out, items the ignore list hides
     /// (`hiddenPatterns`, "show when filtering" mode), and the "All Applications"
     /// App Shortcuts, which rename keys of the app's own menu items and would
     /// otherwise collide with the very item they changed.
@@ -182,7 +186,7 @@ extension AppShortcuts {
                 if let title = group.title, !hiddenPatterns.isEmpty,
                    IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) { continue }
                 for shortcut in group.shortcuts
-                where !shortcut.keys.isEmpty && !shortcut.isDisabled && !shortcut.isSeparator {
+                where !shortcut.keys.isEmpty && !shortcut.isDisabled && !shortcut.isGreyedOut && !shortcut.isSeparator {
                     if !hiddenPatterns.isEmpty,
                        IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns) { continue }
                     byKeys[shortcut.keys, default: []].append(
