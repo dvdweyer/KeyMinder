@@ -7,6 +7,21 @@
         <!-- Items are populated by generate_appcast during the release pipeline. -->
         <item>
             <title>1.0.234</title>
+            <pubDate>Thu, 03 Dec 2026 08:23:53 +0900</pubDate>
+            <sparkle:channel>alpha</sparkle:channel>
+            <sparkle:version>635</sparkle:version>
+            <sparkle:shortVersionString>1.0.234</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<ul>
+<li><strong>New:</strong> hide-icons option in the welcome wizard; Dock icon goes when Settings closes</li>
+<li><strong>New:</strong> option to hide KeyMinder from the Dock and menu bar</li>
+<li><strong>New:</strong> the conflict indicator skips menu items the app has greyed out</li>
+</ul>
+]]></description>
+            <enclosure url="https://keyminder.app/KeyMinder_1.0.234-635.zip" length="4649017" type="application/octet-stream" sparkle:edSignature="SITHkVwhORb2A61SJ88f7eyMLmHI/1X5kRcdpL9tJOANg/5axgEW0SfS67D4e/LvUp4g0VHTkBt86WOx8yrXBg=="/>
+        </item>
+        <item>
+            <title>1.0.234</title>
             <pubDate>Thu, 03 Dec 2026 07:55:36 +0900</pubDate>
             <sparkle:channel>alpha</sparkle:channel>
             <sparkle:version>633</sparkle:version>
@@ -18,6 +33,7 @@
 </ul>
 ]]></description>
             <enclosure url="https://keyminder.app/KeyMinder_1.0.234-633.zip" length="4643467" type="application/octet-stream" sparkle:edSignature="6HKLhQlY3P920er9y7wnolcBNGuqh6G9b2ZTpDGZzcWoOTIBCr8G0pOXrebNGYtjKkAvLf51BIgZNhgV4GLuDw=="/>
+            <sparkle:minimumAutoupdateVersion>635</sparkle:minimumAutoupdateVersion>
         </item>
         <item>
             <title>1.0.233</title>
