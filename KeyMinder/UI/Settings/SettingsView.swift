@@ -193,6 +193,15 @@ final class SettingsModel {
         }
     }
 
+    var hideFromDockAndMenuBar: Bool = UserDefaults.standard.hideFromDockAndMenuBar {
+        didSet {
+            UserDefaults.standard.hideFromDockAndMenuBar = hideFromDockAndMenuBar
+            NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
+        }
+    }
+
+    var hasPopupTrigger: Bool { hotkey != nil || doubleTapEnabled }
+
     var showConflictIndicator: Bool = UserDefaults.standard.showConflictIndicator {
         didSet { UserDefaults.standard.showConflictIndicator = showConflictIndicator }
     }
@@ -250,6 +259,7 @@ final class SettingsModel {
             UserDefaults.standard.doubleTapEnabled = doubleTapEnabled
             applyDoubleTap()
             syncIcons()
+            NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
         }
     }
 
@@ -343,6 +353,7 @@ final class SettingsModel {
         UserDefaults.standard.globalHotkey = nil
         hotkey = nil
         registrationFailed = false
+        NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
     }
 
     // MARK: Private
@@ -356,6 +367,7 @@ final class SettingsModel {
             if HotkeyManager.shared.register(newHotkey) {
                 hotkey = newHotkey
                 UserDefaults.standard.globalHotkey = newHotkey
+                NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
             } else {
                 registrationFailed = true
             }
@@ -563,6 +575,25 @@ private struct GeneralSettingsBody: View {
 
             Divider()
 
+            Toggle("Hide from Dock and menu bar", isOn: Binding(
+                get: { model.hideFromDockAndMenuBar && model.hasPopupTrigger },
+                set: { model.hideFromDockAndMenuBar = $0 }
+            ))
+            .disabled(!model.hasPopupTrigger)
+
+            Group {
+                if model.hasPopupTrigger {
+                    Text("To open Settings, show the popup with your global shortcut or double-tap trigger, then click the gear button. You can also open KeyMinder again from the Applications folder or Spotlight.")
+                } else {
+                    Text("Needs a global shortcut or the double-tap trigger, so KeyMinder can still be opened.")
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
             Text("Appearance")
                 .font(.headline)
 
@@ -670,6 +701,7 @@ private struct GeneralSettingsBody: View {
         ThemeSettings.shared.reload()
         UserDefaults.standard.appIconVariant.apply()
         NotificationCenter.default.post(name: .menuBarIconStyleChanged, object: nil)
+        NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
         NotificationCenter.default.post(name: .receiveBetaUpdatesChanged, object: nil)
         NotificationCenter.default.post(name: .receiveAlphaUpdatesChanged, object: nil)
         let alert = NSAlert()

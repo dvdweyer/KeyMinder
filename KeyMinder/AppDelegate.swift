@@ -60,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var betaChannelObserver: NSObjectProtocol?
     private var alphaChannelObserver: NSObjectProtocol?
     private var iconStyleObserver: NSObjectProtocol?
+    private var visibilityObserver: NSObjectProtocol?
 
     /// `xcodebuild test` hosts KeyMinderTests inside this app, with the user's real
     /// preferences domain and iCloud account. Every launch side effect is skipped then.
@@ -135,6 +136,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.updateMenuBarIcon()
             }
         }
+        visibilityObserver = NotificationCenter.default.addObserver(
+            forName: .appVisibilityChanged,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.updateStatusItemVisibility()
+                DockIconManager.shared.refresh()
+            }
+        }
+    }
+
+    /// With the menu-bar icon and Dock icon hidden, opening KeyMinder again
+    /// (Finder, Spotlight, Launchpad) is the way back to Settings.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard !isHostingTests, UserDefaults.standard.isHiddenFromDockAndMenuBar else { return true }
+        SettingsWindowController.show()
+        return false
     }
 
     /// Forces a synchronous flush of `UserDefaults` to disk before quitting.
@@ -153,7 +172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// update against the first one after.
     private func logSettingsSnapshot() {
         let keys = SettingsSync.syncedKeys + [
-            "popupDisplayMode", "menuBarIconStyle",
+            "popupDisplayMode", "menuBarIconStyle", "hideFromDockAndMenuBar",
             "receiveBetaUpdates", "receiveAlphaUpdates", "debugLoggingEnabled",
         ]
         var values = keys.map { key -> String in
@@ -241,6 +260,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         statusItem = item
+        updateStatusItemVisibility()
+    }
+
+    private func updateStatusItemVisibility() {
+        let hidden = UserDefaults.standard.isHiddenFromDockAndMenuBar
+        statusItem?.isVisible = !hidden
+        if hidden { dismissHint() }
     }
 
     private func updateMenuBarIcon() {
@@ -672,7 +698,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showMenuBarHint() {
-        guard let button = statusItem?.button else { return }
+        guard statusItem?.isVisible == true, let button = statusItem?.button else { return }
         let hotkey = UserDefaults.standard.globalHotkey?.displayString
         let popover = NSPopover()
         popover.contentViewController = NSHostingController(

@@ -10,6 +10,7 @@ enum SettingsPorter {
         // Double-tap trigger
         "doubleTapEnabled", "doubleTapModifier",
         "menuBarIconStyle", "appIconVariant", "matchAppIconToTrigger",
+        "hideFromDockAndMenuBar",
         // Popup content
         "showAllMenuItems", "requireFilterForAllMenuItems", "hideLargeSubmenus",
         "showSystemShortcuts", "showDeactivatedSystemShortcuts",

@@ -4,6 +4,7 @@ import AppKit
 /// Tracks how many "dock-visible" windows (Settings, About) are open and
 /// switches the activation policy accordingly: .regular while any are open
 /// (so a Dock icon and app menu appear), .accessory when all are closed.
+/// With "Hide from Dock and menu bar" in effect it stays .accessory.
 @MainActor
 final class DockIconManager {
     static let shared = DockIconManager()
@@ -11,16 +12,24 @@ final class DockIconManager {
 
     func windowOpened() {
         openCount += 1
-        if openCount == 1 {
-            NSApp.setActivationPolicy(.regular)
-            UserDefaults.standard.appIconVariant.apply()
-        }
+        if openCount == 1 { refresh() }
     }
 
     func windowClosed() {
         openCount = max(0, openCount - 1)
-        if openCount == 0 {
-            NSApp.setActivationPolicy(.accessory)
+        if openCount == 0 { refresh() }
+    }
+
+    func refresh() {
+        let wantsDock = openCount > 0 && !UserDefaults.standard.isHiddenFromDockAndMenuBar
+        let policy: NSApplication.ActivationPolicy = wantsDock ? .regular : .accessory
+        guard NSApp.activationPolicy() != policy else { return }
+        NSApp.setActivationPolicy(policy)
+        if wantsDock {
+            UserDefaults.standard.appIconVariant.apply()
+        } else if openCount > 0 {
+            // Dropping to .accessory with a window open deactivates the app; keep the window in front.
+            NSApp.activate()
         }
     }
 }
