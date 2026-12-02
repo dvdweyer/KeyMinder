@@ -19,6 +19,8 @@ struct WelcomeView: View {
     @State private var goingForward: Bool
     @State private var model: SettingsModel
     @State private var permissionGranted: Bool
+    /// Applied only on Done, so the icons stay put while the wizard runs.
+    @State private var hideIcons: Bool
 
     init(onTryItNow: @escaping () -> Void,
          onComplete: @escaping () -> Void,
@@ -34,7 +36,9 @@ struct WelcomeView: View {
         // already granted, open at the trigger step instead.
         _step          = State(initialValue: saved == .permission && trusted ? .trigger : saved)
         _goingForward  = State(initialValue: true)
-        _model         = State(initialValue: SettingsModel())
+        let model      = SettingsModel()
+        _model         = State(initialValue: model)
+        _hideIcons     = State(initialValue: model.hideFromDockAndMenuBar && model.hasPopupTrigger)
     }
 
     var body: some View {
@@ -86,7 +90,7 @@ struct WelcomeView: View {
         case .trigger:
             WelcomeTriggerStep(model: model, onTryItNow: onTryItNow)
         case .loginItem:
-            WelcomeLoginStep(model: model)
+            WelcomeLoginStep(model: model, hideIcons: $hideIcons)
         }
     }
 
@@ -144,7 +148,7 @@ struct WelcomeView: View {
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         case .loginItem:
-            Button("Done", action: onComplete)
+            Button("Done", action: finish)
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
@@ -174,11 +178,17 @@ struct WelcomeView: View {
     private func advance() {
         let idx = currentStepIndex
         guard idx + 1 < steps.count else {
-            onComplete()
+            finish()
             return
         }
         goingForward = true
         withAnimation(.easeInOut(duration: 0.22)) { step = steps[idx + 1] }
+    }
+
+    private func finish() {
+        let hide = hideIcons && model.hasPopupTrigger
+        if model.hideFromDockAndMenuBar != hide { model.hideFromDockAndMenuBar = hide }
+        onComplete()
     }
 
     private func retreat() {
@@ -427,11 +437,12 @@ private struct WelcomeTriggerStep: View {
 
 private struct WelcomeLoginStep: View {
     @Bindable var model: SettingsModel
+    @Binding var hideIcons: Bool
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 14) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 52))
+                .font(.system(size: 44))
                 .foregroundStyle(.green)
                 .padding(.top, 4)
 
@@ -462,6 +473,21 @@ private struct WelcomeLoginStep: View {
                         caption: "KeyMinder will notify you when a new version is available."
                     )
                 }
+            }
+
+            preferenceCard {
+                Toggle(isOn: Binding(
+                    get: { hideIcons && model.hasPopupTrigger },
+                    set: { hideIcons = $0 }
+                )) {
+                    WelcomePrefLabel(
+                        title: "Hide from Dock and menu bar",
+                        caption: model.hasPopupTrigger
+                            ? "Open KeyMinder with your trigger only. The icons go away when you click Done."
+                            : "Needs a global shortcut or the double-tap trigger, so KeyMinder can still be opened."
+                    )
+                }
+                .disabled(!model.hasPopupTrigger)
             }
 
             VStack(spacing: 4) {

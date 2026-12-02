@@ -30518,6 +30518,16 @@
         }
       }
     },
+    "Open KeyMinder with your trigger only. The icons go away when you click Done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder nur über Ihren Auslöser öffnen. Die Symbole verschwinden, wenn Sie auf „Fertig“ klicken."
+          }
+        }
+      }
+    },
     "Open Settings…" : {
       "comment" : "Button in onboarding screen to open System Settings directly",
       "localizations" : {

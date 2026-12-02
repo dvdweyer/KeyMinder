@@ -20,16 +20,15 @@ final class DockIconManager {
         if openCount == 0 { refresh() }
     }
 
+    /// Hiding never drops to .accessory while a window is open: that deactivates the
+    /// app and sends the window behind others. The Dock icon goes when the last one closes.
     func refresh() {
-        let wantsDock = openCount > 0 && !UserDefaults.standard.isHiddenFromDockAndMenuBar
-        let policy: NSApplication.ActivationPolicy = wantsDock ? .regular : .accessory
-        guard NSApp.activationPolicy() != policy else { return }
-        NSApp.setActivationPolicy(policy)
-        if wantsDock {
+        if openCount == 0 {
+            if NSApp.activationPolicy() != .accessory { NSApp.setActivationPolicy(.accessory) }
+        } else if !UserDefaults.standard.isHiddenFromDockAndMenuBar,
+                  NSApp.activationPolicy() != .regular {
+            NSApp.setActivationPolicy(.regular)
             UserDefaults.standard.appIconVariant.apply()
-        } else if openCount > 0 {
-            // Dropping to .accessory with a window open deactivates the app; keep the window in front.
-            NSApp.activate()
         }
     }
 }
