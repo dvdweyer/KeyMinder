@@ -665,8 +665,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ))
 
         let windowsBefore = Set(NSApp.windows)
-        // The standard version line, "Version 1.1 (640)", on every channel.
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+        // The standard version line, "Version 1.1 (640)"; an alpha or beta names its channel after the
+        // build, "Version 1.1 (640, alpha)" (KMReleaseChannel, set by dev through KM_RELEASE_CHANNEL).
+        var options: [NSApplication.AboutPanelOptionKey: Any] = [.credits: credits]
+        let channel = Bundle.main.object(forInfoDictionaryKey: "KMReleaseChannel") as? String ?? ""
+        if !channel.isEmpty, let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+            options[.version] = "\(build), \(channel)"
+        }
+        NSApp.orderFrontStandardAboutPanel(options: options)
         NSApp.activate()
 
         if let aboutWindow = NSApp.windows.first(where: { !windowsBefore.contains($0) }) {
