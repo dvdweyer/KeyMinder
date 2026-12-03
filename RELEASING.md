@@ -14,13 +14,13 @@ Profile: macos, direct, public repo. `dev doctor --matrix` shows the same with t
 | macOS build into scratch DerivedData, signed per INSTALL_SIGNING | `dev build` | ready |
 | Install into /Applications with staging and backup | `dev install` | ready |
 | Restore a previously installed version | `dev install --rollback` | ready |
-| dev version bump/set; the build is the commit count, the build tagged at its upload | `dev version set X.Y.Z` | ready |
+| dev version bump/set; the build is the commit count, the build tagged at its upload | `dev version set X.Y` | ready |
 | dev changelog: draft Unreleased entries from git history | `dev changelog --write` | ready |
 | Fill version, links and changelog into the page | `dev web render` | ready |
 | Links, language pairs, versions, required pages | `dev web check` | ready |
 | Mirror into Sites and deploy (asks) | `dev web publish` | ready |
 | Fetch the live pages and downloads | `dev web verify` | ready |
-| dev docs check: required documents, links, private details, store texts | `dev docs check --release X.Y.Z` | ready |
+| dev docs check: required documents, links, private details, store texts | `dev docs check --release X.Y` | ready |
 | Release checks (privacy manifest, icons, entitlements, ...) | `dev preflight` | ready |
 | Developer ID export, notarize, staple | `dev release --direct` | ready |
 | Sparkle appcast with EdDSA signature | `dev sparkle appcast` | ready |
