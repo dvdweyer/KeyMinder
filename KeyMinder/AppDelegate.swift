@@ -26,6 +26,33 @@ private final class UpdaterDelegate: NSObject, SPUUpdaterDelegate {
     }
 }
 
+// Sparkle shows versions as Apple does, "1.1 (640)", for the update and for the installed app alike,
+// so an alpha or beta of the same X.Y is told apart by its build.
+private final class VersionDisplay: NSObject, SUVersionDisplay {
+    func formatUpdateVersion(
+        fromUpdate update: SUAppcastItem,
+        andBundleDisplayVersion inOutBundleDisplayVersion: AutoreleasingUnsafeMutablePointer<NSString>,
+        withBundleVersion bundleVersion: String
+    ) -> String {
+        inOutBundleDisplayVersion.pointee = "\(inOutBundleDisplayVersion.pointee) (\(bundleVersion))" as NSString
+        return "\(update.displayVersionString) (\(update.versionString))"
+    }
+
+    @objc(formatBundleDisplayVersion:withBundleVersion:matchingUpdate:)
+    func formatBundleDisplayVersion(_ bundleDisplayVersion: String, withBundleVersion bundleVersion: String,
+                                    matchingUpdate: SUAppcastItem?) -> String {
+        "\(bundleDisplayVersion) (\(bundleVersion))"
+    }
+}
+
+private final class UserDriverDelegate: NSObject, SPUStandardUserDriverDelegate {
+    private let versionDisplay = VersionDisplay()
+
+    func standardUserDriverRequestsVersionDisplayer() -> (any SUVersionDisplay)? {
+        versionDisplay
+    }
+}
+
 private struct PrecacheKey: Equatable {
     let pid: pid_t
     let includeAll: Bool
@@ -50,9 +77,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let frontmostMonitor = FrontmostAppMonitor()
     private let popup = PopupController()
     private let updaterDelegate = UpdaterDelegate()
+    private let userDriverDelegate = UserDriverDelegate()
     private lazy var updaterController: SPUStandardUpdaterController = {
         SPUStandardUpdaterController(
-            startingUpdater: true, updaterDelegate: updaterDelegate, userDriverDelegate: nil
+            startingUpdater: true, updaterDelegate: updaterDelegate, userDriverDelegate: userDriverDelegate
         )
     }()
     private var statusItem: NSStatusItem?
@@ -607,9 +635,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func showAbout() {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
-        let channel = Bundle.main.object(forInfoDictionaryKey: "KMReleaseChannel") as? String ?? ""
-        let displayVersion = channel.isEmpty ? version : "\(version)-\(channel)"
         let homepageURL = URL(string: "https://keyminder.app/")!
 
         let credits = NSMutableAttributedString(
@@ -640,10 +665,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ))
 
         let windowsBefore = Set(NSApp.windows)
-        NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationVersion: displayVersion,
-            .credits: credits,
-        ])
+        // The standard version line, "Version 1.1 (640)", on every channel.
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
         NSApp.activate()
 
         if let aboutWindow = NSApp.windows.first(where: { !windowsBefore.contains($0) }) {
