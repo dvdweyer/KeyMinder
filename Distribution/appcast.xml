@@ -6,6 +6,15 @@
         <language>en</language>
         <!-- Items are populated by generate_appcast during the release pipeline. -->
         <item>
+            <title>1.1</title>
+            <pubDate>Thu, 03 Dec 2026 18:01:25 +0900</pubDate>
+            <sparkle:channel>alpha</sparkle:channel>
+            <sparkle:version>637</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://keyminder.app/KeyMinder_1.1-637.zip" length="4649013" type="application/octet-stream" sparkle:edSignature="1OVcsGuliC+ZYVqezM57OA2QG7t7uSR1FcUC/Sg6qaIvsNongwYVrLdFOzXTYEHNHSupzQfnz2hDLQf1y3b1AA=="/>
+        </item>
+        <item>
             <title>1.0.234</title>
             <pubDate>Thu, 03 Dec 2026 08:23:53 +0900</pubDate>
             <sparkle:channel>alpha</sparkle:channel>
@@ -19,6 +28,7 @@
 </ul>
 ]]></description>
             <enclosure url="https://keyminder.app/KeyMinder_1.0.234-635.zip" length="4649017" type="application/octet-stream" sparkle:edSignature="SITHkVwhORb2A61SJ88f7eyMLmHI/1X5kRcdpL9tJOANg/5axgEW0SfS67D4e/LvUp4g0VHTkBt86WOx8yrXBg=="/>
+            <sparkle:minimumAutoupdateVersion>637</sparkle:minimumAutoupdateVersion>
         </item>
         <item>
             <title>1.0.234</title>
