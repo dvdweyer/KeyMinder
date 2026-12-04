@@ -29,8 +29,9 @@ SourcePackages/
 
 # Local secrets (.env lives outside the repo at ~/Documents/Developer/KeyMinder/.config/scripts/)
 
-# Claude project instructions (local only)
+# Claude Code and Codex project instructions (local only)
 **/CLAUDE.md
+/AGENTS.md
 
 # Release artifacts (built outside the repo; never committed)
 *.dmg
