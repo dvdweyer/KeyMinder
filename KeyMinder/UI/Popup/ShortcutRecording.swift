@@ -6,6 +6,7 @@ struct ShortcutRecording: Equatable {
     enum Note: Equatable {
         case prompt
         case needsModifier
+        case unsupportedKey
         /// `keys` is already used by the command `title`; pressing it again confirms.
         case conflict(keys: String, title: String)
         case failed

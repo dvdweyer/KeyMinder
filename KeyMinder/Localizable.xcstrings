@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "This key can’t be used in an app shortcut" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Taste kann nicht in einem App-Kurzbefehl verwendet werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key can’t be used in an app shortcut"
+          }
+        }
+      }
+    },
     "Reading %@’s menus…" : {
       "localizations" : {
         "de" : {

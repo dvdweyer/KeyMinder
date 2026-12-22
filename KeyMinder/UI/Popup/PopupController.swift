@@ -739,8 +739,17 @@ final class PopupController {
             state.note = .needsModifier
             state.pendingValue = nil
             model.recording = state
+        case .unsupportedKey:
+            state.note = .unsupportedKey
+            state.pendingValue = nil
+            model.recording = state
         case .record(let value):
-            guard let display = SystemShortcutsProvider.formatUserKeyEquivalent(value) else { return }
+            guard let display = SystemShortcutsProvider.formatUserKeyEquivalent(value) else {
+                state.note = .unsupportedKey
+                state.pendingValue = nil
+                model.recording = state
+                return
+            }
             if display == shortcut.keys {
                 model.recording = nil
                 return

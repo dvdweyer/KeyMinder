@@ -918,6 +918,8 @@ struct ShortcutRow: View {
             }
         case .needsModifier:
             Text("Use ⌘, ⌃ or ⌥ with the key")
+        case .unsupportedKey:
+            Text("This key can’t be used in an app shortcut")
         case .conflict(let keys, let title):
             Text("\(keys) is used by “\(title)” · press again to use it")
         case .failed:

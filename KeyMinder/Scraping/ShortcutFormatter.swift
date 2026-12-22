@@ -71,7 +71,7 @@ enum ShortcutFormatter {
     /// bits are shift (1), option (2), control (4) and the undocumented Fn/Globe
     /// bit (16, e.g. Edit → Emoji & Symbols reports 24 = fn + no-command).
     /// Symbols are emitted in the macOS menu order: 🌐⌃⌥⇧⌘.
-    private static func modifierString(_ modifiers: Int) -> String {
+    static func modifierString(_ modifiers: Int) -> String {
         var result = ""
         if modifiers & 16 != 0 { result += globe }
         if modifiers & 4 != 0 { result += "⌃" }
@@ -88,7 +88,8 @@ enum ShortcutFormatter {
             case 0xF700...:           // NSEvent function-key private-use range
                 if let mapped = functionKeyMap[v] { return mapped }
             case 0x09:                return "⇥"   // tab
-            case 0x0D, 0x03:          return "↩"   // return / enter
+            case 0x0A, 0x0D:          return "↩"   // return
+            case 0x03:                return "⌅"   // keypad enter
             case 0x1B:                return "⎋"   // escape
             case 0x08, 0x7F:          return "⌫"   // backspace
             case 0x20:                return "Space"

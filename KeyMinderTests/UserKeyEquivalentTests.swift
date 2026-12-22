@@ -57,6 +57,34 @@ final class UserKeyEquivalentTests: XCTestCase {
         XCTAssertEqual(SystemShortcutsProvider.formatUserKeyEquivalent(arrow), "⌥⌘←")
     }
 
+    func testSpecialKeysRoundTripWithTheSameDisplayAsEvents() throws {
+        let keys: [UInt16] = [
+            0x24, 0x30, 0x31, 0x33, 0x35, 0x75, 0x73, 0x77, 0x74, 0x79, 0x7E, 0x7D, 0x7B, 0x7C,
+            0x7A, 0x78, 0x63, 0x76, 0x60, 0x61, 0x62, 0x64, 0x65, 0x6D, 0x67, 0x6F, 0x69, 0x6B,
+            0x71, 0x6A, 0x40, 0x4F, 0x50, 0x5A, 0x4C,
+        ]
+        let keypad: [UInt16: String] = [
+            0x52: "0", 0x53: "1", 0x54: "2", 0x55: "3", 0x56: "4", 0x57: "5", 0x58: "6",
+            0x59: "7", 0x5B: "8", 0x5C: "9", 0x41: ".", 0x43: "*", 0x45: "+", 0x4B: "/",
+            0x4E: "-", 0x51: "=",
+        ]
+        for key in keys + keypad.keys.sorted() {
+            let value = try XCTUnwrap(encode(key, .command, keypad[key]))
+            let display = try XCTUnwrap(SystemShortcutsProvider.formatUserKeyEquivalent(value))
+            XCTAssertEqual(display, ShortcutFormatter.keys(
+                keyCode: key, modifierFlags: .command, charactersIgnoringModifiers: keypad[key]))
+        }
+    }
+
+    func testModifierMarkersCannotBeUsedAsTheRecordedKey() {
+        for marker in ["#", "^", "@", "$", "~"] {
+            XCTAssertNil(SystemShortcutsProvider.formatUserKeyEquivalent("@" + marker))
+            XCTAssertEqual(UserKeyEquivalent.action(keyCode: 0x0A, modifierFlags: .command, character: marker),
+                           .unsupportedKey)
+        }
+        XCTAssertEqual(SystemShortcutsProvider.formatUserKeyEquivalent("@#1"), "⌘1")
+    }
+
     func testRecorderActions() {
         XCTAssertEqual(UserKeyEquivalent.action(keyCode: 0x35, modifierFlags: [], character: "\u{1b}"), .cancel)
         XCTAssertEqual(UserKeyEquivalent.action(keyCode: 0x33, modifierFlags: [], character: "\u{7f}"), .clear)

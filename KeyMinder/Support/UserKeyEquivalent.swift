@@ -7,6 +7,7 @@ import AppKit
 /// Pure, so it can be unit-tested. The inverse lives in
 /// `SystemShortcutsProvider.formatUserKeyEquivalent(_:)`.
 enum UserKeyEquivalent {
+    static let modifierMarkers: Set<Character> = ["^", "~", "$", "@", "#"]
 
     /// What a key press means while a row is recording.
     enum RecorderAction: Equatable {
@@ -18,6 +19,8 @@ enum UserKeyEquivalent {
         case record(String)
         /// Not usable as a menu shortcut (no modifier, unknown key).
         case invalid
+        /// AppKit interprets the key as part of the modifier prefix.
+        case unsupportedKey
     }
 
     /// The `NSUserKeyEquivalents` key for a menu item: `"\u{1b}Format\u{1b}Font\u{1b}Bigger"`.
@@ -41,6 +44,9 @@ enum UserKeyEquivalent {
             if keyCode == 0x33 || keyCode == 0x75 { return .clear }
         }
         guard let value = encode(keyCode: keyCode, modifierFlags: modifierFlags, character: character) else {
+            if !flags.subtracting(.shift).isEmpty, let key = character?.first, modifierMarkers.contains(key) {
+                return .unsupportedKey
+            }
             return .invalid
         }
         return .record(value)
@@ -66,6 +72,7 @@ enum UserKeyEquivalent {
         } else {
             guard let character, let scalar = character.unicodeScalars.first,
                   character.unicodeScalars.count == 1,
+                  let keyCharacter = character.first, !modifierMarkers.contains(keyCharacter),
                   isUsable(scalar) else { return nil }
             key = character.lowercased()
         }
