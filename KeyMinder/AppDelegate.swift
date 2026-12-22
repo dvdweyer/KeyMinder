@@ -142,6 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.presentPopup()
         }
         popup.onLoadingDismissed = { [weak self] in self?.cancelPendingPopup() }
+        popup.onHide = { [weak self] in self?.showWelcomeHintIfPending() }
         frontmostMonitor.onAppChanged = { [weak self] app in
             guard let self else { return }
             // System permission prompts can temporarily activate an accessory process.
@@ -376,6 +377,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var scrapeTask: Task<Void, Never>?
     private var pendingPopupPID: pid_t?
     private var loadingTask: Task<Void, Never>?
+    private var welcomeHintPending = false
 
     private func cancelPendingPopup() {
         scrapeTask?.cancel()
@@ -383,6 +385,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pendingPopupPID = nil
         loadingTask?.cancel()
         loadingTask = nil
+        if !popup.isVisible { showWelcomeHintIfPending() }
     }
 
     private func scheduleLoading(appName: String) {
@@ -414,13 +417,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Scrapes the frontmost app's menus off the main thread, then presents
     /// the popup with the result. Slow reads show a progress panel.
-    private func presentPopup() {
+    private func presentPopup(showHintAfter: Bool = false) {
         dismissHint()
         // Cancel any outstanding scrape from a previous invocation before any early
         // return below, so a stale task can never call popup.show(...) after a newer
         // invocation has already decided to show something else (or nothing).
         cancelPendingPopup()
         if popup.isLoading { popup.hide(immediately: true) }
+        if showHintAfter { welcomeHintPending = true }
         guard AccessibilityPermission.isTrusted else {
             popup.show(.needsPermission)
             return
@@ -454,7 +458,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let showSystem = UserDefaults.standard.showSystemShortcuts
         let showThirdParty = UserDefaults.standard.showThirdPartyShortcuts
         let ignoreStore = IgnoreListStore.shared
-        guard !ignoreStore.isAppIgnored(bundleID) else { return }
+        guard !ignoreStore.isAppIgnored(bundleID) else {
+            showWelcomeHintIfPending()
+            return
+        }
         let ignoredTitles: [String] = (ignoreStore.isEnabled && !ignoreStore.showWhenFiltering)
             ? ignoreStore.ignoredTitles(for: bundleID)
             : []
@@ -798,8 +805,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // setupDoubleTap() at launch ran before the grant and got nil
                 // monitors; this is the first opportunity to install them properly.
                 self?.setupDoubleTap()
-                self?.showMenuBarHint()
-                if AccessibilityPermission.isTrusted { self?.presentPopup() }
+                if AccessibilityPermission.isTrusted {
+                    self?.presentPopup(showHintAfter: true)
+                } else {
+                    self?.showMenuBarHint()
+                }
             }
         }
         // Defer one run-loop pass so the status-bar item is rendered before
@@ -808,6 +818,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             try? await Task.sleep(for: .milliseconds(500))
             WelcomeWindowController.shared.show()
         }
+    }
+
+    private func showWelcomeHintIfPending() {
+        guard welcomeHintPending else { return }
+        welcomeHintPending = false
+        showMenuBarHint()
     }
 
     private func showMenuBarHint() {

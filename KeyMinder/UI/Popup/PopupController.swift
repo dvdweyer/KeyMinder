@@ -20,6 +20,7 @@ final class PopupController {
     /// path here so the popup refreshes with real shortcut content.
     var onPermissionGranted: () -> Void = {}
     var onLoadingDismissed: () -> Void = {}
+    var onHide: () -> Void = {}
 
     private var panel: PopupPanel?
     private var eventMonitors: [Any] = []
@@ -225,6 +226,7 @@ final class PopupController {
         if immediately {
             panel.orderOut(nil)
             self.panel = nil
+            onHide()
             return
         }
 
@@ -246,6 +248,7 @@ final class PopupController {
                 // SwiftUI state trees are deallocated while the popup is idle.
                 // show() recreates it via makePanel() on the next open.
                 self.panel = nil
+                self.onHide()
             }
         }
     }
