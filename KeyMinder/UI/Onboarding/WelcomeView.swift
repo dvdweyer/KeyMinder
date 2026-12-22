@@ -477,7 +477,7 @@ private struct WelcomeLoginStep: View {
             preferenceCard {
                 Toggle(isOn: $model.automaticUpdatesEnabled) {
                     WelcomePrefLabel(
-                        title: "Check for Updates Automatically",
+                        title: "Check for updates automatically",
                         caption: "KeyMinder will notify you when a new version is available."
                     )
                 }

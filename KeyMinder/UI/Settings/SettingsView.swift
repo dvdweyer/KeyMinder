@@ -792,7 +792,7 @@ private struct PopupSettingsBody: View {
             Toggle("Show registered app shortcuts", isOn: $model.showThirdPartyShortcuts)
                 .help("Apps can register their global shortcuts at ~/Library/Application Support/KeyMinder/Integrations/<BundleID>.json")
 
-            Toggle("Always show favorites", isOn: $model.alwaysShowFavourites)
+            Toggle("Always show favourites", isOn: $model.alwaysShowFavourites)
                 .help("Pinned shortcuts always appear, even when the search or modifier filter doesn't match them.")
 
             Divider()

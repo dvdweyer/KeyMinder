@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Always show favourites" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriten immer anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always show favourites"
+          }
+        }
+      }
+    },
     "In apps with many menu entries, such as browser history, the popup may take **several seconds** to appear." : {
       "localizations" : {
         "de" : {
