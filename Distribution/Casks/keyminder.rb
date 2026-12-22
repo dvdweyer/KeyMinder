@@ -8,7 +8,6 @@ cask "keyminder" do
   desc "Menu-bar app that shows keyboard shortcuts of the frontmost app"
   homepage "https://keyminder.app"
 
-  auto_updates true
   depends_on macos: :sonoma
 
   app "KeyMinder.app"
