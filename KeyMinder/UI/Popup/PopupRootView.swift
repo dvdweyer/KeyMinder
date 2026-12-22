@@ -806,7 +806,7 @@ private struct SubGroupHeader: View {
     var body: some View {
         Text(title)
             .font(.system(size: 11 * scale, weight: .medium))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 8)
             .padding(.top, 6 * scale)
@@ -1015,7 +1015,7 @@ private struct ModifierToggle: View {
         Button(action: action) {
             Text(String(glyph))
                 .font(.system(size: 12 * scale, weight: .medium, design: .rounded))
-                .foregroundStyle(isActive ? Color.white : ThemeSettings.shared.keyAccent)
+                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccent)
                 .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
@@ -1041,7 +1041,7 @@ private struct FavouritesToggle: View {
         Button(action: action) {
             Image(systemName: isActive ? "star.fill" : "star")
                 .font(.system(size: 11 * scale, weight: .medium))
-                .foregroundStyle(isActive ? Color.white : ThemeSettings.shared.keyAccent)
+                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccent)
                 .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
