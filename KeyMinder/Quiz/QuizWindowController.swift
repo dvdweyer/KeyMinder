@@ -16,6 +16,16 @@ private final class QuizWindow: NSWindow {
 }
 
 @MainActor
+private final class QuizHostingView: NSHostingView<QuizView> {
+    var onAnswerKeyEquivalent: ((NSEvent) -> Bool)?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if onAnswerKeyEquivalent?(event) == true { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+}
+
+@MainActor
 final class QuizWindowController: NSWindowController, NSWindowDelegate {
 
     private static var current: QuizWindowController?
@@ -51,9 +61,15 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
         window.center()
         super.init(window: window)
         window.delegate = self
-        window.contentView = NSHostingView(rootView:
+        let hostingView = QuizHostingView(rootView:
             QuizView(model: model, onDone: { [weak self] in self?.close() })
         )
+        hostingView.onAnswerKeyEquivalent = { [weak self, weak model] event in
+            guard let self, let model, model.phase == .asking, let question = model.current,
+                  ShortcutFormatter.keys(from: event) == question.keys else { return false }
+            return self.handle(event: event, model: model) == nil
+        }
+        window.contentView = hostingView
         window.onKeyDown = { [weak self] event in
             self?.handle(event: event, model: model) == nil
         }
