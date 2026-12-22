@@ -23,11 +23,11 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 - With a row selected and the filter field empty, F toggles that row’s favourite, E opens Export, and S opens Settings.
 - VoiceOver announces the selected command, shortcut conflicts, and localized key names. Popup controls have clearer labels and tooltips, and shortcut glyphs keep their order in right-to-left layouts.
 - The popup and welcome wizard respect Reduce Motion. Submenu headings and active filter buttons have better contrast.
-- Modifier-clicks, active scrolling, and long presses no longer trigger false double-taps. Trackpad momentum leaves double-taps intact.
+- Modifier-clicks, active scrolling, and long presses no longer trigger false double-taps. Trackpad momentum leaves double-taps intact. Pressing another modifier with the trigger key cancels the tap, and the trigger works fully as soon as you have given access.
 - Enabling iCloud sync on a second Mac fills unset preferences from iCloud
 - iCloud sync starts after you resolve any conflict with existing local settings. Automatic update checks stay local to each Mac, including after a settings import.
 - Markdown exports format active shortcuts as lists and omit deactivated system shortcuts
-- Quiz rounds default to 15 answerable questions and offer an All option. Matching answers such as ⌘Q reach the quiz, and blocked apps show access guidance.
+- Quiz rounds default to 15 answerable questions and offer an All option. The quiz takes the keyboard when it opens, answers such as ⌘Q no longer quit KeyMinder, ignored menus are left out, and blocked apps show access guidance.
 - The access guide explains how to add a blocked app and clarifies the difference between access to all apps and to selected apps.
 - System shortcuts and menu wrapping are out of Experimental. The About feedback label and suggested export filenames are localized.
 - Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list
