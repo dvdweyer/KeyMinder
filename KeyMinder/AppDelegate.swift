@@ -328,6 +328,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
             button.image = UserDefaults.standard.menuBarIconStyle.makeImage()
+            button.setAccessibilityLabel("KeyMinder")
+            button.toolTip = "KeyMinder"
             button.target = self
             button.action = #selector(statusItemClicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
