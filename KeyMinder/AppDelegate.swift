@@ -141,12 +141,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.setupDoubleTap()
             self?.presentPopup()
         }
+        popup.onLoadingDismissed = { [weak self] in self?.cancelPendingPopup() }
         frontmostMonitor.onAppChanged = { [weak self] app in
             guard let self else { return }
             // System permission prompts can temporarily activate an accessory process.
             if app.activationPolicy == .regular,
                let pendingPID = pendingPopupPID, pendingPID != app.processIdentifier {
                 cancelPendingPopup()
+                if popup.isLoading { popup.hide() }
             }
             precacheMenus(for: app)
         }
@@ -362,6 +364,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func togglePopup() {
         if popup.isVisible {
             popup.hide()
+        } else if scrapeTask != nil {
+            cancelPendingPopup()
         } else {
             presentPopup()
         }
@@ -371,11 +375,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// a scrape is already in flight.
     private var scrapeTask: Task<Void, Never>?
     private var pendingPopupPID: pid_t?
+    private var loadingTask: Task<Void, Never>?
 
     private func cancelPendingPopup() {
         scrapeTask?.cancel()
         scrapeTask = nil
         pendingPopupPID = nil
+        loadingTask?.cancel()
+        loadingTask = nil
+    }
+
+    private func scheduleLoading(appName: String) {
+        loadingTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            self?.popup.show(.loading(appName: appName))
+        }
     }
 
     /// The background AX scrape itself. Stored so the next `presentPopup()` call
@@ -398,13 +413,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var readablePIDs: Set<pid_t> = []
 
     /// Scrapes the frontmost app's menus off the main thread, then presents
-    /// the popup with the result. The panel does not appear until data is ready.
+    /// the popup with the result. Slow reads show a progress panel.
     private func presentPopup() {
         dismissHint()
         // Cancel any outstanding scrape from a previous invocation before any early
         // return below, so a stale task can never call popup.show(...) after a newer
         // invocation has already decided to show something else (or nothing).
         cancelPendingPopup()
+        if popup.isLoading { popup.hide(immediately: true) }
         guard AccessibilityPermission.isTrusted else {
             popup.show(.needsPermission)
             return
@@ -454,8 +470,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if !Task.isCancelled {
                     self.pendingPopupPID = nil
                     self.scrapeTask = nil
+                    self.loadingTask?.cancel()
+                    self.loadingTask = nil
                 }
             }
+            let needsAccessProbe = AccessibilityPermission.usesAppProtectionOverride
+            if !needsAccessProbe { scheduleLoading(appName: appName) }
             // Drain any in-flight AX traversal before starting a new one.
             // If it was a pre-cache for exactly this invocation, keep the result.
             await self.drainTraversals()
@@ -469,12 +489,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let sections: [MenuSection]
             let ignoredShortcuts: [Shortcut]
             if let hit = self.menuCache, hit.matches(cacheKey) {
+                if needsAccessProbe { scheduleLoading(appName: appName) }
                 sections = hit.scrape.sections
                 ignoredShortcuts = hit.scrape.ignoredShortcuts
             } else {
                 // 27.3+ per-app access: KeyMinder can be trusted yet barred from this app.
                 // The probe also lets macOS show its "Ask First" prompt for the app.
-                if AccessibilityPermission.usesAppProtectionOverride {
+                if needsAccessProbe {
                     let access = await Task.detached(priority: .userInitiated) {
                         AccessibilityPermission.access(to: pid)
                     }.value
@@ -486,6 +507,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         return
                     }
                     if access == .granted { self.readablePIDs.insert(pid) }
+                    scheduleLoading(appName: appName)
                     // An app switch during the probe may have started a pre-cache.
                     await self.drainTraversals()
                     guard !Task.isCancelled else { return }

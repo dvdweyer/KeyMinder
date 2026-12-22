@@ -338,6 +338,10 @@ struct PopupRootView: View {
     var body: some View {
         Group {
             switch content {
+            case .loading(let appName):
+                ProgressView("Reading \(appName)’s menus…")
+                    .controlSize(.small)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .shortcuts(let app):
                 shortcutsView(app)
             case .needsPermission:

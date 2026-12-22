@@ -19,6 +19,7 @@ final class PopupController {
     /// onboarding screen is visible. AppDelegate should re-run its scrape/show
     /// path here so the popup refreshes with real shortcut content.
     var onPermissionGranted: () -> Void = {}
+    var onLoadingDismissed: () -> Void = {}
 
     private var panel: PopupPanel?
     private var eventMonitors: [Any] = []
@@ -48,6 +49,7 @@ final class PopupController {
     private var permissionPollTimer: Timer?
 
     var isVisible: Bool { panel?.isVisible ?? false }
+    private(set) var isLoading = false
 
     /// True while a row waits for the keys of its new shortcut.
     var isRecordingShortcut: Bool { filterModel?.recording != nil }
@@ -64,6 +66,7 @@ final class PopupController {
 
     /// Presents the panel with `content`, fading in over ~0.12 s.
     func show(_ content: PopupContent) {
+        if case .loading = content { isLoading = true } else { isLoading = false }
         // Manage the permission-poll timer: run it only while the onboarding
         // screen is visible, and stop it the moment any other content is shown.
         switch content {
@@ -100,7 +103,11 @@ final class PopupController {
             CATransaction.commit()
         }
 
-        panel.makeKeyAndOrderFront(nil)
+        if isLoading {
+            panel.orderFrontRegardless()
+        } else {
+            panel.makeKeyAndOrderFront(nil)
+        }
         installDismissalMonitors()
 
         // Fade in.
@@ -198,6 +205,10 @@ final class PopupController {
 
     /// Fades the panel out over ~0.10 s and orders it out on completion.
     func hide(immediately: Bool = false) {
+        if isLoading {
+            isLoading = false
+            onLoadingDismissed()
+        }
         // Remove monitors at the very start so a click-outside during the
         // fade doesn't re-trigger a second hide().
         removeDismissalMonitors()
@@ -267,6 +278,8 @@ final class PopupController {
     /// column/width math but *measures* its height from the real SwiftUI layout.
     private func makeContent(for content: PopupContent, screen: CGRect) -> (NSView, CGSize) {
         switch content {
+        case .loading:
+            return fixedContent(content, size: CGSize(width: 350, height: 72))
         case .needsPermission, .noAccess:
             return fixedContent(content, size: CGSize(width: 420, height: 300))
         case .noApp:

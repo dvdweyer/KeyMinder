@@ -111,6 +111,7 @@ struct AppShortcuts {
 /// What the popup should display.
 enum PopupContent {
     case shortcuts(AppShortcuts)
+    case loading(appName: String)
     case needsPermission
     /// KeyMinder is trusted but macOS refused to let it read this app (27.3+ per-app access).
     case noAccess(appName: String, pid: pid_t)
