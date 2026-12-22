@@ -778,10 +778,7 @@ private struct PopupSettingsBody: View {
                 .padding(.leading, 20)
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Show system shortcuts", isOn: $model.showSystemShortcuts)
-                ExperimentalBadge()
-            }
+            Toggle("Show system shortcuts", isOn: $model.showSystemShortcuts)
 
             if model.showSystemShortcuts {
                 Toggle("Show deactivated system shortcuts", isOn: $model.showDeactivatedSystemShortcuts)
@@ -797,10 +794,7 @@ private struct PopupSettingsBody: View {
 
             Divider()
 
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Wrap long menus across columns", isOn: $model.wrapLongSections)
-                ExperimentalBadge()
-            }
+            Toggle("Wrap long menus across columns", isOn: $model.wrapLongSections)
 
             Text("A long menu that doesn't fit in one column continues in the next, with the menu name repeated.")
                 .font(.caption)
