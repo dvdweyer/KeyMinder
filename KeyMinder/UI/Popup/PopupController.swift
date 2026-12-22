@@ -708,9 +708,9 @@ final class PopupController {
     /// whose "Set Shortcut…" explains how to grant it.
     private func nativeEditor(for model: PopupFilterModel?) -> NativeShortcutEditor? {
         guard UserKeyEquivalentStore.isEnabled, let model,
-              let bundleID = model.app.bundleIdentifier, !bundleID.isEmpty else { return nil }
+              let bundleID = model.app.bundleIdentifier, let pid = model.app.pid else { return nil }
         let appName = model.app.appName
-        switch UserKeyEquivalentStore.access(bundleID: bundleID) {
+        switch UserKeyEquivalentStore.access(bundleID: bundleID, pid: pid) {
         case .unavailable:
             return nil
         case .needsFullDiskAccess:
@@ -799,9 +799,9 @@ final class PopupController {
     /// Writes (or with `nil` removes) the shortcut, then closes the popup so the
     /// next one scrapes the app again.
     private func save(_ value: String?, for shortcut: Shortcut) {
-        guard let model = filterModel, let bundleID = model.app.bundleIdentifier else { return }
+        guard let model = filterModel, let bundleID = model.app.bundleIdentifier, let pid = model.app.pid else { return }
         let key = UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title)
-        guard UserKeyEquivalentStore.set(value, for: key, bundleID: bundleID) else {
+        guard UserKeyEquivalentStore.set(value, for: key, bundleID: bundleID, pid: pid) else {
             if var state = model.recording {
                 state.note = .failed
                 state.pendingValue = nil

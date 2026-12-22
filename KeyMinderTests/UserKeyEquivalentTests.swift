@@ -5,6 +5,14 @@ import AppKit
 
 final class UserKeyEquivalentTests: XCTestCase {
 
+    func testNativeEditingRejectsReservedAndMalformedDomains() {
+        for domain in [".GlobalPreferences", "NSGlobalDomain", "kCFPreferencesAnyApplication",
+                       "com.apple.universalaccess", "COM.APPLE.UniversalAccess", "foo..bar", "/tmp/file.plist"] {
+            XCTAssertFalse(UserKeyEquivalentStore.isAppPreferenceDomain(domain), domain)
+        }
+        XCTAssertTrue(UserKeyEquivalentStore.isAppPreferenceDomain("org.example.my-app"))
+    }
+
     func testUpdatingAppShortcutsPreservesOtherEntries() {
         let added = UserKeyEquivalentStore.updating(["Other": 42], key: "Open", value: "@o")
         XCTAssertEqual(added?["Open"] as? String, "@o")
