@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Markdown exports format active shortcuts as lists and omit deactivated system shortcuts
 - Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list
 
 - **Automatic update checks** start when KeyMinder launches. Until now they began only after the right-click menu had been opened or an update channel changed, and not at all if the update setting had never been touched, although Settings showed it as on. Turning them off is still respected
