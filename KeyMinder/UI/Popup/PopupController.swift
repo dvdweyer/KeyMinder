@@ -92,12 +92,13 @@ final class PopupController {
 
         // Start from invisible so the fade-in is perceptible.
         panel.alphaValue = 0
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
         // Prime a very subtle scale-up on the content layer (0.98 → 1.0).
         // NSHostingView is always layer-backed; we set the model value
         // immediately (no implicit animation) so it's in place before the
         // window appears, then animate it to identity alongside the fade.
-        if let layer = panel.contentView?.layer {
+        if !reduceMotion, let layer = panel.contentView?.layer {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             layer.transform = CATransform3DMakeScale(0.98, 0.98, 1.0)
@@ -119,7 +120,7 @@ final class PopupController {
         }
 
         // Scale to identity in parallel with the fade.
-        if let layer = panel.contentView?.layer {
+        if !reduceMotion, let layer = panel.contentView?.layer {
             let anim = CABasicAnimation(keyPath: "transform.scale")
             anim.fromValue = 0.98
             anim.toValue   = 1.0

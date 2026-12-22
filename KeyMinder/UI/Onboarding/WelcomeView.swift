@@ -17,6 +17,7 @@ struct WelcomeView: View {
 
     @State private var step: WelcomeStep
     @State private var goingForward: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: SettingsModel
     @State private var permissionGranted: Bool
     /// Applied only on Done, so the icons stay put while the wizard runs.
@@ -169,7 +170,8 @@ struct WelcomeView: View {
     // MARK: Transitions
 
     private var slideTransition: AnyTransition {
-        .asymmetric(
+        if reduceMotion { return .opacity }
+        return .asymmetric(
             insertion: .move(edge: goingForward ? .trailing : .leading).combined(with: .opacity),
             removal:   .move(edge: goingForward ? .leading  : .trailing).combined(with: .opacity)
         )

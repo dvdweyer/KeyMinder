@@ -401,6 +401,7 @@ private struct FilterableShortcutsView: View {
     var editor: NativeShortcutEditor? = nil
     var onOpenSettings: () -> Void = {}
     @FocusState private var searchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copied = false
 
     var body: some View {
@@ -436,7 +437,7 @@ private struct FilterableShortcutsView: View {
                         action()
                     }
                 )
-                .transition(.opacity.combined(with: .scale(0.96)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(0.96)))
             }
         }
         .animation(.easeOut(duration: 0.12), value: model.disambiguation != nil)
