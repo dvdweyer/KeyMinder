@@ -191,9 +191,9 @@ private struct GuideStep {
         detail: "Click Open System Settings… below. It opens Privacy & Security → System & App Protection Override.")
 
     static let addKeyMinder = GuideStep(
-        image: "s2_picker",
-        title: "Select KeyMinder and click Add",
-        detail: "KeyMinder is in the Applications folder.")
+        image: "s2_menu",
+        title: "Choose KeyMinder under Recently Requested",
+        detail: "If KeyMinder isn’t listed there, choose Choose App… and select KeyMinder in the Applications folder.")
 
     static let allApps: [GuideStep] = [
         openPane,
@@ -234,10 +234,10 @@ private struct GuideStep {
             detail: "Hold ⌘ and click each app you want. To add every app in the folder, press ⌘A. Then click Add and enter your Mac password.",
             tip: "You can add more apps later the same way: click the ⓘ next to KeyMinder in System & App Protection Override."),
         GuideStep(
-            image: "s6_anytime",
-            title: "Optional: choose At Any Time",
-            detail: "Apps start as Ask First: the first time KeyMinder reads one, macOS asks you, and the permission lasts until the next day. Choose At Any Time for an app so macOS stops asking.",
-            tip: "macOS asks for your password each time you change an app to At Any Time. To skip this for every app, use All Apps instead."),
+            image: "s6_always",
+            title: "Optional: choose Always",
+            detail: "Apps start as Ask First: the first time KeyMinder reads one, macOS asks you, and the permission lasts until the next day. Choose Always for an app so macOS stops asking.",
+            tip: "macOS asks for your password each time you change an app to Always. To skip this for every app, use All Apps instead."),
     ]
 }
 

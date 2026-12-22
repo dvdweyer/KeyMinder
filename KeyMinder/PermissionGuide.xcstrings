@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Access granted" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -14,7 +14,7 @@
       }
     },
     "All Apps (recommended)" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -25,20 +25,20 @@
         }
       }
     },
-    "Apps start as Ask First: the first time KeyMinder reads one, macOS asks you, and the permission lasts until the next day. Choose At Any Time for an app so macOS stops asking." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+    "Apps start as Ask First: the first time KeyMinder reads one, macOS asks you, and the permission lasts until the next day. Choose Always for an app so macOS stops asking." : {
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps starten mit „Ask First“: Wenn KeyMinder eine App zum ersten Mal liest, fragt macOS nach, und die Erlaubnis gilt bis zum nächsten Tag. Wählen Sie für eine App „At Any Time“, damit macOS nicht mehr fragt."
+            "value" : "Apps starten mit „Erst fragen“: Wenn KeyMinder eine App zum ersten Mal liest, fragt macOS nach, und die Erlaubnis gilt bis zum nächsten Tag. Wählen Sie für eine App „Immer“, damit macOS nicht mehr fragt."
           }
         }
       }
     },
     "Back" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -49,20 +49,32 @@
         }
       }
     },
-    "Click + in System & App Protection Override" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+    "Choose KeyMinder under Recently Requested" : {
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicken Sie in „System & App Protection Override“ auf +"
+            "value" : "KeyMinder unter „Zuletzt angefordert“ wählen"
+          }
+        }
+      }
+    },
+    "Click + in System & App Protection Override" : {
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
+      "shouldTranslate" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicken Sie in „Umgehen von Schutzfunktionen für System und Apps“ auf +"
           }
         }
       }
     },
     "Click + to add apps" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -74,31 +86,31 @@
       }
     },
     "Click Allow System & App Protection Override" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicken Sie auf „Allow System & App Protection Override“"
+            "value" : "Klicken Sie auf „Umgehen der Schutzfunktionen für System und Apps erlauben“"
           }
         }
       }
     },
     "Click Choose Apps" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicken Sie auf „Apps“ (Choose Apps)"
+            "value" : "Klicken Sie auf „Apps“"
           }
         }
       }
     },
     "Click OK next to each item" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -110,31 +122,31 @@
       }
     },
     "Click Open System Settings… below. It opens Privacy & Security → System & App Protection Override." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicken Sie unten auf „Systemeinstellungen öffnen …“. Damit öffnen Sie Datenschutz & Sicherheit → System & App Protection Override."
+            "value" : "Klicken Sie unten auf „Systemeinstellungen öffnen …“. Damit öffnen Sie Datenschutz & Sicherheit → „Umgehen von Schutzfunktionen für System und Apps“."
           }
         }
       }
     },
     "Click Override System Protections" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicken Sie auf „Override System Protections“"
+            "value" : "Klicken Sie auf „Schutzfunktionen des Systems umgehen“"
           }
         }
       }
     },
     "Done" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -146,7 +158,7 @@
       }
     },
     "Give KeyMinder Access" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -158,19 +170,19 @@
       }
     },
     "Hold ⌘ and click each app you want. To add every app in the folder, press ⌘A. Then click Add and enter your Mac password." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halten Sie ⌘ gedrückt und klicken Sie auf jede gewünschte App. Mit ⌘A wählen Sie alle Apps im Ordner aus. Klicken Sie dann auf „Hinzufügen“ (Add) und geben Sie Ihr Mac-Passwort ein."
+            "value" : "Halten Sie ⌘ gedrückt und klicken Sie auf jede gewünschte App. Mit ⌘A wählen Sie alle Apps im Ordner aus. Klicken Sie dann auf „Hinzufügen“ und geben Sie Ihr Mac-Passwort ein."
           }
         }
       }
     },
     "How to give KeyMinder access" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -181,32 +193,32 @@
         }
       }
     },
-    "KeyMinder is in the Applications folder." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+    "If KeyMinder isn’t listed there, choose Choose App… and select KeyMinder in the Applications folder." : {
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder finden Sie im Ordner „Programme“."
+            "value" : "Steht KeyMinder dort nicht, wählen Sie „App auswählen …“ und dann KeyMinder im Ordner „Programme“."
           }
         }
       }
     },
     "KeyMinder is now listed with “Control your entire Mac and all apps”. Its popup works in every app." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder steht jetzt mit „Control your entire Mac and all apps“ in der Liste. Das Popup funktioniert in jeder App."
+            "value" : "KeyMinder steht jetzt mit „Den gesamten Mac und alle Apps steuern“ in der Liste. Das Popup funktioniert in jeder App."
           }
         }
       }
     },
     "KeyMinder will then only work in the apps you add to its list." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -217,20 +229,20 @@
         }
       }
     },
-    "macOS asks for your password each time you change an app to At Any Time. To skip this for every app, use All Apps instead." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+    "macOS asks for your password each time you change an app to Always. To skip this for every app, use All Apps instead." : {
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS fragt bei jeder App, die Sie auf „At Any Time“ stellen, nach Ihrem Passwort. Wenn Sie das nicht für jede App wollen, wählen Sie stattdessen „Alle Apps“."
+            "value" : "macOS fragt bei jeder App, die Sie auf „Immer“ stellen, nach Ihrem Passwort. Wenn Sie das nicht für jede App wollen, wählen Sie stattdessen „Alle Apps“."
           }
         }
       }
     },
     "macOS lets you choose: KeyMinder can read all your apps, or only the apps you pick. Your data never leaves your Mac." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -242,7 +254,7 @@
       }
     },
     "macOS lists everything an app with this access could do. KeyMinder only reads the menus of the active app and runs a menu command when you click it." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -254,7 +266,7 @@
       }
     },
     "Next Step" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -266,7 +278,7 @@
       }
     },
     "Open System Settings…" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -277,20 +289,20 @@
         }
       }
     },
-    "Optional: choose At Any Time" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+    "Optional: choose Always" : {
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional: „At Any Time“ wählen"
+            "value" : "Optional: „Immer“ wählen"
           }
         }
       }
     },
     "Scroll down: the last item is below the first four." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -301,20 +313,8 @@
         }
       }
     },
-    "Select KeyMinder and click Add" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
-      "shouldTranslate" : false,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KeyMinder auswählen und auf „Hinzufügen“ klicken"
-          }
-        }
-      }
-    },
     "Select several apps at once, then click Add" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -326,7 +326,7 @@
       }
     },
     "Selected Apps" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -338,7 +338,7 @@
       }
     },
     "Show Me How to Give Access…" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -350,7 +350,7 @@
       }
     },
     "Show me how" : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -362,7 +362,7 @@
       }
     },
     "The file picker opens in the Applications folder." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -374,7 +374,7 @@
       }
     },
     "Then enter your Mac password." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -386,7 +386,7 @@
       }
     },
     "This lets KeyMinder read the menus of every app, now and in the future." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
@@ -398,13 +398,13 @@
       }
     },
     "You can add more apps later the same way: click the ⓘ next to KeyMinder in System & App Protection Override." : {
-      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English.",
+      "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weitere Apps können Sie später genauso hinzufügen: Klicken Sie in „System & App Protection Override“ auf das ⓘ neben KeyMinder."
+            "value" : "Weitere Apps können Sie später genauso hinzufügen: Klicken Sie in „Umgehen von Schutzfunktionen für System und Apps“ auf das ⓘ neben KeyMinder."
           }
         }
       }

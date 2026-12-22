@@ -62,7 +62,7 @@ struct WelcomeView: View {
                 .padding(.horizontal, 32)
                 .padding(.vertical, 16)
         }
-        .frame(width: 420, height: 490)
+        .frame(width: 420, height: 600)
         .onChange(of: step) { _, newStep in
             UserDefaults.standard.onboardingResumeStep = newStep.rawValue
         }

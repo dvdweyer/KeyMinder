@@ -626,7 +626,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlauben Sie KeyMinder, %@ zu steuern, wenn macOS fragt, oder geben Sie KeyMinder vollen Zugriff unter Datenschutz & Sicherheit → System & App Protection Override. Das Popup aktualisiert sich automatisch."
+            "value" : "Erlauben Sie KeyMinder, %@ zu steuern, wenn macOS fragt, oder geben Sie KeyMinder vollen Zugriff unter Datenschutz & Sicherheit → „Umgehen von Schutzfunktionen für System und Apps“. Das Popup aktualisiert sich automatisch."
           }
         },
         "es" : {
@@ -2707,7 +2707,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder liest die Menüs der aktiven App, um ihre Tastaturkurzbefehle anzuzeigen. Fügen Sie KeyMinder unter Datenschutz & Sicherheit → System & App Protection Override mit + hinzu und wählen Sie Override System Protections. Das Popup aktualisiert sich automatisch."
+            "value" : "KeyMinder liest die Menüs der aktiven App, um ihre Tastaturkurzbefehle anzuzeigen. Fügen Sie KeyMinder unter Datenschutz & Sicherheit → „Umgehen von Schutzfunktionen für System und Apps“ mit + hinzu und wählen Sie „Schutzfunktionen des Systems umgehen“. Das Popup aktualisiert sich automatisch."
           }
         },
         "es" : {
@@ -2856,7 +2856,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder liest die Menüs anderer Apps. Klicken Sie unter System & App Protection Override auf +, fügen Sie KeyMinder hinzu und wählen Sie Override System Protections. Ihre Daten verlassen niemals Ihren Mac."
+            "value" : "KeyMinder liest die Menüs anderer Apps. Klicken Sie unter „Umgehen von Schutzfunktionen für System und Apps“ auf +, fügen Sie KeyMinder hinzu und wählen Sie „Schutzfunktionen des Systems umgehen“. Ihre Daten verlassen niemals Ihren Mac."
           }
         },
         "es" : {
