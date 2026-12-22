@@ -100,10 +100,16 @@
             "value" : "%@ działa w piaskownicy, więc jego skróty są przechowywane w chronionym folderze. Aby je zmienić, dodaj KeyMinder w sekcji Pełny dostęp do dysku w Ustawieniach systemowych › Prywatność i ochrona, a następnie zakończ i ponownie otwórz KeyMinder, gdy pojawi się taka prośba. KeyMinder używa tego dostępu wyłącznie do zapisywania ustawionych przez Ciebie skrótów."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ é executado em sandbox, então seus atalhos ficam em uma pasta protegida. Para alterá-los, adicione o KeyMinder em Acesso Total ao Disco em Ajustes do Sistema › Privacidade e Segurança e, em seguida, encerre e reabra o KeyMinder quando solicitado. O KeyMinder usa esse acesso apenas para salvar os atalhos que você definir."
+            "value" : "%@ é executado em sandbox, então seus atalhos ficam em uma pasta protegida. Para alterá-los, adicione o KeyMinder em Acesso Total ao Disco em Ajustes do Sistema › Privacidade e Segurança e, em seguida, encerre e reabra o KeyMinder quando solicitado. O KeyMinder usa esse acesso apenas para gravar os atalhos que você definir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ é executada em sandbox, por isso os respetivos atalhos ficam numa pasta protegida. Para os alterar, adicione o KeyMinder em Acesso completo ao disco em Definições › Privacidade e segurança e, depois, encerre e volte a abrir o KeyMinder quando lhe for pedido. O KeyMinder só usa este acesso para gravar os atalhos que definir."
           }
         },
         "ru" : {
@@ -255,10 +261,16 @@
             "value" : "%1$@ jest używany przez „%2$@” · naciśnij ponownie, aby go użyć"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ é usado por “%2$@” · pressione novamente para usá-lo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ é usado por “%2$@” · prima novamente para o usar"
           }
         },
         "ru" : {
@@ -403,7 +415,13 @@
             "value" : "Dostępność"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acessibilidade"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acessibilidade"
@@ -552,10 +570,16 @@
             "value" : "Zezwolić na pełny dostęp do dysku?"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir Acesso Total ao Disco?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acesso completo ao disco?"
           }
         },
         "ru" : {
@@ -701,10 +725,16 @@
             "value" : "Pozwól KeyMinder sterować aplikacją %@, gdy macOS zapyta, albo przyznaj KeyMinder pełny dostęp w sekcji Prywatność i ochrona → „Obejście ochrony systemowej i aplikacji”. Okno podręczne zaktualizuje się automatycznie."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita que o KeyMinder controle %@ quando o macOS perguntar, ou dê ao KeyMinder acesso total em Privacidade e segurança → “Ignorar Proteção do Sistema e dos Apps”. O popup será atualizado automaticamente."
+            "value" : "Permita que o KeyMinder controle %@ quando o macOS perguntar, ou dê ao KeyMinder acesso total em Privacidade e Segurança → “Ignorar Proteção do Sistema e dos Apps”. O pop-up será atualizado automaticamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita que o KeyMinder controle %@ quando o macOS perguntar, ou dê ao KeyMinder acesso total em Privacidade e segurança → “Anulação das proteções do sistema e das aplicações”. O pop-up será atualizado automaticamente."
           }
         },
         "ru" : {
@@ -850,7 +880,13 @@
             "value" : "Przypisany również do: %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também atribuído a %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Também atribuído a %@"
@@ -998,10 +1034,16 @@
             "value" : "Okna programów"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Janelas do aplicativo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janelas da aplicação"
           }
         },
         "ru" : {
@@ -1147,10 +1189,16 @@
             "value" : "Zmień skrót…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alterar Atalho…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar atalho…"
           }
         },
         "ru" : {
@@ -1295,10 +1343,16 @@
             "value" : "Kopiuj obraz całego ekranu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar imagem da tela inteira"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar imagem do ecrã inteiro"
           }
         },
         "ru" : {
@@ -1443,7 +1497,13 @@
             "value" : "Kopiuj obraz zaznaczonego obszaru"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar imagem da área selecionada"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar imagem da área selecionada"
@@ -1592,10 +1652,16 @@
             "value" : "Edytuj skróty w oknie podręcznym"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar atalhos no popup"
+            "value" : "Editar atalhos no pop-up"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar atalhos no pop-up"
           }
         },
         "ru" : {
@@ -1741,10 +1807,16 @@
             "value" : "Przyznano pełny dostęp do dysku"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acesso Total ao Disco concedido"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso completo ao disco concedido"
           }
         },
         "ru" : {
@@ -1890,10 +1962,16 @@
             "value" : "Jeśli zamiast tego wybierzesz konkretne aplikacje, KeyMinder będzie działać tylko w nich."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se escolher apenas apps específicas, o KeyMinder só funcionará nessas apps."
+            "value" : "Se você escolher apps específicos, o KeyMinder só funcionará nesses apps."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se escolher apps específicas, o KeyMinder só funcionará nessas apps."
           }
         },
         "ru" : {
@@ -2038,10 +2116,16 @@
             "value" : "Źródła wprowadzania"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fontes de entrada"
+            "value" : "Layouts de Teclado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipos de teclado"
           }
         },
         "ru" : {
@@ -2186,7 +2270,13 @@
             "value" : "Nawigacja klawiaturą"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegação pelo teclado"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Navegação pelo teclado"
@@ -2335,7 +2425,13 @@
             "value" : "KeyMinder nie może odczytać aplikacji %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder não consegue ler %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O KeyMinder não consegue ler %@"
@@ -2484,7 +2580,13 @@
             "value" : "KeyMinder potrzebuje dostępu do Twoich aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder precisa de acesso aos seus apps"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O KeyMinder precisa de acesso às suas apps"
@@ -2633,10 +2735,16 @@
             "value" : "KeyMinder odczytuje menu aktywnej aplikacji, aby pokazać jej skróty klawiszowe. Przyznaj dostęp w sekcji Prywatność i ochrona — okno podręczne zaktualizuje się automatycznie."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O KeyMinder lê os menus da app ativa para mostrar os respetivos atalhos de teclado. Conceda acesso em Privacidade e segurança — o popup será atualizado automaticamente."
+            "value" : "O KeyMinder lê os menus do app ativo para mostrar seus atalhos de teclado. Conceda acesso em Privacidade e Segurança — o pop-up será atualizado automaticamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder lê os menus da app ativa para mostrar os respetivos atalhos de teclado. Conceda acesso em Privacidade e segurança — o pop-up será atualizado automaticamente."
           }
         },
         "ru" : {
@@ -2782,10 +2890,16 @@
             "value" : "KeyMinder odczytuje menu aktywnej aplikacji, aby pokazać jej skróty klawiszowe. W sekcji Prywatność i ochrona → „Obejście ochrony systemowej i aplikacji” dodaj KeyMinder przyciskiem + i wybierz „Obejście ochrony systemowej”. Okno podręczne zaktualizuje się automatycznie."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O KeyMinder lê os menus da app ativa para mostrar os respetivos atalhos de teclado. Em Privacidade e segurança → “Ignorar Proteção do Sistema e dos Apps”, adicione o KeyMinder com + e escolha “Ignorar Proteções do Sistema”. O popup será atualizado automaticamente."
+            "value" : "O KeyMinder lê os menus do app ativo para mostrar seus atalhos de teclado. Em Privacidade e Segurança → “Ignorar Proteção do Sistema e dos Apps”, adicione o KeyMinder com + e escolha “Ignorar Proteções do Sistema”. O pop-up será atualizado automaticamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder lê os menus da app ativa para mostrar os respetivos atalhos de teclado. Em Privacidade e segurança → “Anulação das proteções do sistema e das aplicações”, adicione o KeyMinder com + e escolha “Ignorar proteções do sistema”. O pop-up será atualizado automaticamente."
           }
         },
         "ru" : {
@@ -2931,10 +3045,16 @@
             "value" : "KeyMinder odczytuje menu innych aplikacji. W sekcji „Obejście ochrony systemowej i aplikacji” kliknij +, dodaj KeyMinder i wybierz „Obejście ochrony systemowej”. Twoje dane nigdy nie opuszczają Twojego Maca."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O KeyMinder lê os menus de outras apps. Em “Ignorar Proteção do Sistema e dos Apps”, clique em +, adicione o KeyMinder e escolha “Ignorar Proteções do Sistema”. Os seus dados nunca saem do seu Mac."
+            "value" : "O KeyMinder lê os menus de outros apps. Em “Ignorar Proteção do Sistema e dos Apps”, clique em +, adicione o KeyMinder e escolha “Ignorar Proteções do Sistema”. Seus dados nunca saem do seu Mac."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder lê os menus de outras apps. Em “Anulação das proteções do sistema e das aplicações”, clique em +, adicione o KeyMinder e escolha “Ignorar proteções do sistema”. Os seus dados nunca saem do seu Mac."
           }
         },
         "ru" : {
@@ -3079,7 +3199,13 @@
             "value" : "Mission Control"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mission Control"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control"
@@ -3227,7 +3353,13 @@
             "value" : "Przenieś fokus na aktywne okno"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover o foco para a janela ativa"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover foco para a janela ativa"
@@ -3375,10 +3507,16 @@
             "value" : "Przenieś fokus na Dock"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover foco para o Dock"
+            "value" : "Mover o foco para o Dock"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover foco para a Dock"
           }
         },
         "ru" : {
@@ -3523,7 +3661,13 @@
             "value" : "Przenieś fokus na okno pływające"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover o foco para a janela flutuante"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover foco para a janela flutuante"
@@ -3671,7 +3815,13 @@
             "value" : "Przenieś fokus na pasek menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover o foco para a barra de menus"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover foco para a barra de menus"
@@ -3819,10 +3969,16 @@
             "value" : "Przenieś fokus na następne okno"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover foco para a próxima janela"
+            "value" : "Mover o foco para a próxima janela"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover foco para a janela seguinte"
           }
         },
         "ru" : {
@@ -3967,7 +4123,13 @@
             "value" : "Przenieś fokus na menu statusu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover o foco para os menus de estado"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover foco para os menus de estado"
@@ -4115,7 +4277,13 @@
             "value" : "Przenieś fokus na pasek narzędzi okna"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover o foco para a barra de ferramentas da janela"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover foco para a barra de ferramentas da janela"
@@ -4264,10 +4432,16 @@
             "value" : "Brak pełnego dostępu do dysku (nie można edytować aplikacji w piaskownicy)"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem Acesso Total ao Disco (apps em sandbox não podem ser editados)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem acesso completo ao disco (não é possível editar apps em sandbox)"
           }
         },
         "ru" : {
@@ -4413,10 +4587,16 @@
             "value" : "Otwórz Ustawienia systemowe"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes do Sistema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Definições"
           }
         },
         "ru" : {
@@ -4562,7 +4742,13 @@
             "value" : "Otwórz Ustawienia systemowe…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes do Sistema…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Definições…"
@@ -4711,7 +4897,13 @@
             "value" : "Uruchomić ponownie %@?"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir %@?"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabrir %@?"
@@ -4860,10 +5052,16 @@
             "value" : "Przywróć domyślny skrót"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurar Atalho Padrão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repor atalho predefinido"
           }
         },
         "ru" : {
@@ -5009,10 +5207,16 @@
             "value" : "Kliknij polecenie prawym przyciskiem, aby zmienić jego skrót. KeyMinder zapisuje go w ustawieniach aplikacji, tak jak skróty aplikacji w Ustawieniach systemowych. Aplikacje w piaskownicy, takie jak Safari, Mail czy Notatki, wymagają też pełnego dostępu do dysku."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clique com o botão direito em um comando para alterar seu atalho. O KeyMinder o salva nos ajustes do app, como os Atalhos de Apps nos Ajustes do Sistema. Apps em sandbox como Safari, Mail ou Notas também precisam de Acesso Total ao Disco."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique com o botão direito do rato num comando para alterar o respetivo atalho. O KeyMinder guarda-o nas definições da app, tal como os Atalhos de aplicações nas Definições. Apps em sandbox, como o Safari, o Mail ou as Notas, também precisam de acesso completo ao disco."
           }
         },
         "ru" : {
@@ -5157,10 +5361,16 @@
             "value" : "Zachowaj obraz całego ekranu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar imagem da tela inteira"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar imagem do ecrã inteiro"
           }
         },
         "ru" : {
@@ -5305,10 +5515,16 @@
             "value" : "Zachowaj obraz zaznaczonego obszaru"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar imagem da área selecionada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar imagem da área selecionada"
           }
         },
         "ru" : {
@@ -5453,10 +5669,16 @@
             "value" : "Opcje zrzutów ekranu i nagrywania"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opções de captura de tela e gravação"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opções de captura de ecrã e gravação"
           }
         },
         "ru" : {
@@ -5601,10 +5823,16 @@
             "value" : "Zrzuty ekranu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capturas de tela"
+            "value" : "Capturas de Tela"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capturas de ecrã"
           }
         },
         "ru" : {
@@ -5749,10 +5977,16 @@
             "value" : "Wybierz następne źródło wprowadzania"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecionar próxima fonte de entrada"
+            "value" : "Selecionar o próximo layout de teclado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionar teclado seguinte"
           }
         },
         "ru" : {
@@ -5897,10 +6131,16 @@
             "value" : "Wybierz poprzednie źródło wprowadzania"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecionar fonte de entrada anterior"
+            "value" : "Selecionar o layout de teclado anterior"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionar teclado anterior"
           }
         },
         "ru" : {
@@ -6046,10 +6286,16 @@
             "value" : "Ustaw skrót…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Definir Atalho…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir atalho…"
           }
         },
         "ru" : {
@@ -6194,10 +6440,16 @@
             "value" : "Pokaż biurko"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Mesa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Secretária"
           }
         },
         "ru" : {
@@ -6342,10 +6594,16 @@
             "value" : "Pokaż okno wyszukiwania Findera"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar janela de busca do Finder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar janela de pesquisa no Finder"
           }
         },
         "ru" : {
@@ -6490,10 +6748,16 @@
             "value" : "Pokaż wyszukiwanie Spotlight"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar busca do Spotlight"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar pesquisa do Spotlight"
           }
         },
         "ru" : {
@@ -6638,10 +6902,16 @@
             "value" : "Biurka"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Espaços"
+            "value" : "Mesas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secretárias"
           }
         },
         "ru" : {
@@ -6786,7 +7056,13 @@
             "value" : "Spotlight"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotlight"
@@ -6934,10 +7210,16 @@
             "value" : "Przełącz na biurko 1"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 1"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 1"
           }
         },
         "ru" : {
@@ -7082,10 +7364,16 @@
             "value" : "Przełącz na biurko 2"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 2"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 2"
           }
         },
         "ru" : {
@@ -7230,10 +7518,16 @@
             "value" : "Przełącz na biurko 3"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 3"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 3"
           }
         },
         "ru" : {
@@ -7378,10 +7672,16 @@
             "value" : "Przełącz na biurko 4"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 4"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 4"
           }
         },
         "ru" : {
@@ -7526,10 +7826,16 @@
             "value" : "Przełącz na biurko 5"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 5"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 5"
           }
         },
         "ru" : {
@@ -7674,10 +7980,16 @@
             "value" : "Przełącz na biurko 6"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 6"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 6"
           }
         },
         "ru" : {
@@ -7822,10 +8134,16 @@
             "value" : "Przełącz na biurko 7"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 7"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 7"
           }
         },
         "ru" : {
@@ -7970,10 +8288,16 @@
             "value" : "Przełącz na biurko 8"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 8"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 8"
           }
         },
         "ru" : {
@@ -8118,10 +8442,16 @@
             "value" : "Przełącz na biurko 9"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 9"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 9"
           }
         },
         "ru" : {
@@ -8266,10 +8596,16 @@
             "value" : "Przełącz na biurko 10"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir para a Mesa 10"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para a secretária 10"
           }
         },
         "ru" : {
@@ -8415,10 +8751,16 @@
             "value" : "Systemowy, więc ma pierwszeństwo przed: %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do sistema, então tem prioridade sobre %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do sistema, por isso tem prioridade sobre %@"
           }
         },
         "ru" : {
@@ -8570,10 +8912,16 @@
             "value" : "Nowy skrót zacznie działać po ponownym uruchomieniu %1$@. %2$@ może najpierw poprosić o zachowanie otwartych dokumentów."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O novo atalho entra em vigor quando %1$@ for aberto novamente. %2$@ pode pedir que você salve os documentos abertos antes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O novo atalho entra em vigor quando %1$@ voltar a ser aberta. %2$@ pode pedir-lhe que guarde primeiro os documentos abertos."
           }
         },
         "ru" : {
@@ -8719,10 +9067,16 @@
             "value" : "Nie udało się zapisać skrótu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível salvar o atalho"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar o atalho"
           }
         },
         "ru" : {
@@ -8868,7 +9222,13 @@
             "value" : "Pierwszeństwo ma skrót systemowy %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O atalho do sistema %@ tem prioridade"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O atalho do sistema %@ tem prioridade"
@@ -9016,10 +9376,16 @@
             "value" : "Włącz/wyłącz VoiceOver"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativar/desativar o VoiceOver"
+            "value" : "Ativar ou desativar o VoiceOver"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar/desativar VoiceOver"
           }
         },
         "ru" : {
@@ -9166,7 +9532,13 @@
             "value" : "."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " para aparecer."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : " para aparecer."
@@ -9315,7 +9687,13 @@
             "value" : "%@ poprawnie"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ corretas"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ corretas"
@@ -9465,7 +9843,13 @@
             "value" : "%@ nie ma skrótów klawiszowych do quizu."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não tem atalhos de teclado para testar."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ não tem atalhos de teclado para testar."
@@ -9614,7 +9998,13 @@
             "value" : "%1$@ w %2$@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ em %2$@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ em %2$@"
@@ -9770,10 +10160,16 @@
             "value" : "%1$lld / %2$lld"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld / %lld"
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
           }
         },
         "ru" : {
@@ -9926,10 +10322,16 @@
             "value" : "%1$lld poprawnie · %2$lld błędnie"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld corretas · %lld erradas"
+            "value" : "%1$lld corretas · %2$lld erradas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld corretas · %2$lld erradas"
           }
         },
         "ru" : {
@@ -10267,7 +10669,25 @@
             "value" : "%lld pozycji menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item de menu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld itens de menu"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -10452,10 +10872,16 @@
             "value" : "%lld z %lld"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld"
+            "value" : "%1$lld de %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
           }
         },
         "ru" : {
@@ -10793,7 +11219,25 @@
             "value" : "%lld skrótów"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld atalho"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld atalhos"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -10978,7 +11422,13 @@
             "value" : "Kopiuj do schowka"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar para a área de transferência"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar para a área de transferência"
@@ -11127,7 +11577,13 @@
             "value" : "Eksportuj skróty aplikacji %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar atalhos de %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar atalhos de %@"
@@ -11276,7 +11732,13 @@
             "value" : "Nie udało się wyeksportować"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao exportar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falha ao exportar"
@@ -11425,7 +11887,13 @@
             "value" : "Nie udało się zaimportować"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao importar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falha ao importar"
@@ -11574,10 +12042,16 @@
             "value" : "Nie udało się zapisać"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falha ao salvar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao guardar"
           }
         },
         "ru" : {
@@ -11723,10 +12197,16 @@
             "value" : "Zapisz jako plik…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar como arquivo…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como ficheiro…"
           }
         },
         "ru" : {
@@ -11872,10 +12352,16 @@
             "value" : "Zapisz jako plik Markdown lub skopiuj do schowka."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salve como arquivo Markdown ou copie para a área de transferência."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde como ficheiro Markdown ou copie para a área de transferência."
           }
         },
         "ru" : {
@@ -12021,10 +12507,16 @@
             "value" : "Wpisz nowy skrót · Esc anuluje"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Digite o novo atalho · Esc cancela"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreva o novo atalho · Esc cancela"
           }
         },
         "ru" : {
@@ -12170,10 +12662,16 @@
             "value" : "Wpisz nowy skrót · ⌫ przywraca domyślny"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Digite o novo atalho · ⌫ restaura o padrão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreva o novo atalho · ⌫ repõe a predefinição"
           }
         },
         "ru" : {
@@ -12319,7 +12817,13 @@
             "value" : "Użyj ⌘, ⌃ lub ⌥ razem z klawiszem"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use ⌘, ⌃ ou ⌥ com a tecla"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use ⌘, ⌃ ou ⌥ com a tecla"
@@ -12469,7 +12973,13 @@
             "value" : "⚠️"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "⚠️"
@@ -12619,10 +13129,16 @@
             "value" : "Długie menu, które nie mieści się w jednej kolumnie, jest kontynuowane w następnej z powtórzeniem nazwy menu."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Um menu longo que não cabe em uma coluna continua na próxima, com o nome do menu repetido."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um menu longo que não cabe numa coluna continua na seguinte, com o nome do menu repetido."
           }
         },
         "ru" : {
@@ -12768,7 +13284,13 @@
             "value" : "O programie KeyMinder"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre o KeyMinder"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sobre o KeyMinder"
@@ -12918,7 +13440,13 @@
             "value" : "Dostęp przyznany"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso concedido"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acesso concedido"
@@ -13068,10 +13596,16 @@
             "value" : "Ekran aktywnej aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tela do app ativo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecrã da app ativa"
           }
         },
         "ru" : {
@@ -13218,7 +13752,13 @@
             "value" : "Dodaj"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar"
@@ -13368,7 +13908,13 @@
             "value" : "Dodaj regułę aplikacji…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar regra de app…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar regra de app…"
@@ -13518,7 +14064,13 @@
             "value" : "Dodaj regułę dla konkretnej aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar regra específica de app"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar regra específica de app"
@@ -13668,7 +14220,13 @@
             "value" : "Dodaj aplikację…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar app…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar app…"
@@ -13818,7 +14376,13 @@
             "value" : "Dodaj regułę globalną…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar regra global…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar regra global…"
@@ -13968,7 +14532,13 @@
             "value" : "Dodaj ignorowane polecenie"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar comando ignorado"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar comando ignorado"
@@ -14118,7 +14688,13 @@
             "value" : "Dodaj menu…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar menu…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar menu…"
@@ -14268,7 +14844,13 @@
             "value" : "Dodaj do ulubionych"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar aos favoritos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar aos favoritos"
@@ -14418,7 +15000,13 @@
             "value" : "Wszystkie aplikacje"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os apps"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todas as apps"
@@ -14568,7 +15156,13 @@
             "value" : "Zezwól na dostęp do aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acesso aos seus apps"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir acesso às suas apps"
@@ -14718,7 +15312,13 @@
             "value" : "Prawie gotowe"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quase lá"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quase lá"
@@ -14868,7 +15468,13 @@
             "value" : "Zawsze pokazuj ulubione"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar sempre os favoritos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar sempre os favoritos"
@@ -15018,7 +15624,13 @@
             "value" : "Aplikacja"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "App"
@@ -15168,7 +15780,13 @@
             "value" : "Dla konkretnej aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Específico de app"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Específico de app"
@@ -15317,7 +15935,13 @@
             "value" : "Wygląd"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparência"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aparência"
@@ -15467,10 +16091,16 @@
             "value" : "Aplikacje mogą rejestrować swoje globalne skróty w ~/Library/Application Support/KeyMinder/Integrations/<BundleID>.json"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os apps podem registrar seus atalhos globais em ~/Library/Application Support/KeyMinder/Integrations/<BundleID>.json"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As apps podem registar os respetivos atalhos globais em ~/Library/Application Support/KeyMinder/Integrations/<BundleID>.json"
           }
         },
         "ru" : {
@@ -15617,10 +16247,16 @@
             "value" : "Aplikacje wymienione tutaj są całkowicie pomijane — okno podręczne nie otworzy się, gdy są na pierwszym planie."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As apps listadas aqui são completamente ignoradas — o popup não abrirá enquanto estiverem em primeiro plano."
+            "value" : "Os apps listados aqui são completamente ignorados — o pop-up não abrirá enquanto estiverem em primeiro plano."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As apps listadas aqui são completamente ignoradas — o pop-up não abrirá enquanto estiverem em primeiro plano."
           }
         },
         "ru" : {
@@ -15767,7 +16403,13 @@
             "value" : "Wstecz"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltar"
@@ -15917,10 +16559,16 @@
             "value" : "Kopia zapasowa i przywracanie"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup e Restauração"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cópia de segurança e restauro"
           }
         },
         "ru" : {
@@ -16066,7 +16714,13 @@
             "value" : "Anuluj"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
@@ -16215,7 +16869,13 @@
             "value" : "Zmień skrót w CustomShortcuts…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar atalho no CustomShortcuts…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alterar atalho no CustomShortcuts…"
@@ -16364,7 +17024,13 @@
             "value" : "Zmień…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alterar…"
@@ -16514,10 +17180,16 @@
             "value" : "Automatycznie sprawdzaj aktualizacje"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificar atualizações automaticamente"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurar atualizações automaticamente"
           }
         },
         "ru" : {
@@ -16664,10 +17336,16 @@
             "value" : "Automatycznie sprawdzaj aktualizacje"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verificar atualizações automaticamente"
+            "value" : "Verificar Atualizações Automaticamente"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurar atualizações automaticamente"
           }
         },
         "ru" : {
@@ -16814,10 +17492,16 @@
             "value" : "Sprawdź aktualizacje…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verificar atualizações…"
+            "value" : "Verificar Atualizações…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurar atualizações…"
           }
         },
         "ru" : {
@@ -16964,10 +17648,16 @@
             "value" : "Wybierz, jak otwierać KeyMinder z dowolnej aplikacji."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha como abrirá o KeyMinder a partir de qualquer app."
+            "value" : "Escolha como você vai abrir o KeyMinder a partir de qualquer app."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha como vai abrir o KeyMinder a partir de qualquer app."
           }
         },
         "ru" : {
@@ -17113,7 +17803,13 @@
             "value" : "Wyczyść"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar"
@@ -17262,7 +17958,13 @@
             "value" : "Wyczyść filtr"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar filtro"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar filtro"
@@ -17412,10 +18114,16 @@
             "value" : "Wyczyść ustawienia iCloud"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limpar Configurações do iCloud"
+            "value" : "Limpar Ajustes do iCloud"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar definições do iCloud"
           }
         },
         "ru" : {
@@ -17562,10 +18270,16 @@
             "value" : "Wyczyścić ustawienia iCloud?"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limpar Configurações do iCloud?"
+            "value" : "Limpar Ajustes do iCloud?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar definições do iCloud?"
           }
         },
         "ru" : {
@@ -17712,10 +18426,16 @@
             "value" : "Wyczyść ustawienia iCloud…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limpar Configurações do iCloud…"
+            "value" : "Limpar Ajustes do iCloud…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar definições do iCloud…"
           }
         },
         "ru" : {
@@ -17862,7 +18582,13 @@
             "value" : "Kliknij tę ikonę, aby wyświetlić skróty aktywnej aplikacji."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique neste ícone para mostrar os atalhos do app ativo."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clique neste ícone para mostrar os atalhos da app ativa."
@@ -18012,10 +18738,16 @@
             "value" : "Zamknij okno podręczne KeyMinder"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fechar popup do KeyMinder"
+            "value" : "Fechar pop-up do KeyMinder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar pop-up do KeyMinder"
           }
         },
         "ru" : {
@@ -18161,10 +18893,16 @@
             "value" : "Kolor używany dla symboli skrótów klawiszowych w oknie podręcznym."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cor para os glifos de atalho no popup."
+            "value" : "Cor usada para os glifos de atalho no pop-up."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cor usada para os glifos de atalho no pop-up."
           }
         },
         "ru" : {
@@ -18311,7 +19049,13 @@
             "value" : "Command"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comando"
@@ -18461,7 +19205,13 @@
             "value" : "Tytuł polecenia"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título do comando"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Título do comando"
@@ -18611,10 +19361,16 @@
             "value" : "Polecenia wymienione tutaj są ukryte w oknie podręcznym. Jeśli polecenie otwiera podmenu, całe podmenu jest również ukryte."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os comandos listados aqui estão ocultos no pop-up. Se um comando abre um submenu, o submenu inteiro também fica oculto."
+            "value" : "Os comandos listados aqui ficam ocultos no pop-up. Se um comando abrir um submenu, o submenu inteiro também fica oculto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os comandos listados aqui ficam ocultos no pop-up. Se um comando abrir um submenu, o submenu inteiro também fica oculto."
           }
         },
         "ru" : {
@@ -18761,7 +19517,13 @@
             "value" : "Ukończono"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluído"
@@ -18911,7 +19673,13 @@
             "value" : "Control"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Control"
@@ -19061,7 +19829,13 @@
             "value" : "Poprawnie: %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correto: %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correto: %@"
@@ -19210,7 +19984,13 @@
             "value" : "Deweloper"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenvolvedor"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programador"
@@ -19360,7 +20140,13 @@
             "value" : "Odrzuć"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fechar"
@@ -19510,7 +20296,13 @@
             "value" : "Odrzuć wskazówkę"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispensar dica"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dispensar dica"
@@ -19660,7 +20452,13 @@
             "value" : "Gotowe"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluído"
@@ -19810,7 +20608,13 @@
             "value" : "Klawisz modyfikujący z podwójnym naciśnięciem"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplo toque no modificador"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Duplo toque no modificador"
@@ -19959,10 +20763,16 @@
             "value" : "Wyzwalacz z podwójnym naciśnięciem"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activador de duplo toque"
+            "value" : "Acionador de duplo toque"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acionador de duplo toque"
           }
         },
         "ru" : {
@@ -20108,10 +20918,16 @@
             "value" : "Włącz"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activar"
+            "value" : "Ativar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar"
           }
         },
         "ru" : {
@@ -20257,10 +21073,16 @@
             "value" : "Włącz rejestrowanie debugowania"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activar registo de depuração"
+            "value" : "Ativar registro de depuração"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar registo de depuração"
           }
         },
         "ru" : {
@@ -20407,10 +21229,16 @@
             "value" : "Podoba Ci się KeyMinder? Dodaj gwiazdkę na GitHub ↗"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Está gostando do KeyMinder? Dê uma estrela no GitHub ↗"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está a gostar do KeyMinder? Dê uma estrela no GitHub ↗"
           }
         },
         "ru" : {
@@ -20557,10 +21385,16 @@
             "value" : "Wpisz tytuł polecenia do ukrycia z okna podręcznego we wszystkich aplikacjach. Użyj * jako symbolu wieloznacznego — np. *Window* ukrywa każde polecenie zawierające ‘Window’."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insira o título de um comando para ocultá-lo do popup em todos os apps. Use * como curinga — ex.: *Window* oculta qualquer comando que contenha ‘Window’."
+            "value" : "Digite o título de um comando para ocultá-lo do pop-up em todos os apps. Use * como curinga — ex.: *Window* oculta qualquer comando que contenha ‘Window’."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduza o título de um comando para o ocultar do pop-up em todas as apps. Use * como caráter universal — p. ex., *Window* oculta qualquer comando que contenha ‘Window’."
           }
         },
         "ru" : {
@@ -20707,10 +21541,16 @@
             "value" : "Wpisz nazwę menu dokładnie tak, jak pojawia się na pasku menu (np. „File”, „View”, „Help”). Menu Apple jest identyfikowane przez „Apple”."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduza o nome do menu exatamente como aparece na barra de menus (p. ex., \"File\", \"View\", \"Help\"). O menu Apple é identificado por \"Apple\"."
+            "value" : "Digite o nome do menu exatamente como aparece na barra de menus (ex.: \"File\", \"View\", \"Help\"). O menu Apple é identificado por \"Apple\"."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduza o nome do menu exatamente como aparece na barra de menus (p. ex., \"File\", \"View\", \"Help\"). O menu Apple é identificado por \"Apple\"."
           }
         },
         "ru" : {
@@ -20857,7 +21697,13 @@
             "value" : "eksperymentalne"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "experimental"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "experimental"
@@ -21007,10 +21853,16 @@
             "value" : "Wersje eksperymentalne dla aktywnych testerów. Obejmuje wersje beta. Spodziewaj się niedoskonałości i okazjonalnej niestabilności."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versões experimentais para testadores ativos. Inclui versões beta. Espere imperfeições e instabilidade ocasional."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versões experimentais para quem testa ativamente. Inclui versões beta. Conte com imperfeições e instabilidade ocasional."
           }
         },
         "ru" : {
@@ -21155,10 +22007,16 @@
             "value" : "Eksportuj ustawienia…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportar ajustes…"
+            "value" : "Exportar Ajustes…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar definições…"
           }
         },
         "ru" : {
@@ -21305,7 +22163,13 @@
             "value" : "Eksportuj skróty"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar atalhos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar atalhos"
@@ -21453,7 +22317,13 @@
             "value" : "Wyeksportowano"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportado"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportado"
@@ -21603,7 +22473,13 @@
             "value" : "Ulubione"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favoritos"
@@ -21752,7 +22628,13 @@
             "value" : "Filtruj"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtrar"
@@ -21902,7 +22784,13 @@
             "value" : "Filtruj według modyfikatora — kliknij ⌃ ⌥ ⇧ ⌘, aby zawęzić listę"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrar por modificador — clique em ⌃ ⌥ ⇧ ⌘ para refinar a lista"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtrar por modificador — clique em ⌃ ⌥ ⇧ ⌘ para refinar a lista"
@@ -22052,10 +22940,16 @@
             "value" : "Filtruj według klawisza modyfikującego lub szukaj po nazwie"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filtrar por tecla modificadora ou procurar por nome"
+            "value" : "Filtrar por tecla modificadora ou buscar por nome"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrar por tecla modificadora ou pesquisar por nome"
           }
         },
         "ru" : {
@@ -22201,7 +23095,13 @@
             "value" : "Użyj koloru akcentu systemu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir a cor de destaque do sistema"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir a cor de destaque do sistema"
@@ -22351,7 +23251,13 @@
             "value" : "Znalazłeś błąd lub masz sugestję? "
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrou um bug ou tem uma sugestão? "
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encontrou um bug ou tem uma sugestão? "
@@ -22501,7 +23407,13 @@
             "value" : "Ogólne"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geral"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geral"
@@ -22651,10 +23563,16 @@
             "value" : "Uzyskaj wczesny dostęp do nowych funkcji przed wydaniem publicznym. Wersje beta mogą być mniej stabilne."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenha acesso antecipado a novos recursos antes do lançamento público. As versões beta podem ser menos estáveis."
+            "value" : "Tenha acesso antecipado a novos recursos antes do lançamento público. As versões beta podem ser menos estáveis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenha acesso antecipado a novas funcionalidades antes do lançamento público. As versões beta podem ser menos estáveis."
           }
         },
         "ru" : {
@@ -22801,7 +23719,13 @@
             "value" : "Zacznij"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Começar"
@@ -22950,7 +23874,13 @@
             "value" : "Globalny skrót klawiszowy"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atalho global"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atalho global"
@@ -23099,7 +24029,13 @@
             "value" : "Przyznaj dostęp…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conceder acesso…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conceder acesso…"
@@ -23248,7 +24184,13 @@
             "value" : "Przyznaj dostęp do Dostępności…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conceder acesso de acessibilidade…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conceder acesso de acessibilidade…"
@@ -23398,10 +24340,16 @@
             "value" : "Ukryj polecenie tylko w jednej aplikacji. Użyj * jako symbolu wieloznacznego — np. *Window* ukrywa każde polecenie zawierające ‘Window’."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oculte um comando em apenas um app. Use * como curinga — ex.: *Window* oculta qualquer comando que contenha ‘Window’."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculte um comando apenas numa app. Use * como caráter universal — p. ex., *Window* oculta qualquer comando que contenha ‘Window’."
           }
         },
         "ru" : {
@@ -23548,7 +24496,13 @@
             "value" : "Ukryj ignorowane polecenia"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar comandos ignorados"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocultar comandos ignorados"
@@ -23696,7 +24650,13 @@
             "value" : "Ukryj w Docku i na pasku menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar do Dock e da barra de menus"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocultar da Dock e da barra de menus"
@@ -23846,7 +24806,13 @@
             "value" : "Ukryj duże podmenu bez skrótów"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar submenus grandes sem atalhos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocultar submenus grandes sem atalhos"
@@ -23996,7 +24962,13 @@
             "value" : "iCloud"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud"
@@ -24146,10 +25118,16 @@
             "value" : "iCloud zawiera istniejące ustawienia"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O iCloud Tem Configurações Existentes"
+            "value" : "O iCloud Tem Ajustes Existentes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iCloud já tem definições"
           }
         },
         "ru" : {
@@ -24296,10 +25274,16 @@
             "value" : "iCloud ma ustawienia z innego Maca. Które ustawienia powinny obowiązywać na tym Macu?"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O iCloud tem configurações de outro Mac. Quais configurações devem ser aplicadas neste Mac?"
+            "value" : "O iCloud tem ajustes de outro Mac. Quais ajustes devem valer neste Mac?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iCloud tem definições de outro Mac. Que definições devem ser aplicadas neste Mac?"
           }
         },
         "ru" : {
@@ -24446,7 +25430,13 @@
             "value" : "Ignoruj aplikację"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar app"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar app"
@@ -24596,7 +25586,13 @@
             "value" : "Ignoruj menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar menu"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar menu"
@@ -24746,7 +25742,13 @@
             "value" : "Ignorowane"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorado"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorado"
@@ -24896,7 +25898,13 @@
             "value" : "Ignorowane aplikacje"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps ignorados"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps ignoradas"
@@ -25046,7 +26054,13 @@
             "value" : "Ignorowane polecenia"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandos ignorados"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comandos ignorados"
@@ -25196,7 +26210,13 @@
             "value" : "Ignorowane menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menus ignorados"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menus ignorados"
@@ -25346,10 +26366,16 @@
             "value" : "Importuj ustawienia…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importar ajustes…"
+            "value" : "Importar Ajustes…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar definições…"
           }
         },
         "ru" : {
@@ -25496,7 +26522,13 @@
             "value" : "w %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "em %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "em %@"
@@ -25646,10 +26678,16 @@
             "value" : "W aplikacjach z wieloma pozycjami menu (np. historia przeglądarki) wyświetlenie okna podręcznego może potrwać "
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em apps com muitas entradas de menu (p. ex., histórico do navegador), o pop-up pode levar "
+            "value" : "Em apps com muitas entradas de menu (ex.: histórico do navegador), o pop-up pode levar "
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em apps com muitas entradas de menu (p. ex., histórico do navegador), o pop-up pode demorar "
           }
         },
         "ru" : {
@@ -25796,7 +26834,13 @@
             "value" : "info@keyminder.app ↗"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "info@keyminder.app ↗"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "info@keyminder.app ↗"
@@ -25946,10 +26990,16 @@
             "value" : "Natychmiastowe wyszukiwanie — wystarczy przełączyć się na dowolną aplikację"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesquisa instantânea — basta mudar para qualquer app"
+            "value" : "Consulta instantânea — basta mudar para qualquer app"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta instantânea — basta mudar para qualquer app"
           }
         },
         "ru" : {
@@ -26096,10 +27146,16 @@
             "value" : "Zachowaj lokalne ustawienia"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manter Configurações Locais"
+            "value" : "Manter Ajustes Locais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter definições locais"
           }
         },
         "ru" : {
@@ -26245,7 +27301,13 @@
             "value" : "Kolor klawisza"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cor da tecla"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cor da tecla"
@@ -26395,7 +27457,13 @@
             "value" : "KeyMinder jest gotowy"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder está pronto"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O KeyMinder está pronto"
@@ -26544,7 +27612,13 @@
             "value" : "KeyMinder wymaga dostępu do Dostępności"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder precisa de acesso de acessibilidade"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O KeyMinder precisa de acesso de acessibilidade"
@@ -26694,7 +27768,13 @@
             "value" : "KeyMinder odczytuje menu za pomocą API Dostępności macOS — tego samego uprawnienia używanego przez czytniki ekranu i narzędzia asystenckie. Twoje dane nigdy nie opuszczają Twojego Maca."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder lê os menus por meio da API de Acessibilidade do macOS — a mesma permissão usada por leitores de tela e tecnologias assistivas. Seus dados nunca saem do seu Mac."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O KeyMinder lê os menus através da API de Acessibilidade do macOS — a mesma permissão usada por leitores de ecrã e ferramentas de assistência. Os seus dados nunca saem do seu Mac."
@@ -26843,7 +27923,13 @@
             "value" : "Ustawienia KeyMinder"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes do KeyMinder"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Definições do KeyMinder"
@@ -26993,7 +28079,13 @@
             "value" : "KeyMinder będzie gotowy na pasku menu zawsze, gdy go potrzebujesz."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder estará pronto na sua barra de menus sempre que você precisar."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O KeyMinder estará pronto na sua barra de menus sempre que precisar."
@@ -27143,10 +28235,16 @@
             "value" : "KeyMinder powiadomi Cię, gdy dostępna będzie nowa wersja."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O KeyMinder irá notificá-lo quando uma nova versão estiver disponível."
+            "value" : "O KeyMinder avisará você quando houver uma nova versão disponível."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O KeyMinder irá notificá-lo quando estiver disponível uma nova versão."
           }
         },
         "ru" : {
@@ -27293,7 +28391,13 @@
             "value" : "Później"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais tarde"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais tarde"
@@ -27442,10 +28546,16 @@
             "value" : "Uruchamiaj przy logowaniu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar no arranque"
+            "value" : "Abrir ao Iniciar Sessão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sessão"
           }
         },
         "ru" : {
@@ -27592,10 +28702,16 @@
             "value" : "Ekran główny"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tela principal"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecrã principal"
           }
         },
         "ru" : {
@@ -27742,10 +28858,16 @@
             "value" : "Dopasuj ikonę aplikacji do klawisza wyzwalającego"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corresponder ícone do app à tecla de acionamento"
+            "value" : "Combinar o ícone do app com a tecla de acionamento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar o ícone da app com a tecla de acionamento"
           }
         },
         "ru" : {
@@ -27892,7 +29014,13 @@
             "value" : "Nazwa menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome do menu"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome do menu"
@@ -28042,10 +29170,16 @@
             "value" : "Menu wymienione tutaj są ukryte w oknie podręcznym. Menu Apple () jest domyślnie ignorowane."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os menus listados aqui estão ocultos no painel. O menu Apple () é ignorado por omissão."
+            "value" : "Os menus listados aqui ficam ocultos no pop-up. O menu Apple () é ignorado por padrão."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os menus listados aqui ficam ocultos no pop-up. O menu Apple () é ignorado por omissão."
           }
         },
         "ru" : {
@@ -28191,7 +29325,13 @@
             "value" : "Klawisz modyfikujący"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificador"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modificador"
@@ -28339,7 +29479,13 @@
             "value" : "Wymaga globalnego skrótu klawiszowego lub wyzwalacza z podwójnym naciśnięciem, aby nadal można było otworzyć KeyMinder."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer um atalho global ou o acionador de duplo toque, para que o KeyMinder ainda possa ser aberto."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Requer um atalho global ou o acionador de duplo toque, para que o KeyMinder ainda possa ser aberto."
@@ -28489,7 +29635,13 @@
             "value" : "Dalej"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avançar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguinte"
@@ -28638,10 +29790,16 @@
             "value" : "Brak aktywnej aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem aplicação activa"
+            "value" : "Nenhum app ativo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma app ativa"
           }
         },
         "ru" : {
@@ -28788,10 +29946,16 @@
             "value" : "Żadna aplikacja nie jest aktualnie uruchomiona."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há apps em execução atualmente."
+            "value" : "Não há apps em execução no momento."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há apps em execução neste momento."
           }
         },
         "ru" : {
@@ -28936,7 +30100,13 @@
             "value" : "Brak aplikacji do dodania (wszystkie uruchomione aplikacje są już ignorowane)."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum app para adicionar (todos os apps em execução já são ignorados)."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma app para adicionar (todas as apps em execução já são ignoradas)."
@@ -29086,7 +30256,13 @@
             "value" : "Brak ignorowanych aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum app ignorado"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma app ignorada"
@@ -29236,10 +30412,16 @@
             "value" : "Brak ignorowanych poleceń"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem comandos ignorados"
+            "value" : "Nenhum comando ignorado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum comando ignorado"
           }
         },
         "ru" : {
@@ -29386,10 +30568,16 @@
             "value" : "Brak ignorowanych menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem menus ignorados"
+            "value" : "Nenhum menu ignorado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum menu ignorado"
           }
         },
         "ru" : {
@@ -29535,10 +30723,16 @@
             "value" : "Nie znaleziono skrótów klawiszowych dla %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foram encontrados atalhos para %@"
+            "value" : "Nenhum atalho de teclado encontrado para %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum atalho de teclado encontrado para %@"
           }
         },
         "ru" : {
@@ -29684,7 +30878,13 @@
             "value" : "Nie ustawiono"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não definido"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não definido"
@@ -29834,7 +31034,13 @@
             "value" : "Brak pytań do quizu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada para testar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada para testar"
@@ -29990,10 +31196,16 @@
             "value" : "Wyłączone"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "desactivado"
+            "value" : "desativado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "desativado"
           }
         },
         "ru" : {
@@ -30140,7 +31352,13 @@
             "value" : "OK"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -30296,10 +31514,16 @@
             "value" : "Włączone"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "activado"
+            "value" : "ativado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ativado"
           }
         },
         "ru" : {
@@ -30445,7 +31669,13 @@
             "value" : "Pokazuj tylko podczas wyszukiwania"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar apenas ao pesquisar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar apenas ao pesquisar"
@@ -30594,10 +31824,16 @@
             "value" : "Otwórz KeyMinder z dowolnej aplikacji, aby zobaczyć aktywne skróty klawiszowe."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o KeyMinder a partir de qualquer app para ver os atalhos de teclado activos."
+            "value" : "Abra o KeyMinder a partir de qualquer app para ver os atalhos de teclado ativos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o KeyMinder a partir de qualquer app para ver os atalhos de teclado ativos."
           }
         },
         "ru" : {
@@ -30744,10 +31980,16 @@
             "value" : "Otwórz ustawienia KeyMinder"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Configurações do KeyMinder"
+            "value" : "Abrir Ajustes do KeyMinder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir definições do KeyMinder"
           }
         },
         "ru" : {
@@ -30892,7 +32134,13 @@
             "value" : "Otwieraj KeyMinder tylko wyzwalaczem. Ikony znikną po kliknięciu Gotowe."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o KeyMinder apenas com o seu acionador. Os ícones somem quando você clicar em Concluído."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o KeyMinder apenas com o seu acionador. Os ícones desaparecem quando clicar em Concluído."
@@ -31041,10 +32289,16 @@
             "value" : "Otwórz ustawienia…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Definições…"
+            "value" : "Abrir Ajustes…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir definições…"
           }
         },
         "ru" : {
@@ -31191,7 +32445,13 @@
             "value" : "Option"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opção"
@@ -31341,7 +32601,13 @@
             "value" : "Przypnij ulubione dla dostępu jednym dotknięciem"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixe favoritos para acesso com um toque"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fixe favoritos para acesso com um toque"
@@ -31491,10 +32757,16 @@
             "value" : "Przypięte skróty zawsze są widoczne, nawet gdy wyszukiwanie lub filtr modyfikatorów ich nie obejmuje."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os atalhos fixados sempre aparecem, mesmo quando a pesquisa ou o filtro de modificadores não corresponde."
+            "value" : "Os atalhos fixados sempre aparecem, mesmo quando a busca ou o filtro de modificadores não corresponde a eles."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os atalhos fixados aparecem sempre, mesmo quando a pesquisa ou o filtro de modificadores não lhes corresponde."
           }
         },
         "ru" : {
@@ -31641,10 +32913,16 @@
             "value" : "Okno podręczne"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Popup"
+            "value" : "Pop-up"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pop-up"
           }
         },
         "ru" : {
@@ -31790,10 +33068,16 @@
             "value" : "Zawartość okna podręcznego"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conteúdo do popup"
+            "value" : "Conteúdo do pop-up"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conteúdo do pop-up"
           }
         },
         "ru" : {
@@ -31940,10 +33224,16 @@
             "value" : "Wyświetlanie okna podręcznego"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exibição do popup"
+            "value" : "Exibição do pop-up"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exibição do pop-up"
           }
         },
         "ru" : {
@@ -32090,7 +33380,13 @@
             "value" : "Naciśnij %@, aby wyświetlić skróty aktywnej aplikacji."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione %@ para mostrar os atalhos do app ativo."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prima %@ para mostrar os atalhos da app ativa."
@@ -32238,7 +33534,13 @@
             "value" : "Szybko naciśnij klawisz modyfikujący dwa razy."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione uma tecla modificadora duas vezes rapidamente."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prima uma tecla modificadora duas vezes rapidamente."
@@ -32388,7 +33690,13 @@
             "value" : "Naciśnij skrót…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione o atalho…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prima o atalho…"
@@ -32537,7 +33845,13 @@
             "value" : "Zakończ KeyMinder"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar o KeyMinder"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sair do KeyMinder"
@@ -32687,7 +34001,13 @@
             "value" : "Quiz ponownie"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testar novamente"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testar novamente"
@@ -32837,7 +34157,13 @@
             "value" : "Quiz tylko z ulubionych"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testar apenas favoritos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testar apenas favoritos"
@@ -32987,10 +34313,16 @@
             "value" : "Tryb quizu — %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo de treino — %@"
+            "value" : "Modo de teste — %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de teste — %@"
           }
         },
         "ru" : {
@@ -33137,10 +34469,16 @@
             "value" : "Tryb quizu…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo de treino…"
+            "value" : "Modo de teste…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de teste…"
           }
         },
         "ru" : {
@@ -33287,7 +34625,13 @@
             "value" : "Otrzymuj wersje alfa"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receber versões alfa"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receber versões alfa"
@@ -33437,7 +34781,13 @@
             "value" : "Otrzymuj wersje beta"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receber versões beta"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receber versões beta"
@@ -33586,7 +34936,13 @@
             "value" : "Nagraj skrót…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravar atalho…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gravar atalho…"
@@ -33736,10 +35092,16 @@
             "value" : "Uruchom ponownie KeyMinder, aby zastosować wszystkie zmiany."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reinicie o KeyMinder para aplicar todas as alterações."
+            "value" : "Reabra o KeyMinder para aplicar todas as alterações."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte a abrir o KeyMinder para aplicar todas as alterações."
           }
         },
         "ru" : {
@@ -33886,10 +35248,16 @@
             "value" : "Uruchom ponownie teraz"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reiniciar agora"
+            "value" : "Reabrir agora"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir agora"
           }
         },
         "ru" : {
@@ -34036,7 +35404,13 @@
             "value" : "Usuń wszystkie reguły dla tej aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover todas as regras deste app"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover todas as regras desta app"
@@ -34186,7 +35560,13 @@
             "value" : "Usuń z ulubionych"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover dos favoritos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover dos favoritos"
@@ -34336,10 +35716,16 @@
             "value" : "Usuwa wszystkie ustawienia KeyMinder z iCloud. Dotyczy to każdego Maca na Twoim koncie Apple — jeśli inny Mac aktualnie uruchamia KeyMinder, może on natychmiast ponownie przesłać swoje ustawienia. Synchronizacja iCloud zostanie wyłączona; włącz ją ponownie ręcznie w ustawieniach Ogólnych."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove todas as configurações do KeyMinder do iCloud. Isso afeta todos os Macs na sua conta Apple — se outro Mac estiver executando o KeyMinder no momento, ele poderá reenviar suas configurações imediatamente. A sincronização com o iCloud será desativada; reative-a manualmente nas configurações Gerais."
+            "value" : "Remove todos os ajustes do KeyMinder do iCloud. Isso afeta todos os Macs na sua Conta Apple — se outro Mac estiver executando o KeyMinder no momento, ele poderá reenviar os ajustes imediatamente. A sincronização com o iCloud será desativada; reative-a manualmente nos ajustes Gerais."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove todas as definições do KeyMinder do iCloud. Isto afeta todos os Macs da sua Conta Apple — se outro Mac estiver a executar o KeyMinder neste momento, poderá voltar a enviar as respetivas definições de imediato. A sincronização com o iCloud será desativada; volte a ativá-la manualmente nas definições Gerais."
           }
         },
         "ru" : {
@@ -34485,7 +35871,13 @@
             "value" : "Resetuj"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repor"
@@ -34635,10 +36027,16 @@
             "value" : "Zapisz ustawienia do pliku lub przywróć je z poprzedniego eksportu."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salve seus ajustes em um arquivo ou restaure-os a partir de uma exportação anterior."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde as suas definições num ficheiro ou reponha-as a partir de uma exportação anterior."
           }
         },
         "ru" : {
@@ -34785,10 +36183,16 @@
             "value" : "Ekran ze wskaźnikiem myszy"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tela com o cursor do mouse"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecrã com o cursor do rato"
           }
         },
         "ru" : {
@@ -34935,10 +36339,16 @@
             "value" : "Przeglądaj wszystkie skróty klawiszowe dowolnej aplikacji — bez otwierania jej menu."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veja todos os atalhos de teclado de qualquer app — sem abrir os seus menus."
+            "value" : "Veja todos os atalhos de teclado de qualquer app — sem abrir seus menus."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja todos os atalhos de teclado de qualquer app — sem abrir os respetivos menus."
           }
         },
         "ru" : {
@@ -35085,7 +36495,13 @@
             "value" : "Wybierz aplikację…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecione um app…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecione uma app…"
@@ -35235,7 +36651,13 @@
             "value" : "Skonfiguruj ostatnie preferencje przed rozpoczęciem."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure suas últimas preferências antes de começar."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configure as suas últimas preferências antes de começar."
@@ -35385,7 +36807,13 @@
             "value" : "Ustaw wyzwalacz"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure seu acionador"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configure o seu acionador"
@@ -35535,7 +36963,13 @@
             "value" : "Ustawienia"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Definições"
@@ -35685,10 +37119,16 @@
             "value" : "Ustawienia zaimportowane"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes importados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definições importadas"
           }
         },
         "ru" : {
@@ -35834,7 +37274,13 @@
             "value" : "Ustawienia…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Definições…"
@@ -35984,7 +37430,13 @@
             "value" : "kilka sekund"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vários segundos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "vários segundos"
@@ -36133,7 +37585,13 @@
             "value" : "Skrót jest już używany"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atalho já em uso"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atalho já em uso"
@@ -36283,7 +37741,13 @@
             "value" : "Skrót działa!"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O atalho funciona!"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O atalho funciona!"
@@ -36432,7 +37896,13 @@
             "value" : "Pokazuj wszystkie pozycje menu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todas as entradas do menu"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar todas as entradas do menu"
@@ -36582,7 +38052,13 @@
             "value" : "Pokaż wskaźnik konfliktu"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar indicador de conflito"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar indicador de conflito"
@@ -36732,7 +38208,13 @@
             "value" : "Pokazuj dezaktywowane skróty systemowe"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar atalhos do sistema desativados"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar atalhos do sistema desativados"
@@ -36881,10 +38363,16 @@
             "value" : "Pokaż KeyMinder, szybko naciskając i zwalniając jeden klawisz modyfikujący dwa razy."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostre o KeyMinder premindo e libertando rapidamente uma tecla modificadora duas vezes."
+            "value" : "Mostre o KeyMinder pressionando e soltando rapidamente uma tecla modificadora duas vezes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostre o KeyMinder premindo e soltando rapidamente uma tecla modificadora duas vezes."
           }
         },
         "ru" : {
@@ -37031,10 +38519,16 @@
             "value" : "Pokaż zarejestrowane skróty aplikacji"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar atalhos de apps registrados"
+            "value" : "Mostrar atalhos registrados por apps"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar atalhos registados por apps"
           }
         },
         "ru" : {
@@ -37180,7 +38674,13 @@
             "value" : "Pokaż skróty  (nie ustawiono)"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar atalhos  (não definido)"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar atalhos  (não definido)"
@@ -37329,7 +38829,13 @@
             "value" : "Pokaż skróty  %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar atalhos  %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar atalhos  %@"
@@ -37479,7 +38985,13 @@
             "value" : "Pokazuj skróty systemowe"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar atalhos do sistema"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar atalhos do sistema"
@@ -37629,7 +39141,13 @@
             "value" : "Pokazuj podczas filtrowania"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar ao filtrar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar ao filtrar"
@@ -37779,7 +39297,13 @@
             "value" : "Wyświetlane są tylko ulubione"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrando apenas favoritos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A mostrar apenas favoritos"
@@ -37929,10 +39453,16 @@
             "value" : "Naciśnij ★ przy dowolnym skrócie, aby go przypiąć — naciśnij ★ w nagłówku, aby widzieć tylko ulubione"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coloque ★ em qualquer atalho para fixá-lo — toque em ★ no cabeçalho para ver apenas favoritos"
+            "value" : "Marque qualquer atalho com ★ para fixá-lo — toque em ★ no cabeçalho para ver apenas os favoritos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marque qualquer atalho com ★ para o fixar — toque em ★ no cabeçalho para ver apenas os favoritos"
           }
         },
         "ru" : {
@@ -38079,10 +39609,16 @@
             "value" : "Zacznij pisać, aby przeszukać wszystkie skróty"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comece a escrever para pesquisar todos os atalhos"
+            "value" : "Comece a digitar para buscar em todos os atalhos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comece a escrever para pesquisar em todos os atalhos"
           }
         },
         "ru" : {
@@ -38229,10 +39765,16 @@
             "value" : "Synchronizuj ustawienia z iCloud"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizar ajustes com iCloud"
+            "value" : "Sincronizar ajustes com o iCloud"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar definições com o iCloud"
           }
         },
         "ru" : {
@@ -38379,10 +39921,16 @@
             "value" : "Synchronizuje ulubione, reguły ignorowania i wygląd na wszystkich Makach. Globalny skrót i klawisz wyzwalający są przechowywane osobno dla każdego Maka."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincroniza favoritos, regras de ignorar e aparência nos seus Macs. O atalho global e a tecla de ativação são mantidos por Mac."
+            "value" : "Sincroniza favoritos, regras de exclusão e aparência entre seus Macs. O atalho global e a tecla de acionamento ficam separados em cada Mac."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza favoritos, regras de exclusão e aparência entre os seus Macs. O atalho global e a tecla de acionamento são mantidos em cada Mac."
           }
         },
         "ru" : {
@@ -38529,7 +40077,13 @@
             "value" : "System"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sistema"
@@ -38677,10 +40231,16 @@
             "value" : "Aby otworzyć ustawienia, wyświetl okno podręczne globalnym skrótem klawiszowym lub wyzwalaczem z podwójnym naciśnięciem, a następnie kliknij przycisk z kołem zębatym. KeyMinder możesz też ponownie otworzyć z folderu Aplikacje lub przez Spotlight."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para abrir as definições, mostre o popup com o seu atalho global ou acionador de duplo toque e clique no botão da roda dentada. Também pode voltar a abrir o KeyMinder a partir da pasta Aplicações ou do Spotlight."
+            "value" : "Para abrir os Ajustes, mostre o pop-up com seu atalho global ou acionador de duplo toque e clique no botão de engrenagem. Você também pode abrir o KeyMinder de novo pela pasta Aplicativos ou pelo Spotlight."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para abrir as definições, mostre o pop-up com o seu atalho global ou acionador de duplo toque e clique no botão da roda dentada. Também pode voltar a abrir o KeyMinder a partir da pasta Aplicações ou do Spotlight."
           }
         },
         "ru" : {
@@ -38827,10 +40387,16 @@
             "value" : "Okno podręczne nie otworzy się, gdy ta aplikacja jest na pierwszym planie."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O popup não abrirá enquanto esta app estiver em primeiro plano."
+            "value" : "O pop-up não abrirá enquanto este app estiver em primeiro plano."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pop-up não abrirá enquanto esta app estiver em primeiro plano."
           }
         },
         "ru" : {
@@ -38977,10 +40543,16 @@
             "value" : "Wskazówka: naciśnij Esc, aby zamknąć okno podręczne"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dica: pressione Esc para fechar o popup"
+            "value" : "Dica: pressione Esc para fechar o pop-up"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dica: prima Esc para fechar o pop-up"
           }
         },
         "ru" : {
@@ -39127,7 +40699,13 @@
             "value" : "Wypróbuj"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experimentar"
@@ -39277,7 +40855,13 @@
             "value" : "Wypróbuj teraz"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimente agora"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experimente agora"
@@ -39426,7 +41010,13 @@
             "value" : "Wpisz swój skrót…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite seu atalho…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escreva o seu atalho…"
@@ -39576,7 +41166,13 @@
             "value" : "Aktualizacje"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizações"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizações"
@@ -39726,10 +41322,16 @@
             "value" : "Użyj iCloud"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar iCloud"
+            "value" : "Usar o iCloud"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o iCloud"
           }
         },
         "ru" : {
@@ -39876,10 +41478,16 @@
             "value" : "Użyj wyzwalacza, gdy to okno jest otwarte."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use o seu acionador enquanto esta janela está aberta."
+            "value" : "Use seu acionador enquanto esta janela estiver aberta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use o seu acionador enquanto esta janela estiver aberta."
           }
         },
         "ru" : {
@@ -40026,7 +41634,13 @@
             "value" : "Oczekiwanie na uprawnienie…"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando permissão…"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A aguardar permissão…"
@@ -40175,7 +41789,13 @@
             "value" : "Witamy w KeyMinder"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bem-vindo ao KeyMinder"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bem-vindo ao KeyMinder"
@@ -40325,7 +41945,13 @@
             "value" : "Co powinno się stać?"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que deve acontecer?"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O que deve acontecer?"
@@ -40475,10 +42101,16 @@
             "value" : "Na którym ekranie pojawia się okno podręczne."
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em qual tela o popup aparece."
+            "value" : "Em qual tela o pop-up aparece."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em que ecrã aparece o pop-up."
           }
         },
         "ru" : {
@@ -40625,10 +42257,16 @@
             "value" : "symbol wieloznaczny"
           }
         },
-        "pt" : {
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "curinga"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caráter universal"
           }
         },
         "ru" : {
@@ -40775,7 +42413,13 @@
             "value" : "Zawijaj długie menu do kolumn"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuir menus longos em colunas"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distribuir menus longos em colunas"
@@ -40925,7 +42569,13 @@
             "value" : "Możesz to zmienić w dowolnym momencie w Ustawienia → Ogólne."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode alterar isso a qualquer momento em Ajustes → Geral."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pode alterar estas definições a qualquer momento em Definições → Geral."
@@ -41075,7 +42725,13 @@
             "value" : "Naciśnąłeś/aś %@"
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pressionou %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premiu %@"
@@ -41225,7 +42881,13 @@
             "value" : "Wszystko gotowe — kliknij Dalej, aby kontynuować."
           }
         },
-        "pt" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo pronto — clique em Avançar para continuar."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Está tudo pronto — clique em Seguinte para continuar."

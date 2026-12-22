@@ -19,7 +19,7 @@ KeyMinder checks for updates automatically and notifies you when a new version i
 
 KeyMinder is fully localized. The interface adapts automatically to your Mac's system language:
 
-Arabic, Danish, Dutch, Finnish, French, German, Hebrew, Hindi, Italian, Japanese, Norwegian, Portuguese, Simplified Chinese, Spanish, Swedish, Traditional Chinese, and English.
+Arabic, Danish, Dutch, Finnish, French, German, Hebrew, Hindi, Italian, Japanese, Norwegian, Portuguese (Brazil and Portugal), Simplified Chinese, Spanish, Swedish, Traditional Chinese, and English.
 
 ## Why not on the App Store?
 

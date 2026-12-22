@@ -32,7 +32,7 @@ CODE_PATHS="KeyMinder KeyMinder.xcodeproj"
 TAG_STYLE=vX.Y-BUILD
 BUILD_SOURCE=commitcount
 
-LANGUAGES="en ar bn da de es fi fr he hi id it ja ko nb nl pl pt ru sv th tr vi zh-Hans zh-Hant"
+LANGUAGES="en ar bn da de es fi fr he hi id it ja ko nb nl pl pt-BR pt-PT ru sv th tr vi zh-Hans zh-Hant"
 STRINGS_SYNC=translate-missing
 # dev reset --deep resets these grants (Input Monitoring covers the double-tap trigger).
 TCC_SERVICES="Accessibility ListenEvent"
