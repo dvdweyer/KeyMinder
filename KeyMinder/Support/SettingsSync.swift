@@ -156,10 +156,11 @@ final class SettingsSync {
     func wouldApplyRemote() -> Bool {
         let lts = localTimestamps()
         for key in Self.syncedKeys {
-            guard kvs.object(forKey: key) != nil else { continue }
+            guard let local = defaults.object(forKey: key) as? NSObject,
+                  let remote = kvs.object(forKey: key) as? NSObject,
+                  !Self.valuesEqual(local, remote) else { continue }
             let kvsTs = kvs.double(forKey: Self.tsKey(key))
-            let localTs = lts[key] ?? 0
-            if Self.shouldApplyRemote(kvsTs: kvsTs, localTs: localTs) { return true }
+            if Self.shouldApplyRemote(kvsTs: kvsTs, localTs: lts[key], hasLocalValue: true) { return true }
         }
         return false
     }
@@ -230,7 +231,8 @@ final class SettingsSync {
                 if now >= kvsTs {
                     kvs.removeObject(forKey: key)
                     kvs.removeObject(forKey: Self.tsKey(key))
-                    lts.removeValue(forKey: key)
+                    // Remember the deletion locally so a stale upload cannot seed it again.
+                    lts[key] = now
                     snapshot.removeValue(forKey: key)
                 } else if let remoteVal = kvs.object(forKey: key) as? NSObject {
                     Logger.settings.log("SettingsSync.push: remote '\(key, privacy: .public)' is newer than local deletion (remote ts=\(kvsTs, privacy: .public) > local ts=\(now, privacy: .public)); adopting remote value instead")
@@ -280,7 +282,7 @@ final class SettingsSync {
 
     // MARK: Pull (KVS → local)
 
-    /// Applies every synced KVS key whose timestamp is newer than the local one.
+    /// Applies newer KVS values and fills keys this Mac has never set.
     /// Shared by the launch pull and the live external-change handler so both behave
     /// identically. Keys absent from KVS are left untouched locally (no deletion
     /// propagation). Reads the KVS `changed` list is unnecessary — we re-evaluate all.
@@ -291,9 +293,11 @@ final class SettingsSync {
         for key in Self.syncedKeys {
             guard let remoteVal = kvs.object(forKey: key) as? NSObject else { continue }
             let kvsTs = kvs.double(forKey: Self.tsKey(key))
-            let localTs = lts[key] ?? 0
-            guard Self.shouldApplyRemote(kvsTs: kvsTs, localTs: localTs) else { continue }
-            Logger.settings.log("SettingsSync.applyRemoteIfNewer: applying remote '\(key, privacy: .public)' (remote ts=\(kvsTs, privacy: .public) > local ts=\(localTs, privacy: .public))")
+            let localTs = lts[key]
+            // A value missing from defaults but present in the snapshot is pending deletion.
+            let hasLocalValue = defaults.object(forKey: key) != nil || snapshot[key] != nil
+            guard Self.shouldApplyRemote(kvsTs: kvsTs, localTs: localTs, hasLocalValue: hasLocalValue) else { continue }
+            Logger.settings.log("SettingsSync.applyRemoteIfNewer: applying remote '\(key, privacy: .public)' (remote ts=\(kvsTs, privacy: .public))")
             applyToLocal(remoteVal, forKey: key)
             lts[key] = kvsTs
             snapshot[key] = remoteVal
@@ -375,10 +379,10 @@ final class SettingsSync {
         }
     }
 
-    /// A remote value should overwrite local only when its provenance is strictly newer.
-    /// Equal or unknown (0) timestamps keep the local value — the non-destructive default.
-    nonisolated static func shouldApplyRemote(kvsTs: Double, localTs: Double) -> Bool {
-        kvsTs > localTs
+    /// A key with neither a local value nor a timestamp can accept an initial seed.
+    /// Existing values and previous deletions require a strictly newer remote timestamp.
+    nonisolated static func shouldApplyRemote(kvsTs: Double, localTs: Double?, hasLocalValue: Bool = true) -> Bool {
+        (!hasLocalValue && localTs == nil) || kvsTs > (localTs ?? 0)
     }
 
     // MARK: Helpers

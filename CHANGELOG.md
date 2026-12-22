@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Enabling iCloud sync on a second Mac fills unset preferences from iCloud
 - Markdown exports format active shortcuts as lists and omit deactivated system shortcuts
 - Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list
 
