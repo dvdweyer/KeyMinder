@@ -192,7 +192,7 @@ final class IgnoreListStore {
     }
 }
 
-private struct IgnoreData: Codable {
+struct IgnoreData: Codable {
     var globalTitles: [String]
     var perApp: [String: [String]]
     var appDisplayNames: [String: String]

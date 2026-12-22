@@ -22,6 +22,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 - **Version numbers** have two parts now, with the build in parentheses: About and the update dialog show the version followed by the build number, as in "1.1 (650)"; an alpha or beta also names its channel
 - **Portuguese** comes in two variants, Brazilian and European; macOS picks the one that matches your system language
 - Translations for all new strings in every supported language
+- Invalid or unsupported settings backups are rejected before they can change your current settings.
 
 ## v1.0.196–v1.0.228 — Change shortcuts from the popup, update checks and reliability fixes (2026-11-18)
 

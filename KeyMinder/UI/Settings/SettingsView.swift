@@ -684,10 +684,9 @@ private struct GeneralSettingsBody: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "keymindersettings") ?? .data]
         panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url,
-              let data = try? Data(contentsOf: url) else { return }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try SettingsPorter.apply(data)
+            try SettingsPorter.apply(Data(contentsOf: url))
         } catch {
             let errAlert = NSAlert()
             errAlert.messageText = String(localized: "Import Failed")
