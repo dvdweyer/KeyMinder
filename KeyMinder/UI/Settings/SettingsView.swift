@@ -331,14 +331,15 @@ final class SettingsModel {
     var iCloudSyncEnabled: Bool = UserDefaults.standard.iCloudSyncEnabled {
         didSet {
             guard !isRefreshing else { return }
-            UserDefaults.standard.iCloudSyncEnabled = iCloudSyncEnabled
+            guard oldValue != iCloudSyncEnabled else { return }
             if iCloudSyncEnabled {
                 if SettingsSync.shared.wouldApplyRemote() {
                     showingICloudConflictAlert = true
                 } else {
-                    SettingsSync.shared.start()
+                    confirmICloudWithRemote()
                 }
             } else {
+                UserDefaults.standard.iCloudSyncEnabled = false
                 SettingsSync.shared.stop()
             }
         }
@@ -347,15 +348,23 @@ final class SettingsModel {
     var showingICloudConflictAlert = false
 
     func confirmICloudWithRemote() {
+        UserDefaults.standard.iCloudSyncEnabled = true
         SettingsSync.shared.start()
     }
 
     func confirmICloudWithLocal() {
+        UserDefaults.standard.iCloudSyncEnabled = true
         SettingsSync.shared.startWithLocalPriority()
     }
 
     func cancelICloudEnable() {
         iCloudSyncEnabled = false
+    }
+
+    func cancelUnconfirmedICloudEnable() {
+        guard iCloudSyncEnabled, !UserDefaults.standard.iCloudSyncEnabled else { return }
+        showingICloudConflictAlert = false
+        cancelICloudEnable()
     }
 
     var showingClearICloudAlert = false
@@ -1161,6 +1170,9 @@ private struct AdvancedSettingsBody: View {
                     } message: {
                         Text("iCloud has settings from another Mac. Which settings should take effect on this Mac?")
                     }
+                    .onChange(of: model.showingICloudConflictAlert) { _, isPresented in
+                        if !isPresented { model.cancelUnconfirmedICloudEnable() }
+                    }
                 ExperimentalBadge()
             }
 
@@ -1184,6 +1196,7 @@ private struct AdvancedSettingsBody: View {
         }
         .padding(20)
         .frame(width: settingsWidth, alignment: .topLeading)
+        .onDisappear { model.cancelUnconfirmedICloudEnable() }
     }
 }
 
