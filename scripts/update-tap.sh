@@ -5,7 +5,7 @@
 # the private .env, the commit in the tap clone and its push, each after a question. A stable
 # release (`dev release`) does this on its own.
 #
-# Usage: update-tap.sh [-n] <version> <sha256>
+# Usage: update-tap.sh [-n] <version>,<build> <sha256>
 set -euo pipefail
 cd "$(dirname "$0")/.."
 command -v dev >/dev/null || { echo "error: dev isn't on PATH; it updates the cask now." >&2; exit 1; }
