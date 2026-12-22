@@ -61,13 +61,28 @@ private struct PrecacheKey: Equatable {
     let maxSubmenuSize: Int?
 }
 
-private struct MenuCache {
-    let key: PrecacheKey
+/// One finished AX traversal. `startedAt` travels with it because a result can sit
+/// unused for any length of time before someone picks it up.
+private struct MenuScrape: Sendable {
+    let startedAt: Date
     let sections: [MenuSection]
     let ignoredShortcuts: [Shortcut]
-    let storedAt: Date
+
+    static func run(for key: PrecacheKey) -> MenuScrape {
+        let startedAt = Date()
+        let sections = MenuScraper.scrape(pid: key.pid, includeItemsWithoutShortcuts: key.includeAll,
+                                          ignoredTitles: key.ignoredTitles, ignoredMenuTitles: key.ignoredMenuTitles,
+                                          maxShortcutFreeSubmenuSize: key.maxSubmenuSize)
+        let ignored = MenuScraper.scrapeIgnoredMenus(pid: key.pid, ignoredMenuTitles: key.ignoredMenuTitles)
+        return MenuScrape(startedAt: startedAt, sections: sections, ignoredShortcuts: ignored)
+    }
+}
+
+private struct MenuCache {
+    let key: PrecacheKey
+    let scrape: MenuScrape
     static let ttl: TimeInterval = 20
-    var isExpired: Bool { Date().timeIntervalSince(storedAt) > Self.ttl }
+    var isExpired: Bool { Date().timeIntervalSince(scrape.startedAt) > Self.ttl }
     func matches(_ k: PrecacheKey) -> Bool { !isExpired && key == k }
 }
 
@@ -337,7 +352,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// the outer task does not stop an in-flight scrape. Awaiting it first ensures
     /// at most one AX traversal runs at any time. Also used for pre-cache tasks
     /// started on app switch (at .utility priority).
-    private var detachedScrapeTask: Task<([MenuSection], [Shortcut]), Never>?
+    private var detachedScrapeTask: Task<MenuScrape, Never>?
     /// Params the current `detachedScrapeTask` was started with (nil for user-triggered scrapes).
     private var preCacheKey: PrecacheKey?
     /// Cache key of whatever traversal is in `detachedScrapeTask` — user-triggered or
@@ -404,23 +419,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         scrapeTask = Task {
             // Drain any in-flight AX traversal before starting a new one.
             // If it was a pre-cache for exactly this invocation, keep the result.
-            if let previous = self.detachedScrapeTask {
-                let (drained, drainedIgnored) = await previous.value
-                // A cancelled coordinator must not touch shared state: a newer
-                // presentPopup() may already have drained the slot itself and stored a
-                // fresh traversal in it, which this (stale) coordinator would otherwise
-                // wipe out from under it. presentPopup() always cancels the old
-                // coordinator before creating a new one, so the cancelled drainer always
-                // has a live successor to perform the cleanup below — no state is leaked.
-                guard !Task.isCancelled else { return }
-                self.detachedScrapeTask = nil
-                if self.inFlightKey == cacheKey {
-                    self.menuCache = MenuCache(key: cacheKey, sections: drained,
-                                              ignoredShortcuts: drainedIgnored, storedAt: Date())
-                }
-                self.preCacheKey = nil
-                self.inFlightKey = nil
-            }
+            await self.drainTraversals()
 
             // If we were cancelled while draining (another presentPopup fired),
             // stop here — the newer task will handle the scrape. (Stays as a second
@@ -431,8 +430,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let sections: [MenuSection]
             let ignoredShortcuts: [Shortcut]
             if let hit = self.menuCache, hit.matches(cacheKey) {
-                sections = hit.sections
-                ignoredShortcuts = hit.ignoredShortcuts
+                sections = hit.scrape.sections
+                ignoredShortcuts = hit.scrape.ignoredShortcuts
             } else {
                 // 27.3+ per-app access: KeyMinder can be trusted yet barred from this app.
                 // The probe also lets macOS show its "Ask First" prompt for the app.
@@ -448,27 +447,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         return
                     }
                     if access == .granted { self.readablePIDs.insert(pid) }
+                    // An app switch during the probe may have started a pre-cache.
+                    await self.drainTraversals()
+                    guard !Task.isCancelled else { return }
                 }
-                let work = Task.detached(priority: .userInitiated) {
-                    let s = MenuScraper.scrape(pid: pid, includeItemsWithoutShortcuts: includeAll,
-                                               ignoredTitles: ignoredTitles, ignoredMenuTitles: ignoredMenuTitles,
-                                               maxShortcutFreeSubmenuSize: maxSubmenuSize)
-                    let ignored = MenuScraper.scrapeIgnoredMenus(pid: pid, ignoredMenuTitles: ignoredMenuTitles)
-                    return (s, ignored)
-                }
+                let work = Task.detached(priority: .userInitiated) { MenuScrape.run(for: cacheKey) }
                 self.detachedScrapeTask = work
                 self.inFlightKey = cacheKey
-                (sections, ignoredShortcuts) = await work.value
-                // Only release the slot if it is still ours. If this coordinator was
-                // cancelled, a newer one may already have drained `work` and stored its
-                // own traversal here; clearing it would let a third traversal start
-                // concurrently. (Waiters on a Task resume in no guaranteed order.)
-                if self.detachedScrapeTask == work {
-                    self.detachedScrapeTask = nil
-                    self.inFlightKey = nil
-                }
-                self.menuCache = MenuCache(key: cacheKey, sections: sections,
-                                          ignoredShortcuts: ignoredShortcuts, storedAt: Date())
+                let scrape = await work.value
+                self.finishTraversal(work, scrape)
+                sections = scrape.sections
+                ignoredShortcuts = scrape.ignoredShortcuts
             }
 
             guard !Task.isCancelled else { return }
@@ -548,11 +537,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         preCacheKey = key
         inFlightKey = key
-        detachedScrapeTask = Task.detached(priority: .utility) {
-            let s = MenuScraper.scrape(pid: pid, ignoredTitles: ignoredTitles, ignoredMenuTitles: ignoredMenuTitles)
-            let ignored = MenuScraper.scrapeIgnoredMenus(pid: pid, ignoredMenuTitles: ignoredMenuTitles)
-            return (s, ignored)
+        let work = Task.detached(priority: .utility) { MenuScrape.run(for: key) }
+        detachedScrapeTask = work
+        Task { finishTraversal(work, await work.value) }
+    }
+
+    /// Waits until no traversal is in flight. Loops, because an app switch can put a new
+    /// pre-cache into the slot while this waits for the old one.
+    /// A cancelled coordinator leaves shared state alone: its successor, or the
+    /// traversal's own starter, does the cleanup.
+    private func drainTraversals() async {
+        while !Task.isCancelled, let work = detachedScrapeTask {
+            let scrape = await work.value
+            guard !Task.isCancelled else { return }
+            finishTraversal(work, scrape)
         }
+    }
+
+    /// Frees the slot and caches the result, but only while the slot still holds `work`.
+    /// Several waiters can call this for the same traversal, in no guaranteed order; the
+    /// first one wins, and an abandoned traversal's result is dropped.
+    private func finishTraversal(_ work: Task<MenuScrape, Never>, _ scrape: MenuScrape) {
+        guard detachedScrapeTask == work else { return }
+        // Empty usually means the menu bar couldn't be read (timeout, app still
+        // launching), so the next popup tries again instead of showing "no shortcuts".
+        if let key = inFlightKey, !scrape.sections.isEmpty {
+            menuCache = MenuCache(key: key, scrape: scrape)
+        }
+        detachedScrapeTask = nil
+        preCacheKey = nil
+        inFlightKey = nil
     }
 
     // MARK: - Context menu (right-click)
