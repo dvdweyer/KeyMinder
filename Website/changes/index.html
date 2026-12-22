@@ -97,6 +97,20 @@
   <h1 data-de="Neuigkeiten">What's new</h1>
   <p class="lead" data-de-html="Die Änderungen jeder Version, die neueste zuerst. &lt;a href=&quot;../&quot;&gt;KeyMinder herunterladen&lt;/a&gt;">The changes in each version, newest first. <a href="../">Download KeyMinder</a></p>
   <!-- dev:changelog -->
+<section class="dev-release"><h3>1.1 <span class="dev-title">macOS 27.3 onboarding and editing shortcuts in the popup</span> <span class="dev-date">2026-12-22</span></h3>
+<ul>
+<li><strong>macOS 27.3 onboarding</strong>: the setup assistant follows macOS 27.3's new System &amp; App Protection Override flow. "Show me how" opens a step-by-step guide with screenshots for giving access to all apps or only selected ones (several at once), also available from the menu-bar icon's right-click menu ("Show Me How to Give Access…") and from the popup's access screens; Next stays disabled until access is granted; the popup says when KeyMinder can't read the current app</li>
+<li><strong>Edit shortcuts in the popup</strong> (experimental): turn on "Edit shortcuts in the popup" in Settings → Developer, then right-click a command and choose "Set Shortcut…" or "Change Shortcut…" and press the new keys. KeyMinder saves the shortcut in the app's settings, as System Settings → Keyboard → App Shortcuts does, and offers to relaunch the app so it takes effect; "Restore Default Shortcut" removes it again. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access, which KeyMinder explains when it's needed; Settings shows whether it is granted. Without it, or with the setting off, "Change Shortcut in CustomShortcuts…" stays available when CustomShortcuts is installed</li>
+<li><strong>Conflict indicator</strong> (experimental): the tooltip names the other commands that use the same keys, with their menu, and says when a system-wide shortcut takes precedence; ignored menu items, items the app has greyed out and "All Applications" App Shortcuts no longer count as conflicts</li>
+<li><strong>Hide from Dock and menu bar</strong>: with a global shortcut or the double-tap trigger set, Settings → General (or the last step of the welcome wizard) can hide KeyMinder's menu-bar and Dock icons; the Dock icon goes once the Settings window closes. Settings stays reachable from the popup's gear button, or by opening KeyMinder again from the Applications folder or Spotlight</li>
+<li><strong>Homebrew tap moved</strong> to <code>dvdweyer/tap</code>: install with <code>brew install --cask dvdweyer/tap/keyminder</code>. If you installed from <code>dvdweyer/keyminder</code>, <code>brew update</code> now lists KeyMinder as deleted; run <code>brew tap dvdweyer/tap</code>, <code>brew trust dvdweyer/tap/keyminder</code> and <code>brew reinstall keyminder</code> once to move it. The app keeps updating itself either way</li>
+<li>The guide's screenshots and steps match macOS 27.3 as released: KeyMinder is picked from "Recently Requested" in the + menu, and "Always" replaces "At Any Time"; the setup assistant names the settings as macOS shows them in your language</li>
+<li>The welcome window opens in front of other apps, and its last step is no longer cut off</li>
+<li><strong>Version numbers</strong> have two parts now, with the build in parentheses: About and the update dialog show the version followed by the build number, as in "1.1 (650)"; an alpha or beta also names its channel</li>
+<li><strong>Portuguese</strong> comes in two variants, Brazilian and European; macOS picks the one that matches your system language</li>
+<li>Translations for all new strings in every supported language</li>
+</ul>
+</section>
 <section class="dev-release"><h3>1.0.228 <span class="dev-title">Change shortcuts from the popup, update checks and reliability fixes</span> <span class="dev-date">2026-11-18</span></h3>
 <ul>
 <li><strong>Change a shortcut from the popup</strong>: with CustomShortcuts installed, a menu command's shortcut can be changed there straight from KeyMinder's popup</li>
