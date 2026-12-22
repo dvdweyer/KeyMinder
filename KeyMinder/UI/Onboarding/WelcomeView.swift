@@ -478,6 +478,7 @@ private struct WelcomeLoginStep: View {
                     )
                 }
             }
+            if model.loginItemNeedsApproval { LoginItemApprovalNote() }
 
             preferenceCard {
                 Toggle(isOn: $model.automaticUpdatesEnabled) {
@@ -515,6 +516,9 @@ private struct WelcomeLoginStep: View {
                 }
                 .font(.caption)
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshLoginItem()
         }
     }
 

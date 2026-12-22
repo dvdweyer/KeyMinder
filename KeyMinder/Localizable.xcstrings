@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Allow KeyMinder in System Settings → General → Login Items to launch it at login." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube KeyMinder unter „Systemeinstellungen → Allgemein → Anmeldeobjekte“, damit es beim Anmelden startet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow KeyMinder in System Settings → General → Login Items to launch it at login."
+          }
+        }
+      }
+    },
     "Popup text size" : {
       "localizations" : {
         "de" : {

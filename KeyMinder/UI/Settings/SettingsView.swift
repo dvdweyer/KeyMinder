@@ -168,10 +168,17 @@ final class SettingsModel {
             do {
                 try LoginItemManager.shared.setEnabled(launchAtLogin)
             } catch {
-                launchAtLogin = LoginItemManager.shared.isEnabled
                 Logger.settings.error("Login item toggle failed: \(error.localizedDescription, privacy: .private)")
             }
+            refreshLoginItem()
         }
+    }
+
+    private(set) var loginItemNeedsApproval = LoginItemManager.shared.requiresApproval
+
+    func refreshLoginItem() {
+        launchAtLogin = LoginItemManager.shared.isEnabled
+        loginItemNeedsApproval = LoginItemManager.shared.requiresApproval
     }
 
     // MARK: Double-tap trigger
@@ -442,7 +449,7 @@ final class SettingsModel {
         loadSyncedValues()
         automaticUpdatesEnabled = defaults.automaticUpdatesEnabled
         hotkey = defaults.globalHotkey
-        launchAtLogin = LoginItemManager.shared.isEnabled
+        refreshLoginItem()
         debugLoggingEnabled = defaults.debugLoggingEnabled
         receiveBetaUpdates = defaults.receiveBetaUpdates
         receiveAlphaUpdates = defaults.receiveAlphaUpdates
@@ -581,6 +588,7 @@ private struct GeneralSettingsBody: View {
             Divider()
 
             Toggle("Launch at Login", isOn: $model.launchAtLogin)
+            if model.loginItemNeedsApproval { LoginItemApprovalNote() }
 
             Text("Updates")
                 .font(.headline)
@@ -679,6 +687,9 @@ private struct GeneralSettingsBody: View {
         }
         .padding(20)
         .frame(width: settingsWidth, alignment: .topLeading)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshLoginItem()
+        }
     }
 
     private func exportSettings() {
@@ -760,6 +771,15 @@ private struct GeneralSettingsBody: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+struct LoginItemApprovalNote: View {
+    var body: some View {
+        Text("Allow KeyMinder in System Settings → General → Login Items to launch it at login.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

@@ -16,6 +16,10 @@ final class LoginItemManager {
         SMAppService.mainApp.status == .enabled
     }
 
+    var requiresApproval: Bool {
+        SMAppService.mainApp.status == .requiresApproval
+    }
+
     /// Registers or unregisters the app as a login item.
     /// Throws an `SMAppService` error if the system call fails.
     func setEnabled(_ enable: Bool) throws {
