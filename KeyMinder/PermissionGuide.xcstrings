@@ -14,6 +14,150 @@
             "state" : "translated",
             "value" : "Access granted for all or selected apps"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم منح الإذن لكل التطبيقات أو لتطبيقات محددة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সব বা নির্বাচিত অ্যাপের জন্য অ্যাক্সেস মঞ্জুর হয়েছে"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adgang givet til alle eller valgte apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso concedido para todas las apps o las seleccionadas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käyttöoikeus myönnetty kaikille tai valituille apeille"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès accordé pour toutes les apps ou celles sélectionnées"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגישה אושרה לכל היישומים או ליישומים נבחרים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी या चुने गए ऐप्स के लिए पहुँच मंजूर"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses diberikan untuk semua atau app yang dipilih"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso concesso per tutte le app o per quelle selezionate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてまたは選択したアプリへのアクセスが許可されました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 앱 또는 선택한 앱에 대한 접근 허용됨"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilgang innvilget for alle eller valgte apper"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegang verleend voor alle of geselecteerde apps"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostęp przyznany dla wszystkich lub wybranych aplikacji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso concedido para todos os apps ou os selecionados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso concedido para todas as apps ou as selecionadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ предоставлен для всех или выбранных приложений"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åtkomst beviljad för alla eller valda appar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ได้รับสิทธิ์การเข้าถึงสำหรับทุกแอปหรือแอปที่เลือกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm uygulamalar veya seçilen uygulamalar için erişim verildi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cấp quyền truy cập cho tất cả hoặc các ứng dụng đã chọn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已授予对所有或所选 App 的访问权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已授予所有或所選 App 的取用權限"
+          }
         }
       }
     },
@@ -29,6 +173,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS lets you choose whether KeyMinder can read all apps or only the apps you pick. Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتيح لك macOS اختيار ما إذا كان بإمكان KeyMinder قراءة كل التطبيقات أو التطبيقات التي تختارها فقط. تنسخ مزامنة iCloud الاختيارية المفضلة وقواعد التجاهل وتفضيلات محددة إلى أجهزة Mac الأخرى لديك."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder সব অ্যাপ পড়তে পারবে, নাকি শুধু আপনার বেছে নেওয়া অ্যাপগুলো, macOS-এ আপনি তা ঠিক করতে পারেন। ঐচ্ছিক iCloud সিঙ্ক আপনার পছন্দসই, উপেক্ষার নিয়ম ও নির্বাচিত পছন্দগুলি আপনার অন্যান্য Mac-এ কপি করে।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I macOS kan du vælge, om KeyMinder må læse alle apps eller kun de apps, du vælger. Valgfri iCloud-synkronisering kopierer favoritter, ignoreringsregler og udvalgte indstillinger til dine andre Mac-computere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS te permite elegir si KeyMinder puede leer todas las apps o solo las que selecciones. La sincronización opcional con iCloud copia los favoritos, las reglas de exclusión y determinadas preferencias en tus otros Mac."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS antaa sinun valita, voiko KeyMinder lukea kaikkia appeja vai vain valitsemiasi appeja. Valinnainen iCloud-synkronointi kopioi suosikit, ohitussäännöt ja valitut asetukset muihin Maceihisi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vous permet de choisir si KeyMinder peut lire toutes les apps ou seulement celles que vous sélectionnez. La synchronisation iCloud facultative copie les favoris, les règles d’exclusion et certaines préférences sur vos autres Mac."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS מאפשר לבחור אם KeyMinder יוכל לקרוא את כל היישומים או רק את היישומים שנבחרו. סנכרון iCloud אופציונלי מעתיק מועדפים, כללי התעלמות והעדפות נבחרות אל מחשבי ה-Mac האחרים שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS में आप चुन सकते हैं कि KeyMinder सभी ऐप्स पढ़ सके या केवल आपके चुने हुए ऐप्स। वैकल्पिक iCloud सिंक आपके पसंदीदा, अनदेखा करने के नियम और चुनी हुई प्राथमिकताएँ आपके दूसरे Mac पर कॉपी करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS memungkinkan Anda memilih apakah KeyMinder dapat membaca semua app atau hanya app yang Anda pilih. Sinkronisasi iCloud opsional menyalin favorit, aturan pengabaian, dan preferensi tertentu ke Mac Anda yang lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ti permette di scegliere se KeyMinder può leggere tutte le app o solo quelle che selezioni. La sincronizzazione iCloud facoltativa copia preferiti, regole di esclusione e alcune preferenze sugli altri tuoi Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSでは、KeyMinderがすべてのアプリを読み取れるようにするか、選択したアプリだけにするかを選べます。オプションのiCloud同期を使うと、よく使う項目、無視ルール、および一部の設定がほかのMacにコピーされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에서 KeyMinder가 모든 앱을 읽을 수 있게 할지, 선택한 앱만 읽을 수 있게 할지 선택할 수 있습니다. 선택 사항인 iCloud 동기화를 사용하면 즐겨찾기, 무시 규칙 및 일부 환경설정이 사용자의 다른 Mac에 복사됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I macOS kan du velge om KeyMinder kan lese alle apper eller bare appene du velger. Valgfri iCloud-synkronisering kopierer favoritter, ignoreringsregler og utvalgte innstillinger til de andre Macene dine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In macOS kun je kiezen of KeyMinder alle apps mag lezen of alleen de apps die je selecteert. Met optionele iCloud-synchronisatie worden favorieten, negeerregels en geselecteerde voorkeuren naar je andere Macs gekopieerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pozwala wybrać, czy KeyMinder może odczytywać wszystkie aplikacje, czy tylko te wybrane. Opcjonalna synchronizacja iCloud kopiuje ulubione, reguły ignorowania i wybrane preferencje na Twoje pozostałe Maki."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS permite escolher se o KeyMinder pode ler todos os apps ou apenas os que você selecionar. A sincronização opcional com o iCloud copia favoritos, regras de exclusão e preferências selecionadas para seus outros Macs."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS permite escolher se o KeyMinder pode ler todas as apps ou apenas as que selecionar. A sincronização opcional com a iCloud copia os favoritos, as regras para ignorar e as preferências selecionadas para os seus outros Macs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В macOS можно выбрать, сможет ли KeyMinder читать все приложения или только указанные. Синхронизация через iCloud (необязательно) копирует избранное, правила игнорирования и некоторые настройки на другие Ваши компьютеры Mac."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I macOS kan du välja om KeyMinder får läsa alla appar eller bara de appar du väljer. Valfri iCloud-synkronisering kopierar favoriter, ignoreringsregler och valda inställningar till dina andra Mac-datorer."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ให้คุณเลือกได้ว่าจะให้ KeyMinder อ่านทุกแอปหรือเฉพาะแอปที่คุณเลือก การเชื่อมข้อมูล iCloud (ไม่บังคับ) จะคัดลอกรายการโปรด กฎการละเว้น และการตั้งค่าที่เลือกไปยัง Mac เครื่องอื่นของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS, KeyMinder’ın tüm uygulamaları mı yoksa yalnızca seçtiğiniz uygulamaları mı okuyabileceğini seçmenize olanak tanır. İsteğe bağlı iCloud eşzamanlaması; favorileri, yok sayma kurallarını ve seçili tercihleri diğer Mac’lerinize kopyalar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS cho phép bạn chọn KeyMinder có thể đọc tất cả ứng dụng hay chỉ các ứng dụng bạn chọn. Tính năng đồng bộ hóa iCloud tùy chọn sẽ sao chép mục ưa thích, quy tắc bỏ qua và một số tùy chọn sang các máy Mac khác của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 可让你选择 KeyMinder 能读取所有 App,还是仅能读取你选择的 App。可选的 iCloud 同步会将个人收藏、忽略规则和所选偏好设置拷贝到你的其他 Mac。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 可讓你選擇 KeyMinder 能讀取所有 App，還是只能讀取你選擇的 App。選用的 iCloud 同步功能會將喜好項目、忽略規則和所選偏好設定拷貝到你的其他 Mac。"
           }
         }
       }
