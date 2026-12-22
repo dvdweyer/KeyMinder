@@ -142,7 +142,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.presentPopup()
         }
         frontmostMonitor.onAppChanged = { [weak self] app in
-            self?.precacheMenus(for: app)
+            guard let self else { return }
+            // System permission prompts can temporarily activate an accessory process.
+            if app.activationPolicy == .regular,
+               let pendingPID = pendingPopupPID, pendingPID != app.processIdentifier {
+                cancelPendingPopup()
+            }
+            precacheMenus(for: app)
         }
         setupStatusItem()
         setupHotkey()
@@ -359,6 +365,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Outer coordinator task. Cancelled when a new presentPopup() fires while
     /// a scrape is already in flight.
     private var scrapeTask: Task<Void, Never>?
+    private var pendingPopupPID: pid_t?
+
+    private func cancelPendingPopup() {
+        scrapeTask?.cancel()
+        scrapeTask = nil
+        pendingPopupPID = nil
+    }
 
     /// The background AX scrape itself. Stored so the next `presentPopup()` call
     /// can await it before starting a new traversal — `MenuScraper.scrape` is
@@ -386,7 +399,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Cancel any outstanding scrape from a previous invocation before any early
         // return below, so a stale task can never call popup.show(...) after a newer
         // invocation has already decided to show something else (or nothing).
-        scrapeTask?.cancel()
+        cancelPendingPopup()
         guard AccessibilityPermission.isTrusted else {
             popup.show(.needsPermission)
             return
@@ -430,7 +443,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                    ignoredTitles: ignoredTitles, ignoredMenuTitles: ignoredMenuTitles,
                                    maxSubmenuSize: maxSubmenuSize)
 
+        pendingPopupPID = pid
         scrapeTask = Task {
+            defer {
+                if !Task.isCancelled {
+                    self.pendingPopupPID = nil
+                    self.scrapeTask = nil
+                }
+            }
             // Drain any in-flight AX traversal before starting a new one.
             // If it was a pre-cache for exactly this invocation, keep the result.
             await self.drainTraversals()
@@ -587,6 +607,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showContextMenu() {
         dismissHint()
+        cancelPendingPopup()
         popup.hide()
         let menu = NSMenu()
         if !AccessibilityPermission.isTrusted {
