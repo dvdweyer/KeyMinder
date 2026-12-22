@@ -46,6 +46,13 @@ final class QuizModel {
         return activeQuestions[currentIndex]
     }
     var total: Int { activeQuestions.count }
+    var wrongCount: Int {
+        let answered = switch phase {
+        case .correct, .wrong: currentIndex + 1
+        case .asking, .done: currentIndex
+        }
+        return answered - score
+    }
 
     init(sections: [MenuSection], appName: String, appIcon: NSImage?, bundleID: String?) {
         self.appName = appName
@@ -186,8 +193,6 @@ private struct QuizHeaderView: View {
 private struct QuizQuestionView: View {
     var model: QuizModel
 
-    private var wrongCount: Int { model.currentIndex - model.score }
-
     var body: some View {
         VStack(spacing: 0) {
             ProgressView(value: Double(model.currentIndex), total: Double(max(1, model.total)))
@@ -216,7 +221,7 @@ private struct QuizQuestionView: View {
             Spacer()
 
             HStack {
-                Text("\(model.score) correct · \(wrongCount) wrong")
+                Text("\(model.score) correct · \(model.wrongCount) wrong")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }

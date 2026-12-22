@@ -740,8 +740,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     return
                 }
             }
+            let ignoredMenuTitles = IgnoreListStore.shared.ignoredMenuTitles
             let sections = await Task.detached(priority: .userInitiated) {
-                MenuScraper.scrape(pid: pid)
+                MenuScraper.scrape(pid: pid, ignoredMenuTitles: ignoredMenuTitles)
             }.value
             QuizWindowController.show(appName: appName, appIcon: appIcon, bundleID: bundleID, sections: sections)
         }

@@ -3,8 +3,10 @@ import AppKit
 import SwiftUI
 
 // Intercepts key events via sendEvent so no @Sendable closure is needed.
+// A nonactivating panel, like the popup: macOS can refuse to activate KeyMinder from its
+// menu-bar menu, and the answers would then go to the quizzed app.
 @MainActor
-private final class QuizWindow: NSWindow {
+private final class QuizWindow: NSPanel {
     var onKeyDown: ((NSEvent) -> Bool)?
 
     override func sendEvent(_ event: NSEvent) {
@@ -52,12 +54,13 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
     private init(model: QuizModel) {
         let window = QuizWindow(
             contentRect: NSRect(x: 0, y: 0, width: 480, height: 360),
-            styleMask: [.titled, .closable],
+            styleMask: [.titled, .closable, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
         window.title = String(localized: "Quiz Mode — \(model.appName)")
         window.isReleasedWhenClosed = false
+        window.hidesOnDeactivate = false
         window.center()
         super.init(window: window)
         window.delegate = self
@@ -65,8 +68,8 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
             QuizView(model: model, onDone: { [weak self] in self?.close() })
         )
         hostingView.onAnswerKeyEquivalent = { [weak self, weak model] event in
-            guard let self, let model, model.phase == .asking, let question = model.current,
-                  ShortcutFormatter.keys(from: event) == question.keys else { return false }
+            // Any answer, not just the right one: a wrong ⌘Q must not quit KeyMinder.
+            guard let self, let model else { return false }
             return self.handle(event: event, model: model) == nil
         }
         window.contentView = hostingView

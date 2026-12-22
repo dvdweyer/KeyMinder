@@ -50,6 +50,19 @@ final class QuizModelTests: XCTestCase {
         XCTAssertEqual(model.score, 0)
     }
 
+    func testWrongCount_includesOnlyAnsweredQuestions() {
+        let model = makeModel(questionCount: 3)
+        XCTAssertEqual(model.wrongCount, 0)
+        model.checkAnswer("⌘Z")
+        XCTAssertEqual(model.wrongCount, 1)
+        model.advance()
+        XCTAssertEqual(model.wrongCount, 1)
+        model.checkAnswer(model.current!.keys)
+        XCTAssertEqual(model.wrongCount, 1)
+        model.advance()
+        XCTAssertEqual(model.wrongCount, 1)
+    }
+
     func testCheckAnswer_ignoredWhenNotAsking() {
         let model = makeModel()
         model.checkAnswer(model.current!.keys)
