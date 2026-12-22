@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "KeyMinder reads the menus of other apps. In System & App Protection Override, click +, add KeyMinder and choose Override System Protections." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder liest die Menüs anderer Apps. Klicke unter „Umgehen von Schutzfunktionen für System und Apps“ auf +, füge KeyMinder hinzu und wähle „Schutzfunktionen des Systems umgehen“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder reads the menus of other apps. In System & App Protection Override, click +, add KeyMinder and choose Override System Protections."
+          }
+        }
+      }
+    },
+    "KeyMinder reads menus via the macOS Accessibility API — the same permission used by screen readers and assistive tools." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder liest Menüs über die macOS-Bedienungshilfen-API. Bildschirmleseprogramme und andere Hilfstechnologien nutzen dieselbe Berechtigung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder reads menus via the macOS Accessibility API — the same permission used by screen readers and assistive tools."
+          }
+        }
+      }
+    },
+    "Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der optionale iCloud-Abgleich kopiert Favoriten, Ausblendregeln und ausgewählte Einstellungen auf deine anderen Macs."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs."
+          }
+        }
+      }
+    },
     "Your beta or alpha update preferences changed." : {
       "localizations" : {
         "de" : {

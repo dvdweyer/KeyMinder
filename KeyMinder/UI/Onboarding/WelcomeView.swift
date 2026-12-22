@@ -250,9 +250,14 @@ private struct WelcomePermissionStep: View {
                     .font(.title2).fontWeight(.semibold)
 
                 Text(AccessibilityPermission.usesAppProtectionOverride
-                     ? "KeyMinder reads the menus of other apps. In System & App Protection Override, click +, add KeyMinder and choose Override System Protections. Your data never leaves your Mac."
-                     : "KeyMinder reads menus via the macOS Accessibility API — the same permission used by screen readers and assistive tools. Your data never leaves your Mac.")
+                     ? "KeyMinder reads the menus of other apps. In System & App Protection Override, click +, add KeyMinder and choose Override System Protections."
+                     : "KeyMinder reads menus via the macOS Accessibility API — the same permission used by screen readers and assistive tools.")
                     .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs.")
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

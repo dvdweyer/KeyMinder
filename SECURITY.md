@@ -79,7 +79,8 @@ timeline.
 KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
 
 1. **The Accessibility API grant** — KeyMinder reads menu-bar structure from
-   the frontmost app. It does not inject input and does not read window contents.
+   the frontmost app and can read its window positions to place the popup. It
+   presses a menu item via Accessibility when the user chooses the item.
 2. **Scraped strings from the frontmost app** — Menu item titles, app names, and
    `NSUserKeyEquivalents` keys are **attacker-controlled** when a hostile app is
    frontmost (or has written to `.GlobalPreferences.plist`, which requires no
@@ -104,6 +105,8 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
    Disk Access, which the user grants by hand; KeyMinder uses it only for those
    preferences and checks for it by listing a protected folder such as
    `~/Library/Safari` without opening files there.
+6. **Optional iCloud sync** — Enabling sync copies favourites, ignore rules, and
+   selected preferences to the user's other Macs through iCloud key-value storage.
 
 ## Security Best Practices for Users
 
