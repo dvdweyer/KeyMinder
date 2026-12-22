@@ -1064,13 +1064,16 @@ private struct FavouritesToggle: View {
 
 /// Renders a key string with the Globe and microphone markers drawn as SF Symbols.
 func keysText(_ keys: String) -> Text {
+    guard !keys.isEmpty else { return Text(verbatim: "") }
     let symbols = [ShortcutFormatter.globe: "globe", ShortcutFormatter.microphone: "mic"]
-    return keys.reduce(Text(verbatim: "")) { text, ch in
+    // Keep the modifier sequence together in right-to-left labels and popups.
+    let text = keys.reduce(Text(verbatim: "\u{2066}")) { text, ch in
         if let name = symbols[String(ch)] {
             return text + Text(Image(systemName: name))
         }
         return text + Text(verbatim: String(ch))
     }
+    return text + Text(verbatim: "\u{2069}")
 }
 
 // MARK: - VoiceOver key-string helper
