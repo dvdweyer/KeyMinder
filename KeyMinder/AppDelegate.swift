@@ -136,6 +136,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.appIconVariant.apply()
         if UserDefaults.standard.iCloudSyncEnabled { SettingsSync.shared.start() }
         logSettingsSnapshot()
+        // On first launch the wizard starts it, once the user has seen the update toggle.
+        if UserDefaults.standard.didShowOnboardingWizard { startUpdater() }
         showWelcomeIfNeeded()
         betaChannelObserver = NotificationCenter.default.addObserver(
             forName: .receiveBetaUpdatesChanged,
@@ -174,6 +176,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 DockIconManager.shared.refresh()
             }
         }
+    }
+
+    /// Sparkle schedules its automatic checks only once the lazy controller exists.
+    private func startUpdater() {
+        _ = updaterController
     }
 
     /// With the menu-bar icon and Dock icon hidden, opening KeyMinder again
@@ -708,6 +715,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WelcomeWindowController.shared.onComplete = { [weak self] in
             UserDefaults.standard.didShowOnboardingWizard = true
             UserDefaults.standard.onboardingResumeStep = nil
+            self?.startUpdater()
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .milliseconds(300))
                 // Reinstall event monitors now that Accessibility is granted.

@@ -30,6 +30,8 @@
 	<true/>
 	<key>KMReleaseChannel</key>
 	<string>$(KM_RELEASE_CHANNEL)</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>SUFeedURL</key>
 	<string>https://keyminder.app/appcast.xml</string>
 	<key>SUPublicEDKey</key>

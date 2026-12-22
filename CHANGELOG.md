@@ -4,6 +4,9 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- **Automatic update checks** start when KeyMinder launches. Until now they began only after the right-click menu had been opened or an update channel changed, and not at all if the update setting had never been touched, although Settings showed it as on. Turning them off is still respected
+- Sparkle, the updater, is now version 2.11.0, which includes security fixes
+
 ## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)
 
 - **macOS 27.3 onboarding**: the setup assistant follows macOS 27.3's new System & App Protection Override flow. "Show me how" opens a step-by-step guide with screenshots for giving access to all apps or only selected ones (several at once), also available from the menu-bar icon's right-click menu ("Show Me How to Give Access…") and from the popup's access screens; Next stays disabled until access is granted; the popup says when KeyMinder can't read the current app
