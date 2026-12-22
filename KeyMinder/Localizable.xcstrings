@@ -23600,10 +23600,148 @@
     },
     "Hide from Dock and menu bar" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء من Dock وشريط القوائم"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock ও মেনু বার থেকে লুকান"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjul fra Dock og menulinje"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im Dock und in der Menüleiste ausblenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar del Dock y de la barra de menús"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piilota Dockista ja valikkoriviltä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer du Dock et de la barre des menus"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסתר מה-Dock ומשורת התפריטים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock और मेनू बार से छिपाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sembunyikan dari Dock dan bar menu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi dal Dock e dalla barra dei menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dockとメニューバーから隠す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock 및 메뉴 막대에서 숨기기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjul fra Dock og menylinjen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg in Dock en menubalk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryj w Docku i na pasku menu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar da Dock e da barra de menus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть из Dock и строки меню"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göm från Dock och menyraden"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซ่อนจาก Dock และแถบเมนู"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock’tan ve menü çubuğundan gizle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn khỏi Dock và thanh menu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从程序坞和菜单栏中隐藏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Dock 和選單列隱藏"
           }
         }
       }
@@ -28105,10 +28243,148 @@
     },
     "Needs a global shortcut or the double-tap trigger, so KeyMinder can still be opened." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب اختصارًا عامًا أو مشغّل النقر المزدوج، حتى يظل بالإمكان فتح KeyMinder."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি গ্লোবাল শর্টকাট বা ডবল-ট্যাপ ট্রিগার প্রয়োজন, যাতে KeyMinder এখনও খোলা যায়।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver en global genvej eller dobbelttap-udløseren, så KeyMinder stadig kan åbnes."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erfordert ein globales Tastenkürzel oder den Doppeltipp-Auslöser, damit sich KeyMinder weiterhin öffnen lässt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere un atajo global o el activador de doble toque para que KeyMinder se pueda seguir abriendo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaatii yleisen pikakuvakkeen tai kaksoisnapautuskäynnistimen, jotta KeyMinderin voi yhä avata."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite un raccourci global ou le déclencheur double appui pour pouvoir encore ouvrir KeyMinder."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נדרש קיצור דרך גלובלי או טריגר הקשה כפולה, כדי שעדיין ניתן יהיה לפתוח את KeyMinder."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ग्लोबल शॉर्टकट या डबल-टैप ट्रिगर आवश्यक है, ताकि KeyMinder को फिर भी खोला जा सके।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memerlukan pintasan global atau pemicu ketuk dua kali agar KeyMinder tetap dapat dibuka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede una scorciatoia globale o l’attivazione con doppio tocco, così KeyMinder si può ancora aprire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinderを開けるように、グローバルショートカットまたはダブルタップ トリガーが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder를 계속 열 수 있도록 전체 단축키 또는 두 번 탭 트리거가 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krever en global snarvei eller dobbeltrykk-utløseren, slik at KeyMinder fortsatt kan åpnes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vereist een globale sneltoets of de dubbeltik-trigger, zodat KeyMinder nog steeds kan worden geopend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga globalnego skrótu klawiszowego lub wyzwalacza z podwójnym naciśnięciem, aby nadal można było otworzyć KeyMinder."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer um atalho global ou o acionador de duplo toque, para que o KeyMinder ainda possa ser aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужна глобальная горячая клавиша или запуск двойным нажатием, чтобы KeyMinder можно было открыть."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver en global genväg eller dubbelknacknings-triggern så att KeyMinder fortfarande kan öppnas."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ต้องมีแป้นลัดทั่วไปหรือทริกเกอร์แตะสองครั้ง เพื่อให้ยังเปิด KeyMinder ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder’ın açılabilmesi için global kısayol veya çift dokunma tetikleyicisi gerekir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần phím tắt toàn cục hoặc kích hoạt nhấn đôi để vẫn có thể mở KeyMinder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要全局快捷键或双击触发，才能继续打开 KeyMinder。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要全域快捷鍵或雙擊觸發，才能繼續打開 KeyMinder。"
           }
         }
       }
@@ -30520,10 +30796,148 @@
     },
     "Open KeyMinder with your trigger only. The icons go away when you click Done." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح KeyMinder باستخدام مشغّلك فقط. تختفي الأيقونات عند النقر على «تم»."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শুধু আপনার ট্রিগার দিয়ে KeyMinder খুলুন। সম্পন্ন ক্লিক করলে আইকনগুলো চলে যাবে।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn kun KeyMinder med din udløser. Symbolerne forsvinder, når du klikker på Udført."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "KeyMinder nur über Ihren Auslöser öffnen. Die Symbole verschwinden, wenn Sie auf „Fertig“ klicken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre KeyMinder solo con tu activador. Los iconos desaparecen al hacer clic en Listo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa KeyMinder vain käynnistimelläsi. Kuvakkeet poistuvat, kun klikkaat Valmis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez KeyMinder uniquement avec votre déclencheur. Les icônes disparaissent lorsque vous cliquez sur Terminé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתח את KeyMinder רק באמצעות הטריגר שלך. הסמלים ייעלמו כשתלחץ על ״סיום״."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder को केवल अपने ट्रिगर से खोलें। हो गया पर क्लिक करने पर आइकन हट जाते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka KeyMinder hanya dengan pemicu Anda. Ikon akan hilang saat Anda mengklik Selesai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri KeyMinder solo con il tuo trigger. Le icone spariscono quando fai clic su Fine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinderはトリガーでのみ開きます。「完了」をクリックするとアイコンが消えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "트리거로만 KeyMinder를 엽니다. 완료를 클릭하면 아이콘이 사라집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne KeyMinder bare med utløseren din. Symbolene forsvinner når du klikker på Ferdig."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open KeyMinder alleen met je trigger. De symbolen verdwijnen wanneer je op Gereed klikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieraj KeyMinder tylko wyzwalaczem. Ikony znikną po kliknięciu Gotowe."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o KeyMinder apenas com o seu acionador. Os ícones desaparecem quando clicar em Concluído."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывайте KeyMinder только способом запуска. Значки исчезнут, когда вы нажмёте «Готово»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna KeyMinder endast med din utlösare. Symbolerna försvinner när du klickar på Klar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด KeyMinder ด้วยทริกเกอร์ของคุณเท่านั้น ไอคอนจะหายไปเมื่อคุณคลิก เสร็จสิ้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder’ı yalnızca tetikleyicinizle açın. Tamam’a tıkladığınızda simgeler kaybolur."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ mở KeyMinder bằng phím kích hoạt của bạn. Các biểu tượng sẽ biến mất khi bạn bấm Xong."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅通过触发方式打开 KeyMinder。点按“完成”后图标将消失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅透過觸發方式打開 KeyMinder。按一下「完成」後圖像會消失。"
           }
         }
       }
@@ -38167,10 +38581,148 @@
     },
     "To open Settings, show the popup with your global shortcut or double-tap trigger, then click the gear button. You can also open KeyMinder again from the Applications folder or Spotlight." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لفتح الإعدادات، اعرض النافذة المنبثقة باستخدام الاختصار العام أو مشغّل النقر المزدوج، ثم انقر على زر الترس. يمكنك أيضًا فتح KeyMinder مرة أخرى من مجلد التطبيقات أو من Spotlight."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেটিংস খুলতে, গ্লোবাল শর্টকাট বা ডবল-ট্যাপ ট্রিগার দিয়ে পপআপ দেখান, তারপর গিয়ার বোতামে ক্লিক করুন। Applications ফোল্ডার বা Spotlight থেকেও আবার KeyMinder খুলতে পারেন।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Indstillinger ved at vise pop op-vinduet med din globale genvej eller dobbelttap-udløser og derefter klikke på tandhjulsknappen. Du kan også åbne KeyMinder igen fra mappen Programmer eller Spotlight."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Um die Einstellungen zu öffnen, rufen Sie das Popup mit Ihrem globalen Tastenkürzel oder dem Doppeltipp-Auslöser auf und klicken Sie auf das Zahnrad. Sie können KeyMinder auch erneut aus dem Programme-Ordner oder über Spotlight öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para abrir la configuración, muestra la ventana emergente con tu atajo global o el activador de doble toque y haz clic en el botón del engranaje. También puedes volver a abrir KeyMinder desde la carpeta Aplicaciones o desde Spotlight."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa asetukset tuomalla ponnahdusikkuna esiin yleisellä pikakuvakkeella tai kaksoisnapautuskäynnistimellä ja klikkaamalla rataspainiketta. Voit myös avata KeyMinderin uudelleen Ohjelmat-kansiosta tai Spotlightilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour ouvrir les réglages, affichez la fenêtre contextuelle avec votre raccourci global ou votre déclencheur double appui, puis cliquez sur le bouton en forme d’engrenage. Vous pouvez aussi rouvrir KeyMinder depuis le dossier Applications ou Spotlight."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כדי לפתוח את ההגדרות, הצג את החלון הקופץ באמצעות קיצור הדרך הגלובלי או טריגר ההקשה הכפולה, ואז לחץ על כפתור גלגל השיניים. ניתן גם לפתוח את KeyMinder שוב מתיקיית היישומים או מ-Spotlight."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स खोलने के लिए, अपने ग्लोबल शॉर्टकट या डबल-टैप ट्रिगर से पॉपअप दिखाएँ, फिर गियर बटन पर क्लिक करें। आप KeyMinder को ऐप्लिकेशन फ़ोल्डर या Spotlight से भी दोबारा खोल सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk membuka Pengaturan, tampilkan popup dengan pintasan global atau pemicu ketuk dua kali, lalu klik tombol roda gigi. Anda juga dapat membuka KeyMinder lagi dari folder Aplikasi atau Spotlight."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per aprire le impostazioni, mostra il popup con la scorciatoia globale o l’attivazione con doppio tocco, poi fai clic sul pulsante a forma di ingranaggio. Puoi anche riaprire KeyMinder dalla cartella Applicazioni o da Spotlight."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開くには、グローバルショートカットまたはダブルタップ トリガーでポップアップを表示し、歯車ボタンをクリックします。「アプリケーション」フォルダやSpotlightからKeyMinderを再度開くこともできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정을 열려면 전체 단축키 또는 두 번 탭 트리거로 팝업을 표시한 다음 톱니바퀴 버튼을 클릭하세요. 응용 프로그램 폴더나 Spotlight에서 KeyMinder를 다시 열 수도 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Innstillinger ved å vise popup-vinduet med den globale snarveien eller dobbeltrykk-utløseren, og klikk deretter på tannhjulknappen. Du kan også åpne KeyMinder igjen fra Programmer-mappen eller Spotlight."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open de instellingen door de pop-up te tonen met je globale sneltoets of dubbeltik-trigger en klik dan op de tandwielknop. Je kunt KeyMinder ook opnieuw openen vanuit de map Apps of via Spotlight."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby otworzyć ustawienia, wyświetl okno podręczne globalnym skrótem klawiszowym lub wyzwalaczem z podwójnym naciśnięciem, a następnie kliknij przycisk z kołem zębatym. KeyMinder możesz też ponownie otworzyć z folderu Aplikacje lub przez Spotlight."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para abrir as definições, mostre o popup com o seu atalho global ou acionador de duplo toque e clique no botão da roda dentada. Também pode voltar a abrir o KeyMinder a partir da pasta Aplicações ou do Spotlight."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы открыть настройки, вызовите всплывающее окно глобальной горячей клавишей или двойным нажатием и нажмите кнопку с шестерёнкой. Также KeyMinder можно снова открыть из папки «Программы» или через Spotlight."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna inställningarna genom att visa popupfönstret med din globala genväg eller dubbelknacknings-trigger och klicka sedan på kugghjulsknappen. Du kan också öppna KeyMinder igen från mappen Program eller Spotlight."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากต้องการเปิดการตั้งค่า ให้แสดงป๊อปอัปด้วยแป้นลัดทั่วไปหรือทริกเกอร์แตะสองครั้ง แล้วคลิกปุ่มรูปเฟือง คุณยังเปิด KeyMinder อีกครั้งได้จากโฟลเดอร์แอปพลิเคชันหรือ Spotlight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarları açmak için açılır pencereyi global kısayolunuz veya çift dokunma tetikleyicinizle gösterin, ardından dişli düğmesine tıklayın. KeyMinder’ı Uygulamalar klasöründen veya Spotlight’tan da yeniden açabilirsiniz."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để mở Cài đặt, hãy hiển thị cửa sổ bật lên bằng phím tắt toàn cục hoặc kích hoạt nhấn đôi, rồi bấm nút bánh răng. Bạn cũng có thể mở lại KeyMinder từ thư mục Ứng dụng hoặc Spotlight."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要打开设置，请用全局快捷键或双击触发显示弹出窗口，然后点按齿轮按钮。你也可以从“应用程序”文件夹或聚焦中再次打开 KeyMinder。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要打開設定，請用全域快捷鍵或雙擊觸發顯示彈出式視窗，然後按一下齒輪按鈕。你也可以從「應用程式」檔案夾或 Spotlight 再次打開 KeyMinder。"
           }
         }
       }
