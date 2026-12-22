@@ -135,7 +135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.popup.hide()
             PermissionGuideWindowController.show()
         }
-        popup.onCustomShortcutRequested = { [weak self] in
+        popup.onMenuDataChanged = { [weak self] in
             self?.menuCache = nil
         }
         SettingsWindowController.onCheckForUpdates = { [weak self] in

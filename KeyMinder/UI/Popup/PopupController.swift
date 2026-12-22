@@ -13,8 +13,8 @@ final class PopupController {
     var onOpenSettings: () -> Void = {}
     /// Called when the onboarding "Show me how" button (macOS 27.3+) is pressed.
     var onShowGuide: () -> Void = {}
-    /// Called after a CustomShortcuts edit request was sent, so cached menus can be dropped.
-    var onCustomShortcutRequested: () -> Void = {}
+    /// Called when a shortcut edit or ignore rule invalidates cached menus.
+    var onMenuDataChanged: () -> Void = {}
     /// Called the moment `AXIsProcessTrusted()` becomes true while the
     /// onboarding screen is visible. AppDelegate should re-run its scrape/show
     /// path here so the popup refreshes with real shortcut content.
@@ -371,6 +371,7 @@ final class PopupController {
         // off, showsAllItems is true here too — the measurement correctly captures the
         // taller all-entries height. When it is on, no-shortcut rows are absent.
         let model = PopupFilterModel(app: app, columns: displayColumns)
+        model.onMenuDataChanged = { [weak self] in self?.onMenuDataChanged() }
         let measureView = rootView(content, model: model, width: width,
                                    height: nil, scrolls: false)
         let measurer = NSHostingController(rootView: measureView)
@@ -696,7 +697,7 @@ final class PopupController {
         return { [weak self] shortcut in
             self?.hide()
             if CustomShortcutsBridge.send(shortcut, appName: appName, bundleID: bundleID) {
-                self?.onCustomShortcutRequested()
+                self?.onMenuDataChanged()
             }
         }
     }
@@ -812,7 +813,7 @@ final class PopupController {
         model.recording = nil
         let appName = model.app.appName
         hide()
-        onCustomShortcutRequested()
+        onMenuDataChanged()
         Task { AppRelauncher.offerRelaunch(bundleID: bundleID, appName: appName) }
     }
 

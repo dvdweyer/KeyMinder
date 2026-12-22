@@ -104,6 +104,8 @@ final class PopupFilterModel {
     /// Ignore-list patterns for this app, computed once at init. Empty when the
     /// ignore list is disabled or "show when filtering" is off.
     let hiddenPatterns: [String]
+    private var newlyHiddenTitles: [String] = []
+    @ObservationIgnored var onMenuDataChanged: () -> Void = {}
 
     init(app: AppShortcuts, columns: [[MenuSection]], fitsWithoutScrolling: Bool = false) {
         self.app = app
@@ -133,6 +135,28 @@ final class PopupFilterModel {
         FavouritesStore.shared.toggle(shortcut, appID: appID)
         if showOnlyFavourites { selectedIndex = nil }
         updateVisibleShortcuts()
+    }
+
+    func canHide(_ shortcut: Shortcut) -> Bool {
+        shortcut.axElement != nil && !shortcut.title.isEmpty
+            && !shortcut.title.contains("*") && !shortcut.title.contains("?")
+    }
+
+    func hideCommand(_ shortcut: Shortcut, inAllApps: Bool) {
+        guard canHide(shortcut) else { return }
+        let store = IgnoreListStore.shared
+        if inAllApps {
+            store.addGlobal(shortcut.title)
+        } else if let id = app.bundleIdentifier {
+            store.addRule(bundleID: id, displayName: app.appName, title: shortcut.title)
+        } else {
+            return
+        }
+        if !store.isEnabled { store.isEnabled = true }
+        newlyHiddenTitles.append(shortcut.title)
+        selectedIndex = nil
+        updateVisibleShortcuts()
+        onMenuDataChanged()
     }
 
     func toggleModifier(_ mod: Character) {
@@ -181,15 +205,18 @@ final class PopupFilterModel {
     }
 
     func groupPassesFilter(_ group: ShortcutGroup) -> Bool {
-        guard let title = group.title, IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) else {
-            return true
-        }
+        guard let title = group.title else { return true }
+        if IgnoreListStore.isIgnored(title: title, patterns: newlyHiddenTitles) { return false }
+        guard IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) else { return true }
         return (alwaysShowFavourites && group.shortcuts.contains(where: isFavourite))
             || (hasQuery && group.shortcuts.contains { !$0.isSeparator && $0.matches(activeQuery) })
     }
 
     private func isDisplayable(_ shortcut: Shortcut) -> Bool {
         guard !shortcut.isSeparator, !shortcut.keys.isEmpty || showsAllItems else { return false }
+        if shortcut.axElement != nil, IgnoreListStore.isIgnored(title: shortcut.title, patterns: newlyHiddenTitles) {
+            return false
+        }
         if shortcut.isDisabled { return UserDefaults.standard.showDeactivatedSystemShortcuts }
         if alwaysShowFavourites && isFavourite(shortcut) { return true }
         if showOnlyFavourites && !isFavourite(shortcut) { return false }
@@ -439,7 +466,7 @@ private struct FilterableShortcutsView: View {
                         action()
                     }
                 )
-                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(0.96)))
+                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.96)))
             }
         }
         .animation(.easeOut(duration: 0.12), value: model.disambiguation != nil)
@@ -749,6 +776,10 @@ struct MenuSectionView: View {
                                             editor: editor,
                                             recording: recording?.shortcutID == shortcut.id ? recording : nil,
                                             isUnavailable: model.unavailableShortcutID == shortcut.id,
+                                            hideScopeAppName: model.app.bundleIdentifier == nil ? nil : model.app.appName,
+                                            onHideCommand: model.canHide(shortcut) ? { allApps in
+                                                model.hideCommand(shortcut, inAllApps: allApps)
+                                            } : nil,
                                             onToggleFavourite: { onToggleFavourite(shortcut) })
                             }
                         }
@@ -798,6 +829,8 @@ struct ShortcutRow: View {
     /// Set while this row records a new shortcut.
     var recording: ShortcutRecording? = nil
     var isUnavailable = false
+    var hideScopeAppName: String?
+    var onHideCommand: ((Bool) -> Void)?
     var onToggleFavourite: () -> Void = {}
 
     @State private var hovered = false
@@ -817,6 +850,12 @@ struct ShortcutRow: View {
         !appID.isEmpty && FavouritesStore.shared.isFavourite(shortcut, appID: appID)
     }
     private var showStar: Bool { !dimmed && !appID.isEmpty && (hovered || isFavourite) }
+    private var canFavourite: Bool { !dimmed && !appID.isEmpty }
+
+    private func copyShortcut() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(shortcut.keys, forType: .string)
+    }
 
     @ViewBuilder
     var body: some View {
@@ -889,6 +928,17 @@ struct ShortcutRow: View {
         .onHover { hovered = $0 }
         .onTapGesture { if clickable && recording == nil { onActivate(shortcut) } }
         .contextMenu {
+            if clickable { Button("Run") { onActivate(shortcut) } }
+            if !shortcut.keys.isEmpty { Button("Copy Shortcut", action: copyShortcut) }
+            if canFavourite {
+                Button(isFavourite ? "Remove from favourites" : "Add to favourites", action: onToggleFavourite)
+            }
+            if let onHideCommand {
+                Menu("Hide Command") {
+                    if let hideScopeAppName { Button("In \(hideScopeAppName)") { onHideCommand(false) } }
+                    Button("In All Apps") { onHideCommand(true) }
+                }
+            }
             if let nativeEditor {
                 Button(shortcut.keys.isEmpty ? "Set Shortcut…" : "Change Shortcut…") { nativeEditor.record(shortcut) }
                 if nativeEditor.isCustomized(shortcut) {
@@ -908,8 +958,13 @@ struct ShortcutRow: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityHint(isUnavailable ? Text("Not available right now") : Text(""))
         .accessibilityActions {
-            if !dimmed && !appID.isEmpty {
+            if !shortcut.keys.isEmpty { Button("Copy Shortcut", action: copyShortcut) }
+            if canFavourite {
                 Button(isFavourite ? "Remove from favourites" : "Add to favourites", action: onToggleFavourite)
+            }
+            if let onHideCommand {
+                if let hideScopeAppName { Button("Hide Command in \(hideScopeAppName)") { onHideCommand(false) } }
+                Button("Hide Command in All Apps") { onHideCommand(true) }
             }
             if customizable, let onCustomize {
                 Button("Change Shortcut in CustomShortcuts…") { onCustomize(shortcut) }
