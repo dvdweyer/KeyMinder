@@ -96,7 +96,7 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
    over HTTPS and verifies each update archive with Ed25519 before extraction.
    Sparkle checks the archive signature and compares the installed and candidate
    bundle versions. The appcast and release notes are served over HTTPS.
-5. **Native shortcut editing** (experimental, off by default; Settings → Developer
+5. **Native shortcut editing** (experimental, off by default; Settings → Shortcuts
    → "Edit shortcuts in the popup") — when the user records a shortcut, KeyMinder
    writes that one menu item's entry into the target app's `NSUserKeyEquivalents`
    preference through CFPreferences, as System Settings → Keyboard → App Shortcuts

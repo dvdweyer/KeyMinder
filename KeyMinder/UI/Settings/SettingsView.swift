@@ -4,20 +4,59 @@ import AppKit
 import UniformTypeIdentifiers
 import os
 
-// MARK: - SettingsWindowController
+private let settingsWidth: CGFloat = 490
 
-/// Opens (or focuses) a single settings window. The instance is released when
-/// the window closes, so a fresh one is created the next time.
+private enum SettingsTab: String, CaseIterable {
+    case general, popup, shortcuts, ignored, advanced
+
+    var identifier: NSToolbarItem.Identifier { .init(rawValue) }
+
+    var label: String {
+        switch self {
+        case .general: String(localized: "General")
+        case .popup: String(localized: "Popup")
+        case .shortcuts: String(localized: "Shortcuts")
+        case .ignored: String(localized: "Ignored")
+        case .advanced: String(localized: "Advanced")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .general: "gearshape"
+        case .popup: "list.bullet.rectangle.portrait"
+        case .shortcuts: "keyboard"
+        case .ignored: "eye.slash"
+        case .advanced: "slider.horizontal.3"
+        }
+    }
+
+    @MainActor @ViewBuilder
+    func body(model: SettingsModel) -> some View {
+        switch self {
+        case .general: GeneralSettingsBody(model: model)
+        case .popup: PopupSettingsBody(model: model)
+        case .shortcuts: ShortcutsSettingsBody(model: model)
+        case .ignored:
+            IgnoredSettingsBody(
+                showAddIgnoredAppSheet: .constant(false),
+                showAddMenuSheet: .constant(false),
+                showAddGlobalSheet: .constant(false),
+                showAddAppSheet: .constant(false)
+            )
+        case .advanced: AdvancedSettingsBody(model: model)
+        }
+    }
+}
+
+/// Opens or focuses a single settings window. The window is released on close.
 @MainActor
-final class SettingsWindowController: NSWindowController, NSWindowDelegate {
-
+final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
     private static var instance: SettingsWindowController?
+    private let model = SettingsModel()
+    private var selectedTab: SettingsTab = .general
 
-    /// Pre-measured natural heights for each tab (0=General, 1=Popup, 2=Ignored, 3=Developer),
-    /// capped at 85 % of the available screen height.
-    private var tabHeights: [CGFloat] = [0, 0, 0, 0]
-
-    /// Set by `AppDelegate`, which owns the Sparkle updater.
+    /// Set by AppDelegate, which owns the Sparkle updater.
     static var onCheckForUpdates: () -> Void = {}
 
     static func show() {
@@ -30,65 +69,81 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private init() {
-        let screenH = (NSScreen.main?.visibleFrame.height ?? 900) * 0.85
-        let m = SettingsModel()
-
-        // Measure each tab independently (no-ScrollView tabs give exact heights;
-        // the Ignored tab has a ScrollView so it gets capped at screenH via min()).
-        // Add 24 pt buffer to all tabs: sizeThatFits slightly underestimates due to
-        // rounding, padding inset overhead, and ScrollView wrapper costs.
-        let genRaw = NSHostingController(rootView: GeneralSettingsBody(model: m))
-            .sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-        let popupRaw = NSHostingController(rootView: PopupSettingsBody(model: m))
-            .sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-        let ignoredRaw = NSHostingController(rootView: IgnoredSettingsBody(
-                showAddIgnoredAppSheet: .constant(false),
-                showAddMenuSheet: .constant(false),
-                showAddGlobalSheet: .constant(false),
-                showAddAppSheet: .constant(false)
-            )).sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-        let developerRaw = NSHostingController(rootView: DeveloperSettingsBody(model: m))
-            .sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-
-        let tabBarH: CGFloat = 44   // tab picker (≈32 pt) + divider (1 pt) + padding
-
-        tabHeights = [
-            min(genRaw      + tabBarH, screenH).rounded(),
-            min(popupRaw    + tabBarH, screenH).rounded(),
-            min(ignoredRaw  + tabBarH, screenH).rounded(),
-            min(developerRaw + tabBarH, screenH).rounded()
-        ]
-
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: tabHeights[0]),
-            styleMask:   [.titled, .closable],
-            backing:     .buffered,
-            defer:       false
+            contentRect: NSRect(x: 0, y: 0, width: settingsWidth, height: 480),
+            styleMask: [.titled, .closable], backing: .buffered, defer: false
         )
         window.title = String(localized: "KeyMinder Settings")
-        window.center()
         super.init(window: window)
         window.delegate = self
-        window.contentView = NSHostingView(rootView: SettingsView(model: m, onTabChange: { [weak self] tab in
-            self?.resize(to: tab)
-        }))
+        window.toolbarStyle = .preference
+        let toolbar = NSToolbar(identifier: "KeyMinderSettings")
+        toolbar.delegate = self
+        toolbar.displayMode = .iconAndLabel
+        window.toolbar = toolbar
+        showTab(.general, animated: false)
+        window.center()
     }
 
     required init?(coder: NSCoder) { nil }
 
-    private func resize(to tab: Int) {
-        guard let w = window, tab < tabHeights.count else { return }
-        let newH = tabHeights[tab]
-        var f = w.frame
-        f.origin.y -= newH - f.height   // keep top of window fixed
-        f.size.height = newH
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.18
-            w.animator().setFrame(f, display: true)
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        SettingsTab.allCases.map(\.identifier)
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        toolbarAllowedItemIdentifiers(toolbar)
+    }
+
+    func toolbarSelectableItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        toolbarAllowedItemIdentifiers(toolbar)
+    }
+
+    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier identifier: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        guard let tab = SettingsTab(rawValue: identifier.rawValue) else { return nil }
+        let item = NSToolbarItem(itemIdentifier: identifier)
+        item.label = tab.label
+        item.image = NSImage(systemSymbolName: tab.systemImage, accessibilityDescription: tab.label)
+        item.target = self
+        item.action = #selector(selectTab(_:))
+        return item
+    }
+
+    @objc private func selectTab(_ sender: NSToolbarItem) {
+        guard let tab = SettingsTab(rawValue: sender.itemIdentifier.rawValue), tab != selectedTab else { return }
+        showTab(tab, animated: true)
+    }
+
+    private func showTab(_ tab: SettingsTab, animated: Bool) {
+        guard let window else { return }
+        if model.isRecording { model.stopRecording() }
+        selectedTab = tab
+        window.toolbar?.selectedItemIdentifier = tab.identifier
+
+        let content = tab.body(model: model)
+        let measure = NSHostingController(rootView: content)
+        let naturalHeight = measure.sizeThatFits(in: CGSize(width: settingsWidth, height: .greatestFiniteMagnitude)).height
+        let maxHeight = (window.screen?.visibleFrame.height ?? NSScreen.main?.visibleFrame.height ?? 900) * 0.85
+        let contentRect = NSRect(x: 0, y: 0, width: settingsWidth, height: naturalHeight.rounded() + 24)
+        let height = min(window.frameRect(forContentRect: contentRect).height, maxHeight)
+        var frame = window.frame
+        frame.origin.y += frame.height - height
+        frame.size.height = height
+
+        if tab == .ignored {
+            window.contentView = NSHostingView(rootView: IgnoredSettingsView())
+        } else {
+            window.contentView = NSHostingView(rootView: ScrollView { content })
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = animated ? 0.18 : 0
+            window.animator().setFrame(frame, display: true)
         }
     }
 
     func windowWillClose(_ notification: Notification) {
+        if model.isRecording { model.stopRecording() }
         Self.instance = nil
         DockIconManager.shared.windowClosed()
     }
@@ -475,115 +530,8 @@ final class SettingsModel {
     }
 }
 
-// MARK: - TabPickerView
+// MARK: - General settings
 
-/// Icon-only segmented control backed by NSSegmentedControl.
-/// Each segment shows only its SF Symbol; the tab label appears as a tooltip on hover.
-private struct TabPickerView: NSViewRepresentable {
-    struct Tab {
-        let label: String
-        let systemImage: String
-    }
-
-    let tabs: [Tab]
-    @Binding var selection: Int
-
-    func makeNSView(context: Context) -> NSSegmentedControl {
-        let images = tabs.compactMap {
-            NSImage(systemSymbolName: $0.systemImage, accessibilityDescription: $0.label)
-        }
-        let ctrl = NSSegmentedControl(images: images,
-                                      trackingMode: .selectOne,
-                                      target: context.coordinator,
-                                      action: #selector(Coordinator.changed(_:)))
-        for (i, tab) in tabs.enumerated() {
-            ctrl.setToolTip(tab.label, forSegment: i)
-        }
-        ctrl.selectedSegment = selection
-        return ctrl
-    }
-
-    func updateNSView(_ ctrl: NSSegmentedControl, context: Context) {
-        if ctrl.selectedSegment != selection { ctrl.selectedSegment = selection }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    @MainActor
-    final class Coordinator: NSObject {
-        var parent: TabPickerView
-        init(_ parent: TabPickerView) { self.parent = parent }
-        @objc func changed(_ sender: NSSegmentedControl) {
-            parent.selection = sender.selectedSegment
-        }
-    }
-}
-
-// MARK: - SettingsView
-
-struct SettingsView: View {
-    var onTabChange: (Int) -> Void = { _ in }
-    @State private var model: SettingsModel
-    @State private var selectedTab = 0
-
-    @MainActor
-    init(model: SettingsModel, onTabChange: @escaping (Int) -> Void = { _ in }) {
-        _model = State(initialValue: model)
-        self.onTabChange = onTabChange
-    }
-
-    fileprivate static let tabs: [TabPickerView.Tab] = [
-        .init(label: String(localized: "General"),   systemImage: "gearshape"),
-        .init(label: String(localized: "Popup"),     systemImage: "list.bullet.rectangle.portrait"),
-        .init(label: String(localized: "Ignored"),   systemImage: "eye.slash"),
-        .init(label: String(localized: "Developer"), systemImage: "hammer"),
-    ]
-
-    var body: some View {
-        VStack(spacing: 0) {
-            TabPickerView(tabs: Self.tabs, selection: $selectedTab)
-                .padding(.horizontal, 10)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-            Divider()
-            tabContent
-        }
-        .frame(width: 420)
-        .onChange(of: selectedTab) { _, tab in
-            if model.isRecording { model.stopRecording() }
-            onTabChange(tab)
-        }
-        .onDisappear { if model.isRecording { model.stopRecording() } }
-    }
-
-    @ViewBuilder
-    private var tabContent: some View {
-        switch selectedTab {
-        case 0: GeneralSettingsView(model: model)
-        case 1: PopupSettingsView(model: model)
-        case 2: IgnoredSettingsView()
-        default: DeveloperSettingsView(model: model)
-        }
-    }
-}
-
-// MARK: - GeneralSettingsView
-
-/// Scrolls `GeneralSettingsBody` so content taller than the window (e.g. on a
-/// smaller display, where `SettingsWindowController` clamps the tab height to
-/// 85% of the screen) stays reachable instead of being clipped.
-private struct GeneralSettingsView: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        ScrollView {
-            GeneralSettingsBody(model: model)
-        }
-    }
-}
-
-/// Extracted without `ScrollView` so `SettingsWindowController` can measure its
-/// natural height reliably (matches `IgnoredSettingsBody`'s pattern).
 private struct GeneralSettingsBody: View {
     @Bindable var model: SettingsModel
 
@@ -617,28 +565,37 @@ private struct GeneralSettingsBody: View {
 
             Toggle("Launch at Login", isOn: $model.launchAtLogin)
 
+            Text("Updates")
+                .font(.headline)
+
             HStack {
                 Toggle("Check for updates automatically", isOn: $model.automaticUpdatesEnabled)
                 Spacer()
                 Button("Check for Updates…") { SettingsWindowController.onCheckForUpdates() }
             }
 
+            // Alpha implies beta (see UpdaterDelegate.allowedChannels), so show beta as on
+            // without overwriting the stored beta choice.
+            Toggle("Receive beta releases", isOn: Binding(
+                get: { model.receiveBetaUpdates || model.receiveAlphaUpdates },
+                set: { model.receiveBetaUpdates = $0 }
+            ))
+            .disabled(model.receiveAlphaUpdates)
+
+            Text("Get early access to new features before the public release. Beta builds may be less stable.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Sync settings with iCloud", isOn: $model.iCloudSyncEnabled)
-                    .help("Syncs favourites, ignore rules, and appearance across your Macs. The global shortcut and trigger key are kept per-Mac.")
-                    .confirmationDialog(
-                        "iCloud Has Existing Settings",
-                        isPresented: $model.showingICloudConflictAlert,
-                        titleVisibility: .visible
-                    ) {
-                        Button("Use iCloud", role: .destructive) { model.confirmICloudWithRemote() }
-                        Button("Keep Local Settings") { model.confirmICloudWithLocal() }
-                        Button("Cancel", role: .cancel) { model.cancelICloudEnable() }
-                    } message: {
-                        Text("iCloud has settings from another Mac. Which settings should take effect on this Mac?")
-                    }
+                Toggle("Receive alpha releases", isOn: $model.receiveAlphaUpdates)
                 ExperimentalBadge()
             }
+
+            Text("Experimental builds for active testers. Includes beta releases. Expect rough edges and occasional instability.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             Divider()
 
@@ -690,57 +647,6 @@ private struct GeneralSettingsBody: View {
 
             Divider()
 
-            Text("Appearance")
-                .font(.headline)
-
-            Text("Colour used for keyboard shortcut glyphs in the popup.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            let ts = ThemeSettings.shared
-            HStack(spacing: 10) {
-                ColorPicker("Key colour", selection: Binding(
-                    get: { ts.keyAccent },
-                    set: { ts.setCustomColor($0) }
-                ), supportsOpacity: false)
-                .labelsHidden()
-                .disabled(ts.followsSystemAccent)
-
-                Text("Key colour")
-
-                Spacer()
-
-                if !ts.followsSystemAccent {
-                    Button("Reset") { ts.resetToSystem() }
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            Toggle("Follow system accent colour", isOn: Binding(
-                get: { ts.followsSystemAccent },
-                set: { if $0 { ts.resetToSystem() } else { ts.enableCustom() } }
-            ))
-
-            Divider()
-
-            Text("Popup Display")
-                .font(.headline)
-
-            Text("Which screen the popup appears on.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            Picker("Popup Display", selection: $model.popupDisplayMode) {
-                ForEach(PopupDisplayMode.allCases, id: \.self) { mode in
-                    Text(mode.label).tag(mode)
-                }
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
-
-            Divider()
-
             Text("Backup & Restore")
                 .font(.headline)
 
@@ -755,7 +661,7 @@ private struct GeneralSettingsBody: View {
             }
         }
         .padding(20)
-        .frame(width: 420, alignment: .topLeading)
+        .frame(width: settingsWidth, alignment: .topLeading)
     }
 
     private func exportSettings() {
@@ -834,23 +740,8 @@ private struct GeneralSettingsBody: View {
     }
 }
 
-// MARK: - PopupSettingsView
+// MARK: - Popup settings
 
-/// Scrolls `PopupSettingsBody` so content taller than the window (e.g. on a
-/// smaller display, where `SettingsWindowController` clamps the tab height to
-/// 85% of the screen) stays reachable instead of being clipped.
-private struct PopupSettingsView: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        ScrollView {
-            PopupSettingsBody(model: model)
-        }
-    }
-}
-
-/// Extracted without `ScrollView` so `SettingsWindowController` can measure its
-/// natural height reliably (matches `IgnoredSettingsBody`'s pattern).
 private struct PopupSettingsBody: View {
     @Bindable var model: SettingsModel
 
@@ -916,9 +807,60 @@ private struct PopupSettingsBody: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
+            Text("Appearance")
+                .font(.headline)
+
+            Text("Colour used for keyboard shortcut glyphs in the popup.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            let ts = ThemeSettings.shared
+            HStack(spacing: 10) {
+                ColorPicker("Key colour", selection: Binding(
+                    get: { ts.keyAccent },
+                    set: { ts.setCustomColor($0) }
+                ), supportsOpacity: false)
+                .labelsHidden()
+                .disabled(ts.followsSystemAccent)
+
+                Text("Key colour")
+
+                Spacer()
+
+                if !ts.followsSystemAccent {
+                    Button("Reset") { ts.resetToSystem() }
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Toggle("Follow system accent colour", isOn: Binding(
+                get: { ts.followsSystemAccent },
+                set: { if $0 { ts.resetToSystem() } else { ts.enableCustom() } }
+            ))
+
+            Divider()
+
+            Text("Popup Display")
+                .font(.headline)
+
+            Text("Which screen the popup appears on.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Picker("Popup Display", selection: $model.popupDisplayMode) {
+                ForEach(PopupDisplayMode.allCases, id: \.self) { mode in
+                    Text(mode.label).tag(mode)
+                }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
         }
         .padding(20)
-        .frame(width: 420, alignment: .topLeading)
+        .frame(width: settingsWidth, alignment: .topLeading)
     }
 }
 
@@ -1123,66 +1065,17 @@ private struct IgnoredSettingsBody: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(20)
-        .frame(width: 420, alignment: .topLeading)
+        .frame(width: settingsWidth, alignment: .topLeading)
     }
 }
 
-// MARK: - DeveloperSettingsView
+// MARK: - Shortcuts and Advanced settings
 
-/// Scrolls `DeveloperSettingsBody` so content taller than the window (e.g. on a
-/// smaller display, where `SettingsWindowController` clamps the tab height to
-/// 85% of the screen) stays reachable instead of being clipped.
-private struct DeveloperSettingsView: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        ScrollView {
-            DeveloperSettingsBody(model: model)
-        }
-    }
-}
-
-/// Extracted without `ScrollView` so `SettingsWindowController` can measure its
-/// natural height reliably (matches `IgnoredSettingsBody`'s pattern).
-private struct DeveloperSettingsBody: View {
+private struct ShortcutsSettingsBody: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-
-            Text("Updates")
-                .font(.headline)
-
-            // Alpha implies beta (see UpdaterDelegate.allowedChannels), so show beta as on
-            // without overwriting the stored beta choice.
-            Toggle("Receive beta releases", isOn: Binding(
-                get: { model.receiveBetaUpdates || model.receiveAlphaUpdates },
-                set: { model.receiveBetaUpdates = $0 }
-            ))
-            .disabled(model.receiveAlphaUpdates)
-
-            Text("Get early access to new features before the public release. Beta builds may be less stable.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Receive alpha releases", isOn: $model.receiveAlphaUpdates)
-                ExperimentalBadge()
-            }
-
-            Text("Experimental builds for active testers. Includes beta releases. Expect rough edges and occasional instability.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            Text("Developer")
-                .font(.headline)
-
-            Toggle("Enable debug logging", isOn: $model.debugLoggingEnabled)
-
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Toggle("Show conflict indicator", isOn: $model.showConflictIndicator)
                 ExperimentalBadge()
@@ -1202,11 +1095,36 @@ private struct DeveloperSettingsBody: View {
                 FullDiskAccessRow()
                     .padding(.leading, 20)
             }
+        }
+        .padding(20)
+        .frame(width: settingsWidth, alignment: .topLeading)
+    }
+}
 
-            Divider()
+private struct AdvancedSettingsBody: View {
+    @Bindable var model: SettingsModel
 
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
             Text("iCloud")
                 .font(.headline)
+
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Toggle("Sync settings with iCloud", isOn: $model.iCloudSyncEnabled)
+                    .help("Syncs favourites, ignore rules, and appearance across your Macs. The global shortcut and trigger key are kept per-Mac.")
+                    .confirmationDialog(
+                        "iCloud Has Existing Settings",
+                        isPresented: $model.showingICloudConflictAlert,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Use iCloud", role: .destructive) { model.confirmICloudWithRemote() }
+                        Button("Keep Local Settings") { model.confirmICloudWithLocal() }
+                        Button("Cancel", role: .cancel) { model.cancelICloudEnable() }
+                    } message: {
+                        Text("iCloud has settings from another Mac. Which settings should take effect on this Mac?")
+                    }
+                ExperimentalBadge()
+            }
 
             Button("Clear iCloud Settings…", role: .destructive) {
                 model.showingClearICloudAlert = true
@@ -1219,11 +1137,15 @@ private struct DeveloperSettingsBody: View {
                 Button("Clear iCloud Settings", role: .destructive) { model.clearICloudData() }
                 Button("Cancel", role: .cancel) { }
             } message: {
-                Text("Removes all KeyMinder settings from iCloud. This affects every Mac in your Apple account — if another Mac is currently running KeyMinder, it may re-upload its settings immediately. iCloud sync will be turned off; re-enable it manually in General settings.")
+                Text("Removes all KeyMinder settings from iCloud. This affects every Mac in your Apple account — if another Mac is currently running KeyMinder, it may re-upload its settings immediately. iCloud sync will be turned off; re-enable it manually in Advanced settings.")
             }
+
+            Divider()
+
+            Toggle("Enable debug logging", isOn: $model.debugLoggingEnabled)
         }
         .padding(20)
-        .frame(width: 420, alignment: .topLeading)
+        .frame(width: settingsWidth, alignment: .topLeading)
     }
 }
 
