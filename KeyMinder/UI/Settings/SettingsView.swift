@@ -108,7 +108,7 @@ final class SettingsModel {
 
     var launchAtLogin: Bool = LoginItemManager.shared.isEnabled {
         didSet {
-            guard launchAtLogin != LoginItemManager.shared.isEnabled else { return }
+            guard !isRefreshing, launchAtLogin != LoginItemManager.shared.isEnabled else { return }
             do {
                 try LoginItemManager.shared.setEnabled(launchAtLogin)
             } catch {
@@ -121,39 +121,64 @@ final class SettingsModel {
     // MARK: Double-tap trigger
 
     var showAllMenuItems: Bool = UserDefaults.standard.showAllMenuItems {
-        didSet { UserDefaults.standard.showAllMenuItems = showAllMenuItems }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showAllMenuItems = showAllMenuItems
+        }
     }
 
     var requireFilterForAllMenuItems: Bool = UserDefaults.standard.requireFilterForAllMenuItems {
-        didSet { UserDefaults.standard.requireFilterForAllMenuItems = requireFilterForAllMenuItems }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.requireFilterForAllMenuItems = requireFilterForAllMenuItems
+        }
     }
 
     var hideLargeSubmenus: Bool = UserDefaults.standard.hideLargeSubmenus {
-        didSet { UserDefaults.standard.hideLargeSubmenus = hideLargeSubmenus }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.hideLargeSubmenus = hideLargeSubmenus
+        }
     }
 
     var showSystemShortcuts: Bool = UserDefaults.standard.showSystemShortcuts {
-        didSet { UserDefaults.standard.showSystemShortcuts = showSystemShortcuts }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showSystemShortcuts = showSystemShortcuts
+        }
     }
 
     var showDeactivatedSystemShortcuts: Bool = UserDefaults.standard.showDeactivatedSystemShortcuts {
-        didSet { UserDefaults.standard.showDeactivatedSystemShortcuts = showDeactivatedSystemShortcuts }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showDeactivatedSystemShortcuts = showDeactivatedSystemShortcuts
+        }
     }
 
     var showThirdPartyShortcuts: Bool = UserDefaults.standard.showThirdPartyShortcuts {
-        didSet { UserDefaults.standard.showThirdPartyShortcuts = showThirdPartyShortcuts }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showThirdPartyShortcuts = showThirdPartyShortcuts
+        }
     }
 
     var automaticUpdatesEnabled: Bool = UserDefaults.standard.automaticUpdatesEnabled {
-        didSet { UserDefaults.standard.automaticUpdatesEnabled = automaticUpdatesEnabled }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.automaticUpdatesEnabled = automaticUpdatesEnabled
+        }
     }
 
     var debugLoggingEnabled: Bool = UserDefaults.standard.debugLoggingEnabled {
-        didSet { UserDefaults.standard.debugLoggingEnabled = debugLoggingEnabled }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.debugLoggingEnabled = debugLoggingEnabled
+        }
     }
 
     var receiveBetaUpdates: Bool = UserDefaults.standard.receiveBetaUpdates {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.receiveBetaUpdates = receiveBetaUpdates
             NotificationCenter.default.post(name: .receiveBetaUpdatesChanged, object: nil)
         }
@@ -161,17 +186,22 @@ final class SettingsModel {
 
     var receiveAlphaUpdates: Bool = UserDefaults.standard.receiveAlphaUpdates {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.receiveAlphaUpdates = receiveAlphaUpdates
             NotificationCenter.default.post(name: .receiveAlphaUpdatesChanged, object: nil)
         }
     }
 
     var popupDisplayMode: PopupDisplayMode = UserDefaults.standard.popupDisplayMode {
-        didSet { UserDefaults.standard.popupDisplayMode = popupDisplayMode }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.popupDisplayMode = popupDisplayMode
+        }
     }
 
     private(set) var menuBarIconStyle: MenuBarIconStyle = UserDefaults.standard.menuBarIconStyle {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.menuBarIconStyle = menuBarIconStyle
             NotificationCenter.default.post(name: .menuBarIconStyleChanged, object: nil)
         }
@@ -179,6 +209,7 @@ final class SettingsModel {
 
     private(set) var appIconVariant: AppIconVariant = UserDefaults.standard.appIconVariant {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.appIconVariant = appIconVariant
             appIconVariant.apply()
         }
@@ -186,6 +217,7 @@ final class SettingsModel {
 
     var matchAppIconToTrigger: Bool = UserDefaults.standard.matchAppIconToTrigger {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.matchAppIconToTrigger = matchAppIconToTrigger
             if matchAppIconToTrigger && doubleTapEnabled {
                 appIconVariant = doubleTapModifier.appIconVariant
@@ -195,6 +227,7 @@ final class SettingsModel {
 
     var hideFromDockAndMenuBar: Bool = UserDefaults.standard.hideFromDockAndMenuBar {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.hideFromDockAndMenuBar = hideFromDockAndMenuBar
             NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
         }
@@ -203,23 +236,36 @@ final class SettingsModel {
     var hasPopupTrigger: Bool { hotkey != nil || doubleTapEnabled }
 
     var showConflictIndicator: Bool = UserDefaults.standard.showConflictIndicator {
-        didSet { UserDefaults.standard.showConflictIndicator = showConflictIndicator }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showConflictIndicator = showConflictIndicator
+        }
     }
 
     var editShortcutsNatively: Bool = UserDefaults.standard.editShortcutsNatively {
-        didSet { UserDefaults.standard.editShortcutsNatively = editShortcutsNatively }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.editShortcutsNatively = editShortcutsNatively
+        }
     }
 
     var wrapLongSections: Bool = UserDefaults.standard.wrapLongSections {
-        didSet { UserDefaults.standard.wrapLongSections = wrapLongSections }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.wrapLongSections = wrapLongSections
+        }
     }
 
     var alwaysShowFavourites: Bool = UserDefaults.standard.alwaysShowFavourites {
-        didSet { UserDefaults.standard.alwaysShowFavourites = alwaysShowFavourites }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.alwaysShowFavourites = alwaysShowFavourites
+        }
     }
 
     var iCloudSyncEnabled: Bool = UserDefaults.standard.iCloudSyncEnabled {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.iCloudSyncEnabled = iCloudSyncEnabled
             if iCloudSyncEnabled {
                 if SettingsSync.shared.wouldApplyRemote() {
@@ -256,6 +302,7 @@ final class SettingsModel {
 
     var doubleTapEnabled: Bool = UserDefaults.standard.doubleTapEnabled {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.doubleTapEnabled = doubleTapEnabled
             applyDoubleTap()
             syncIcons()
@@ -265,6 +312,7 @@ final class SettingsModel {
 
     var doubleTapModifier: DoubleTapModifier = UserDefaults.standard.doubleTapModifier {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.doubleTapModifier = doubleTapModifier
             applyDoubleTap()
             syncIcons()
@@ -309,11 +357,47 @@ final class SettingsModel {
         }
     }
 
-    /// Re-reads every setting SettingsSync can apply from a remote change, so an open
-    /// Settings window doesn't keep showing pre-sync values until it's closed and reopened.
-    /// Each assignment still goes through its public didSet and re-writes UserDefaults, but
-    /// that's harmless: SettingsSync.push() no-ops on a value that already matches `snapshot`.
+    @ObservationIgnored private var isRefreshing = false
+
+    func refreshAfterImport() {
+        let defaults = UserDefaults.standard
+        isRecording = false
+        removeMonitor()
+        isRefreshing = true
+        loadSyncedValues()
+        hotkey = defaults.globalHotkey
+        launchAtLogin = LoginItemManager.shared.isEnabled
+        debugLoggingEnabled = defaults.debugLoggingEnabled
+        receiveBetaUpdates = defaults.receiveBetaUpdates
+        receiveAlphaUpdates = defaults.receiveAlphaUpdates
+        popupDisplayMode = defaults.popupDisplayMode
+        menuBarIconStyle = defaults.menuBarIconStyle
+        appIconVariant = defaults.appIconVariant
+        matchAppIconToTrigger = defaults.matchAppIconToTrigger
+        hideFromDockAndMenuBar = defaults.hideFromDockAndMenuBar
+        editShortcutsNatively = defaults.editShortcutsNatively
+        iCloudSyncEnabled = defaults.iCloudSyncEnabled
+        doubleTapEnabled = defaults.doubleTapEnabled
+        doubleTapModifier = defaults.doubleTapModifier
+        isRefreshing = false
+
+        if let hotkey {
+            registrationFailed = !HotkeyManager.shared.register(hotkey)
+        } else {
+            HotkeyManager.shared.unregister()
+            registrationFailed = false
+        }
+        applyDoubleTap()
+    }
+
+    /// Refreshes the open window without persisting values just received from iCloud.
     func refreshSyncedValues() {
+        isRefreshing = true
+        loadSyncedValues()
+        isRefreshing = false
+    }
+
+    private func loadSyncedValues() {
         showAllMenuItems = UserDefaults.standard.showAllMenuItems
         requireFilterForAllMenuItems = UserDefaults.standard.requireFilterForAllMenuItems
         hideLargeSubmenus = UserDefaults.standard.hideLargeSubmenus
@@ -695,6 +779,7 @@ private struct GeneralSettingsBody: View {
             errAlert.runModal()
             return
         }
+        model.refreshAfterImport()
         FavouritesStore.shared.reload()
         IgnoreListStore.shared.reload()
         ThemeSettings.shared.reload()
@@ -709,11 +794,13 @@ private struct GeneralSettingsBody: View {
         alert.addButton(withTitle: String(localized: "Relaunch Now"))
         alert.addButton(withTitle: String(localized: "Later"))
         if alert.runModal() == .alertFirstButtonReturn {
-            let task = Process()
-            task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            task.arguments = [Bundle.main.bundlePath]
-            try? task.run()
-            NSApplication.shared.terminate(nil)
+            do {
+                try AppRelauncher.relaunchKeyMinder()
+            } catch {
+                let errorAlert = NSAlert(error: error)
+                errorAlert.messageText = String(localized: "Couldn’t relaunch KeyMinder")
+                errorAlert.runModal()
+            }
         }
     }
 

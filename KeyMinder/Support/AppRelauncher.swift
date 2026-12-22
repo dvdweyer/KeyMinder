@@ -7,6 +7,25 @@ import os
 @MainActor
 enum AppRelauncher {
 
+    static func relaunchKeyMinder() throws {
+        let helper = Process()
+        helper.executableURL = URL(fileURLWithPath: "/bin/sh")
+        helper.arguments = [
+            "-c", """
+            remaining=600
+            while kill -0 "$1" 2>/dev/null; do
+                [ "$remaining" -gt 0 ] || exit 1
+                remaining=$((remaining - 1))
+                sleep 0.1
+            done
+            exec /usr/bin/open "$2"
+            """,
+            "sh", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath,
+        ]
+        try helper.run()
+        NSApp.terminate(nil)
+    }
+
     static func offerRelaunch(bundleID: String, appName: String) {
         guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first,
               let url = app.bundleURL else { return }
