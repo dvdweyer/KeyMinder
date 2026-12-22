@@ -15,11 +15,14 @@ enum ShortcutActivator {
     /// Before pressing, re-reads `kAXEnabledAttribute` to skip items that have
     /// become disabled since the scrape, and re-reads `kAXTitleAttribute` so that
     /// any label mismatch between the displayed title and the live element is
-    /// logged. This closes the false-label-press vector where a hostile app could
-    /// change its menu item's title after the popup was shown.
+    /// logged. The element must still belong to the process whose menus were scraped.
     @discardableResult
-    static func activate(_ shortcut: Shortcut) -> Bool {
+    static func activate(_ shortcut: Shortcut, expectedPID: pid_t) -> Bool {
         guard let element = shortcut.axElement else { return false }
+        guard element.belongs(to: expectedPID) else {
+            Logger.accessibility.error("Refusing to press a menu item outside the target process")
+            return false
+        }
 
         // Re-read enabled state at press time — an item may have been disabled
         // after the popup was opened.
@@ -50,5 +53,12 @@ enum ShortcutActivator {
             Logger.accessibility.error("AX press failed for '\(shortcut.title, privacy: .private)'")
         }
         return result == .success
+    }
+}
+
+extension AXUIElement {
+    func belongs(to expectedPID: pid_t) -> Bool {
+        var pid: pid_t = 0
+        return AXUIElementGetPid(self, &pid) == .success && pid == expectedPID
     }
 }

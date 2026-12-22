@@ -740,9 +740,9 @@ final class PopupController {
 
     /// Dismisses the popup and fires the AX press action for `shortcut`.
     private func activate(_ shortcut: Shortcut) {
-        let element = shortcut.axElement
+        let pid = filterModel?.app.pid
         hide()
-        if element != nil { ShortcutActivator.activate(shortcut) }
+        if let pid { ShortcutActivator.activate(shortcut, expectedPID: pid) }
     }
 
     /// Shows the disambiguation overlay for `shortcuts` (from an ignored menu).
