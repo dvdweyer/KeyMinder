@@ -32,7 +32,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 - System shortcuts and menu wrapping are out of Experimental. The About feedback label and suggested export filenames are localized.
 - Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list
 - Sparkle uses the bundled update feed and verifies update archives before extracting them.
-- The Homebrew cask identifies KeyMinder as self-updating, quits it before uninstalling, and removes its support files when you use `--zap`.
+- The Homebrew cask quits KeyMinder before uninstalling and removes its support files when you use `--zap`.
 
 - **Automatic update checks** start when KeyMinder launches. Until now they began only after the right-click menu had been opened or an update channel changed, and not at all if the update setting had never been touched, although Settings showed it as on. Turning them off is still respected
 - **The popup shows current menus**: the first popup after switching to an app could show its menus as they were at the switch, however long ago that was. A menu scan is now reused for at most 20 seconds, and one that found nothing isn't reused at all
