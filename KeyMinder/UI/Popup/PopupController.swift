@@ -811,7 +811,7 @@ final class PopupController {
         let appName = model.app.appName
         hide()
         onMenuDataChanged()
-        Task { AppRelauncher.offerRelaunch(bundleID: bundleID, appName: appName) }
+        Task { AppRelauncher.offerRelaunch(pid: pid, bundleID: bundleID, appName: appName) }
     }
 
     /// Dismisses the popup and fires the AX press action for `shortcut`.

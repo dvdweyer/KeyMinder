@@ -26,8 +26,8 @@ enum AppRelauncher {
         NSApp.terminate(nil)
     }
 
-    static func offerRelaunch(bundleID: String, appName: String) {
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first,
+    static func offerRelaunch(pid: pid_t, bundleID: String, appName: String) {
+        guard let app = NSRunningApplication(processIdentifier: pid), app.bundleIdentifier == bundleID,
               let url = app.bundleURL else { return }
         NSApp.activate()
         let alert = NSAlert()
@@ -59,6 +59,7 @@ enum AppRelauncher {
             }
             let config = NSWorkspace.OpenConfiguration()
             config.activates = true
+            config.createsNewApplicationInstance = true
             NSWorkspace.shared.openApplication(at: url, configuration: config) { _, error in
                 if let error {
                     Logger.integration.error("Relaunch failed: \(error.localizedDescription, privacy: .public)")
