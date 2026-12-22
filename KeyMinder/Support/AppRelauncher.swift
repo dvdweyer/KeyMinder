@@ -59,7 +59,11 @@ enum AppRelauncher {
             }
             let config = NSWorkspace.OpenConfiguration()
             config.activates = true
-            config.createsNewApplicationInstance = true
+            // Only needed when another copy still runs. Finder refuses to open this way.
+            config.createsNewApplicationInstance = app.bundleIdentifier.map { bundleID in
+                NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+                    .contains { $0.processIdentifier != app.processIdentifier && !$0.isTerminated }
+            } ?? false
             NSWorkspace.shared.openApplication(at: url, configuration: config) { _, error in
                 if let error {
                     Logger.integration.error("Relaunch failed: \(error.localizedDescription, privacy: .public)")
