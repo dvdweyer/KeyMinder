@@ -911,7 +911,6 @@ struct ShortcutRow: View {
                     .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.orange)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .help(shortcut.title)
             } else if isUnavailable {
                 Text("Not available right now")
                     .font(.system(size: 11 * scale))
@@ -1000,14 +999,22 @@ struct ShortcutRow: View {
         }
     }
 
+    private func prompt(_ text: LocalizedStringKey) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(text)
+            Text("Press the shortcut…")
+        }
+        .help(Text(text))
+    }
+
     @ViewBuilder
     private func recordingNote(_ note: ShortcutRecording.Note) -> some View {
         switch note {
         case .prompt:
             if nativeEditor?.isCustomized(shortcut) == true {
-                Text("Type the new shortcut · ⌫ restores the default")
+                prompt("Type the new shortcut · ⌫ restores the default")
             } else {
-                Text("Type the new shortcut · Esc cancels")
+                prompt("Type the new shortcut · Esc cancels")
             }
         case .needsModifier:
             Text("Use ⌘, ⌃ or ⌥ with the key")

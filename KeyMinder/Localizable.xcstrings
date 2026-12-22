@@ -2122,7 +2122,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tastenkürzel ändern…"
+            "value" : "Tastenkürzel ändern …"
           }
         },
         "es" : {
@@ -7219,7 +7219,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tastenkürzel festlegen…"
+            "value" : "Tastenkürzel festlegen …"
           }
         },
         "es" : {
@@ -15153,7 +15153,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App hinzufügen…"
+            "value" : "App hinzufügen …"
           }
         },
         "es" : {
@@ -15621,7 +15621,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menü hinzufügen…"
+            "value" : "Menü hinzufügen …"
           }
         },
         "es" : {
@@ -17802,7 +17802,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehl in CustomShortcuts ändern…"
+            "value" : "Kurzbefehl in CustomShortcuts ändern …"
           }
         },
         "es" : {
@@ -19359,7 +19359,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud-Einstellungen löschen…"
+            "value" : "iCloud-Einstellungen löschen …"
           }
         },
         "es" : {
@@ -22162,7 +22162,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gefällt dir KeyMinder? Bewerte es auf GitHub ↗"
+            "value" : "Gefällt Ihnen KeyMinder? Bewerten Sie es auf GitHub ↗"
           }
         },
         "es" : {
@@ -22318,7 +22318,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib einen Befehlstitel ein, um ihn in allen Apps aus dem Popup auszublenden. Nutze * als Platzhalter — z.B. blendet *Window* alle Befehle aus, die ‘Window’ enthalten."
+            "value" : "Geben Sie einen Befehlstitel ein, um ihn in allen Apps aus dem Popup auszublenden. Nutzen Sie * als Platzhalter, z. B. blendet *Window* alle Befehle aus, die „Window“ enthalten."
           }
         },
         "es" : {
@@ -22786,7 +22786,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Experimentelle Versionen für aktive Tester. Enthält Beta-Versionen. Rechne mit Ecken und Kanten sowie gelegentlicher Instabilität."
+            "value" : "Experimentelle Versionen für aktive Tester. Enthält Beta-Versionen. Rechnen Sie mit Ecken und Kanten sowie gelegentlicher Instabilität."
           }
         },
         "es" : {
@@ -22940,7 +22940,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen exportieren…"
+            "value" : "Einstellungen exportieren …"
           }
         },
         "es" : {
@@ -24496,7 +24496,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erhalte frühzeitigen Zugang zu neuen Funktionen vor der öffentlichen Veröffentlichung. Beta-Versionen können weniger stabil sein."
+            "value" : "Erhalten Sie neue Funktionen schon vor der öffentlichen Veröffentlichung. Beta-Versionen können weniger stabil sein."
           }
         },
         "es" : {
@@ -27299,7 +27299,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen importieren…"
+            "value" : "Einstellungen importieren …"
           }
         },
         "es" : {
@@ -34623,7 +34623,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kürzel drücken…"
+            "value" : "Kürzel drücken …"
           }
         },
         "es" : {
@@ -35402,7 +35402,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quiz-Modus…"
+            "value" : "Quiz-Modus …"
           }
         },
         "es" : {
@@ -36649,7 +36649,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entfernt alle KeyMinder-Einstellungen aus iCloud. Dies betrifft alle Macs in deinem Apple-Account — wenn ein anderer Mac gerade KeyMinder ausführt, könnte er seine Einstellungen sofort erneut hochladen. Die iCloud-Synchronisierung wird deaktiviert; aktiviere sie manuell in den Allgemeinen Einstellungen wieder."
+            "value" : "Entfernt alle KeyMinder-Einstellungen aus iCloud. Dies betrifft alle Macs in Ihrem Apple Account. Wenn ein anderer Mac gerade KeyMinder ausführt, kann er seine Einstellungen sofort erneut hochladen. Die iCloud-Synchronisierung wird deaktiviert. Sie können sie manuell wieder einschalten."
           }
         },
         "es" : {
@@ -36960,7 +36960,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichere deine Einstellungen in einer Datei oder stelle sie aus einem früheren Export wieder her."
+            "value" : "Speichern Sie Ihre Einstellungen in einer Datei oder stellen Sie sie aus einem früheren Export wieder her."
           }
         },
         "es" : {
@@ -40886,7 +40886,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronisiert Favoriten, Ignorierregeln und Erscheinungsbild auf deinen Macs. Das globale Tastenkürzel und die Auslösetaste werden pro Mac gespeichert."
+            "value" : "Synchronisiert Favoriten, Ignorierregeln und Erscheinungsbild auf Ihren Macs. Das globale Tastenkürzel und die Auslösetaste werden pro Mac gespeichert."
           }
         },
         "es" : {
@@ -41508,7 +41508,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipp: Drücke Esc, um das Popup zu schließen"
+            "value" : "Tipp: Drücken Sie Esc, um das Popup zu schließen"
           }
         },
         "es" : {
