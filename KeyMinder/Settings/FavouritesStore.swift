@@ -12,32 +12,26 @@ import Foundation
 final class FavouritesStore {
     static let shared = FavouritesStore()
     private static let defaultsKey = "pinnedShortcuts"
+    private let defaults: UserDefaults
     private var pinned: Set<String>
 
-    private init() {
-        let stored = UserDefaults.standard.stringArray(forKey: Self.defaultsKey) ?? []
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let stored = defaults.stringArray(forKey: Self.defaultsKey) ?? []
         pinned = Set(stored)
     }
 
     func isFavourite(_ shortcut: Shortcut, appID: String) -> Bool {
-        let k = key(for: shortcut, appID: appID)
-        if pinned.contains(k) { return true }
-        // Fall back to the pre-v1.0.185 unescaped key format: a field containing a
-        // literal "|" makes the stored string ambiguous to un-split, so old entries
-        // are never parsed/migrated up front — only matched here on lookup and
-        // opportunistically converged to the new format once found.
-        let legacy = legacyKey(for: shortcut, appID: appID)
-        guard pinned.contains(legacy) else { return false }
-        pinned.remove(legacy)
-        pinned.insert(k)
-        UserDefaults.standard.set(Array(pinned), forKey: Self.defaultsKey)
-        return true
+        pinned.contains(key(for: shortcut, appID: appID))
+            || pinned.contains(legacyKey(for: shortcut, appID: appID))
     }
 
     func toggle(_ shortcut: Shortcut, appID: String) {
-        let k = key(for: shortcut, appID: appID)
-        if pinned.contains(k) { pinned.remove(k) } else { pinned.insert(k) }
-        UserDefaults.standard.set(Array(pinned), forKey: Self.defaultsKey)
+        let wasPinned = isFavourite(shortcut, appID: appID)
+        let key = key(for: shortcut, appID: appID)
+        pinned.remove(legacyKey(for: shortcut, appID: appID))
+        if wasPinned { pinned.remove(key) } else { pinned.insert(key) }
+        defaults.set(Array(pinned), forKey: Self.defaultsKey)
     }
 
     func hasFavourites(for appID: String) -> Bool {
@@ -47,7 +41,7 @@ final class FavouritesStore {
     }
 
     func reload() {
-        let stored = UserDefaults.standard.stringArray(forKey: Self.defaultsKey) ?? []
+        let stored = defaults.stringArray(forKey: Self.defaultsKey) ?? []
         pinned = Set(stored)
     }
 
