@@ -16,7 +16,18 @@ enum UserKeyEquivalentStore {
 
     /// The app's current dictionary, empty when it has none.
     static func equivalents(for bundleID: String) -> [String: String] {
-        CFPreferencesCopyAppValue(preferenceKey as CFString, bundleID as CFString) as? [String: String] ?? [:]
+        (appDomainValue(for: bundleID) as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
+    }
+
+    private static func appDomainValue(for bundleID: String) -> Any? {
+        CFPreferencesCopyValue(preferenceKey as CFString, bundleID as CFString,
+                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+    }
+
+    static func updating(_ dictionary: [String: Any], key: String, value: String?) -> [String: Any]? {
+        var result = dictionary
+        result[key] = value
+        return result.isEmpty ? nil : result
     }
 
     /// The value KeyMinder (or System Settings) set for this menu item, if any.
@@ -29,9 +40,13 @@ enum UserKeyEquivalentStore {
     @discardableResult
     static func set(_ value: String?, for menuPathKey: String, bundleID: String) -> Bool {
         let domain = bundleID as CFString
-        var dict = equivalents(for: bundleID)
-        dict[menuPathKey] = value
-        CFPreferencesSetValue(preferenceKey as CFString, dict.isEmpty ? nil : dict as CFDictionary,
+        let existing = appDomainValue(for: bundleID)
+        guard let dictionary = (existing ?? [String: Any]()) as? [String: Any] else {
+            Logger.integration.error("Unexpected preference type for \(preferenceKey, privacy: .public)")
+            return false
+        }
+        let updated = updating(dictionary, key: menuPathKey, value: value)
+        CFPreferencesSetValue(preferenceKey as CFString, updated.map { $0 as CFDictionary },
                               domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         guard CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
             Logger.integration.error("Could not write \(preferenceKey, privacy: .public) for \(bundleID, privacy: .public)")

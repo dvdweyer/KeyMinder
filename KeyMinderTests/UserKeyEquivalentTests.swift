@@ -5,6 +5,17 @@ import AppKit
 
 final class UserKeyEquivalentTests: XCTestCase {
 
+    func testUpdatingAppShortcutsPreservesOtherEntries() {
+        let added = UserKeyEquivalentStore.updating(["Other": 42], key: "Open", value: "@o")
+        XCTAssertEqual(added?["Open"] as? String, "@o")
+        let replaced = UserKeyEquivalentStore.updating(added ?? [:], key: "Open", value: "@$o")
+        XCTAssertEqual(replaced?["Open"] as? String, "@$o")
+        let removed = UserKeyEquivalentStore.updating(replaced ?? [:], key: "Open", value: nil)
+        XCTAssertNil(removed?["Open"])
+        XCTAssertEqual(removed?["Other"] as? Int, 42)
+        XCTAssertNil(UserKeyEquivalentStore.updating(["Open": "@o"], key: "Open", value: nil))
+    }
+
     private func encode(_ keyCode: UInt16, _ flags: NSEvent.ModifierFlags, _ char: String?) -> String? {
         UserKeyEquivalent.encode(keyCode: keyCode, modifierFlags: flags, character: char)
     }
