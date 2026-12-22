@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import XCTest
+import AppKit
 @testable import KeyMinder
 
 /// Tests for the DoubleTapTrigger state machine.
@@ -48,6 +49,24 @@ final class DoubleTapTriggerTests: XCTestCase {
     }
 
     // MARK: - No-fire cases
+
+    func testScrollMomentumDoesNotInterruptTap() {
+        XCTAssertTrue(DoubleTapTrigger.shouldInterruptTap(for: .scrollWheel, momentumPhase: []))
+        for phase: NSEvent.Phase in [.began, .changed, .ended] {
+            XCTAssertFalse(DoubleTapTrigger.shouldInterruptTap(for: .scrollWheel, momentumPhase: phase))
+        }
+    }
+
+    func testOtherInputInterruptsTapWithoutReadingMomentum() {
+        func unexpectedMomentum() -> NSEvent.Phase {
+            XCTFail("Momentum is only available for scroll events")
+            return []
+        }
+
+        for type: NSEvent.EventType in [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown] {
+            XCTAssertTrue(DoubleTapTrigger.shouldInterruptTap(for: type, momentumPhase: unexpectedMomentum()))
+        }
+    }
 
     func testKeyDown_betweenTaps_doesNotFire() {
         // ⌘C, then ⌘ again for ⌘V

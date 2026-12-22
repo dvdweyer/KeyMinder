@@ -114,7 +114,8 @@ final class DoubleTapTrigger {
         let interruptionEvents: NSEvent.EventTypeMask = [
             .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel,
         ]
-        interruptionMonitor = NSEvent.addGlobalMonitorForEvents(matching: interruptionEvents) { [weak self] _ in
+        interruptionMonitor = NSEvent.addGlobalMonitorForEvents(matching: interruptionEvents) { [weak self] event in
+            guard Self.shouldInterruptTap(for: event.type, momentumPhase: event.momentumPhase) else { return }
             MainActor.assumeIsolated { self?.interruptTap() }
         }
         localFlagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
@@ -122,7 +123,9 @@ final class DoubleTapTrigger {
             return event
         }
         localInterruptionMonitor = NSEvent.addLocalMonitorForEvents(matching: interruptionEvents) { [weak self] event in
-            MainActor.assumeIsolated { self?.interruptTap() }
+            if Self.shouldInterruptTap(for: event.type, momentumPhase: event.momentumPhase) {
+                MainActor.assumeIsolated { self?.interruptTap() }
+            }
             return event
         }
         if flagsMonitor == nil {
@@ -132,6 +135,12 @@ final class DoubleTapTrigger {
     }
 
     // MARK: - Event handling
+
+    nonisolated static func shouldInterruptTap(
+        for type: NSEvent.EventType, momentumPhase: @autoclosure () -> NSEvent.Phase
+    ) -> Bool {
+        type != .scrollWheel || momentumPhase().isEmpty
+    }
 
     /// Other input means the modifier was used in a chord or mouse gesture.
     /// The popup calls this too: it consumes keys in its own local monitor, and AppKit
