@@ -53,8 +53,7 @@ enum ShortcutFormatter {
         let v = scalar.value
         if v >= 0xF700, let sym = functionKeyMap[v] { return mods + sym }
         if v == 0x20 { return mods + "Space" }
-        if v >= 0x21 && v <= 0x7E { return mods + chars.uppercased() }
-        return nil
+        return printableKey(chars).map { mods + $0 }
     }
 
     /// Returns a formatted shortcut, or `nil` if the menu item has no key equivalent.
@@ -71,7 +70,7 @@ enum ShortcutFormatter {
     /// bits are shift (1), option (2), control (4) and the undocumented Fn/Globe
     /// bit (16, e.g. Edit → Emoji & Symbols reports 24 = fn + no-command).
     /// Symbols are emitted in the macOS menu order: 🌐⌃⌥⇧⌘.
-    static func modifierString(_ modifiers: Int) -> String {
+    private static func modifierString(_ modifiers: Int) -> String {
         var result = ""
         if modifiers & 16 != 0 { result += globe }
         if modifiers & 4 != 0 { result += "⌃" }
@@ -82,6 +81,7 @@ enum ShortcutFormatter {
     }
 
     private static func keySymbol(cmdChar: String?, virtualKey: Int?, glyph: Int?) -> String? {
+        let cmdChar = cmdChar?.precomposedStringWithCanonicalMapping
         if let cmdChar, let scalar = cmdChar.unicodeScalars.first {
             let v = scalar.value
             switch v {
@@ -103,7 +103,20 @@ enum ShortcutFormatter {
         if let virtualKey, let mapped = virtualKeyMap[virtualKey] {
             return mapped
         }
-        return nil
+        return cmdChar.flatMap(printableKey)
+    }
+
+    private static func printableKey(_ value: String) -> String? {
+        guard let key = value.first, let scalar = key.unicodeScalars.first else { return nil }
+        switch scalar.properties.generalCategory {
+        case .control, .format, .privateUse, .unassigned, .surrogate,
+             .spaceSeparator, .lineSeparator, .paragraphSeparator:
+            return nil
+        default:
+            let original = String(key).precomposedStringWithCanonicalMapping
+            let uppercase = original.uppercased()
+            return uppercase.count == 1 ? uppercase : original
+        }
     }
 
     /// NSEvent function-key constants (0xF700+) sometimes reported via `cmdChar`.

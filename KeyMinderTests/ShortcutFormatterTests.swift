@@ -80,6 +80,18 @@ final class ShortcutFormatterTests: XCTestCase {
         XCTAssertEqual(format(cmdChar: ",", modifiers: 0), "⌘,")
     }
 
+    func testPrintableNonASCIIKeysMatchMenuAndEventFormatting() {
+        for (input, display) in [("ü", "Ü"), ("ö", "Ö"), ("ß", "ß"), ("é", "É"), ("e\u{301}", "É")] {
+            XCTAssertEqual(format(cmdChar: input, modifiers: 0), "⌘" + display)
+            XCTAssertEqual(keys(keyCode: 0x0A, flags: .command, chars: input), "⌘" + display)
+        }
+    }
+
+    func testUnknownPrivateUseKeysStayUnsupported() {
+        XCTAssertNil(format(cmdChar: "\u{F8FF}", modifiers: 0))
+        XCTAssertNil(keys(keyCode: 0x0A, flags: .command, chars: "\u{F8FF}"))
+    }
+
     // MARK: - cmdChar: control characters
 
     func testCmdChar_tab() {

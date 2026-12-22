@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Shortcuts that use keys such as Ü, Ö, ß, and É appear in the popup
 - Unavailable commands keep the popup open. Running an available command leaves KeyMinder responsive.
 - Export dialogs and other KeyMinder windows receive their own keyboard input while the popup is open
 - Up and Down select popup rows, and Return opens the first actionable result when a search has no selection

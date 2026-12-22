@@ -195,9 +195,7 @@ enum SystemShortcutsProvider {
             remaining = remaining.dropFirst()
         }
         guard remaining.count == 1 else { return nil }
-        let key = String(remaining)
-        return ShortcutFormatter.format(cmdChar: key, virtualKey: nil, glyph: nil, modifiers: modifiers)
-            ?? ShortcutFormatter.modifierString(modifiers) + key.uppercased()
+        return ShortcutFormatter.format(cmdChar: String(remaining), virtualKey: nil, glyph: nil, modifiers: modifiers)
     }
 
     // MARK: - CGS live loader
