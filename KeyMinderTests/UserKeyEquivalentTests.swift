@@ -1,9 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import XCTest
 import AppKit
+import Security
 @testable import KeyMinder
 
 final class UserKeyEquivalentTests: XCTestCase {
+
+    func testAppleAppRequirementParses() {
+        var requirement: SecRequirement?
+        XCTAssertEqual(
+            SecRequirementCreateWithString(UserKeyEquivalentStore.appleAppRequirement as CFString, [], &requirement),
+            errSecSuccess
+        )
+        XCTAssertNotNil(requirement)
+    }
 
     func testNativeEditingRejectsReservedAndMalformedDomains() {
         for domain in [".GlobalPreferences", "NSGlobalDomain", "kCFPreferencesAnyApplication",

@@ -10,6 +10,8 @@ import os
 /// which needs no permission. For a sandboxed app, cfprefsd serves the copy in its
 /// container instead, which is TCC-protected: writing it needs Full Disk Access.
 enum UserKeyEquivalentStore {
+    // The Mac App Store leaf marker is required on the generic branch because Developer ID also satisfies anchor apple generic.
+    static let appleAppRequirement = "anchor apple or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9] exists)"
     static let preferenceKey = "NSUserKeyEquivalents"
     /// Behind an experimental Settings toggle, off by default.
     static var isEnabled: Bool { UserDefaults.standard.editShortcutsNatively }
@@ -128,7 +130,7 @@ enum UserKeyEquivalentStore {
     private static func matchesInstalledApp(_ guest: SecCode, bundleID: String) -> Bool {
         if bundleID.lowercased().hasPrefix("com.apple.") {
             var requirement: SecRequirement?
-            return SecRequirementCreateWithString("anchor apple" as CFString, [], &requirement) == errSecSuccess
+            return SecRequirementCreateWithString(appleAppRequirement as CFString, [], &requirement) == errSecSuccess
                 && requirement.map { SecCodeCheckValidity(guest, [], $0) == errSecSuccess } == true
         }
 
