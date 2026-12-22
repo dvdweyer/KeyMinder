@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Up and Down select popup rows, and Return opens the first actionable result when a search has no selection
 - Modifier-clicks, scrolling, and long presses no longer count toward the double-tap trigger
 - Enabling iCloud sync on a second Mac fills unset preferences from iCloud
 - Markdown exports format active shortcuts as lists and omit deactivated system shortcuts

@@ -494,19 +494,27 @@ final class PopupController {
                     self.handleRecordingKey(event)
                     return nil
                 }
+                let keyModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+                let isArrowNavigation = keyModifiers.isEmpty && [125, 126].contains(event.keyCode)
+                let isReturn = event.keyCode == 36 || event.keyCode == 76
+                if (isArrowNavigation || isReturn),
+                   (self.panel?.firstResponder as? NSTextView)?.hasMarkedText() == true {
+                    return event
+                }
                 switch event.keyCode {
                 case 53: // Esc
                     _ = self.handleEscape()
                     return nil
-                case 48: // Tab
+                case 48, 125 where isArrowNavigation, 126 where isArrowNavigation: // Tab, Down, Up
+                    let backwards = event.keyCode == 126 || event.modifierFlags.contains(.shift)
                     if let model = self.filterModel, let d = model.disambiguation {
                         let count = d.buttonCount
-                        if event.modifierFlags.contains(.shift) {
+                        if backwards {
                             model.disambiguationFocusedIndex = (model.disambiguationFocusedIndex - 1 + count) % count
                         } else {
                             model.disambiguationFocusedIndex = (model.disambiguationFocusedIndex + 1) % count
                         }
-                    } else if event.modifierFlags.contains(.shift) {
+                    } else if backwards {
                         self.filterModel?.selectPrevious()
                     } else {
                         self.filterModel?.selectNext()
@@ -531,7 +539,7 @@ final class PopupController {
                         }
                         return nil
                     }
-                    if let shortcut = self.filterModel?.selectedShortcut {
+                    if let shortcut = self.filterModel?.returnShortcut {
                         self.activate(shortcut)
                         return nil
                     }

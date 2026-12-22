@@ -76,6 +76,12 @@ final class PopupFilterModel {
         return idx < visibleShortcuts.count ? visibleShortcuts[idx] : nil
     }
 
+    var returnShortcut: Shortcut? {
+        if let selectedShortcut { return selectedShortcut }
+        guard hasQuery else { return nil }
+        return visibleShortcuts.first { $0.axElement != nil }
+    }
+
     func selectNext() {
         let count = visibleShortcuts.count
         guard count > 0 else { return }
