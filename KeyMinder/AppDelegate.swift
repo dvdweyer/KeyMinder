@@ -719,6 +719,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let appIcon = app.icon
         let bundleID = app.bundleIdentifier
         Task {
+            if AccessibilityPermission.usesAppProtectionOverride {
+                let access = await Task.detached(priority: .userInitiated) {
+                    AccessibilityPermission.access(to: pid)
+                }.value
+                if access == .denied {
+                    popup.show(.noAccess(appName: appName, pid: pid))
+                    return
+                }
+            }
             let sections = await Task.detached(priority: .userInitiated) {
                 MenuScraper.scrape(pid: pid)
             }.value

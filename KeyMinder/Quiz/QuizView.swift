@@ -47,7 +47,9 @@ final class QuizModel {
         for section in sections {
             for group in section.groups {
                 for shortcut in group.shortcuts
-                    where !shortcut.keys.isEmpty && !shortcut.isSeparator {
+                    where !shortcut.keys.isEmpty && !shortcut.isSeparator && !shortcut.isDisabled
+                    && !shortcut.keys.contains(ShortcutFormatter.globe)
+                    && !shortcut.keys.contains(ShortcutFormatter.microphone) {
                     qs.append(QuizQuestion(title: shortcut.title,
                                           keys: shortcut.keys,
                                           menuTitle: section.title))
@@ -56,6 +58,7 @@ final class QuizModel {
         }
         self.allQuestions = qs
         self.activeQuestions = qs.shuffled()
+        if qs.isEmpty { phase = .done }
         if let bundleID {
             hasFavourites = qs.contains { q in
                 FavouritesStore.shared.isFavourite(Shortcut(title: q.title, keys: q.keys), appID: bundleID)

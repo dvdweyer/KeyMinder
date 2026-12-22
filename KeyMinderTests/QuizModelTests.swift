@@ -25,6 +25,16 @@ final class QuizModelTests: XCTestCase {
 
     // MARK: - checkAnswer
 
+    func testUnanswerableShortcutsAreExcluded() {
+        let section = makeSection("Edit", shortcuts: [
+            makeShortcut(title: "Emoji & Symbols", keys: "🌐E"),
+            makeShortcut(title: "Start Dictation", keys: "🎤"),
+            makeShortcut(title: "Copy", keys: "⌘C"),
+        ])
+        let model = QuizModel(sections: [section], appName: "TestApp", appIcon: nil, bundleID: nil)
+        XCTAssertEqual(model.activeQuestions.map(\.title), ["Copy"])
+    }
+
     func testCheckAnswer_correctKeys_scoresAndSetsCorrectPhase() {
         let model = makeModel()
         let answer = model.current!.keys
