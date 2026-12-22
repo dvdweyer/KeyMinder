@@ -591,17 +591,16 @@ private struct FilterableShortcutsView: View {
     }
 
     private var modifierButtons: some View {
-        let mods: [(glyph: Character, label: LocalizedStringKey)] = [
-            ("⌃", "Control"), ("⌥", "Option"), ("⇧", "Shift"), ("⌘", "Command"),
-        ]
+        let modifiers: [Character] = ["⌃", "⌥", "⇧", "⌘"]
         let appID = model.app.bundleIdentifier ?? model.app.appName
         return HStack(spacing: 3) {
-            ForEach(mods, id: \.glyph) { item in
-                ModifierToggle(glyph: item.glyph, isActive: model.modifierFilter.contains(item.glyph)) {
-                    model.toggleModifier(item.glyph)
+            ForEach(modifiers, id: \.self) { glyph in
+                let name = Text(verbatim: spokenKeys(String(glyph)))
+                ModifierToggle(glyph: glyph, isActive: model.modifierFilter.contains(glyph)) {
+                    model.toggleModifier(glyph)
                 }
-                .accessibilityLabel(item.label)
-                .help(Text(item.label))
+                .accessibilityLabel(name)
+                .help(name)
             }
             if FavouritesStore.shared.hasFavourites(for: appID) {
                 FavouritesToggle(isActive: model.showOnlyFavourites) {
@@ -1013,58 +1012,6 @@ func keysText(_ keys: String) -> Text {
 func shortcutAccessibilityLabel(_ shortcut: Shortcut, conflictHelp: String?) -> String {
     let parts = [shortcut.title, spokenKeys(shortcut.keys), conflictHelp ?? ""]
     return parts.filter { !$0.isEmpty }.joined(separator: ", ")
-}
-
-/// Converts a visual shortcut key string (e.g. "⇧⌘N") into a naturally spoken
-/// phrase (e.g. "Shift Command N") for use in VoiceOver accessibility labels.
-///
-/// Mapping rules:
-/// - Modifier glyphs: ⌘→Command  ⇧→Shift  ⌥→Option  ⌃→Control  🌐→Globe
-/// - Special keys:    ↩→Return   ⎋→Escape  ⌫→Delete  ⇥→Tab
-///                    ↑→Up Arrow ↓→Down Arrow ←→Left Arrow →→Right Arrow
-///                    "Space" (word token) → Space
-/// - Fn keys (F followed by digits) are kept intact: "F5", "F12", etc.
-/// - All other characters (letters, digits) are passed through uppercased.
-func spokenKeys(_ keys: String) -> String {
-    let map: [Character: String] = [
-        // Modifiers
-        "⌘": "Command", "⇧": "Shift", "⌥": "Option", "⌃": "Control", "🌐": "Globe",
-        "🎤": "Dictation",
-        // Special keys
-        "↩": "Return",    "⎋": "Escape", "⌫": "Delete",     "⇥": "Tab",
-        "↑": "Up Arrow",  "↓": "Down Arrow",
-        "←": "Left Arrow", "→": "Right Arrow",
-    ]
-
-    var tokens: [String] = []
-    var remaining = keys[...]
-
-    while let ch = remaining.first {
-        // "Space" is output as the 5-char word by ShortcutFormatter; match it
-        // as a unit before falling through to single-character processing.
-        if remaining.hasPrefix("Space") {
-            tokens.append("Space")
-            remaining = remaining.dropFirst(5)
-            continue
-        }
-        remaining = remaining.dropFirst()
-
-        if let spoken = map[ch] {
-            tokens.append(spoken)
-        } else if ch == "F", remaining.first?.isNumber == true {
-            // Fn key: "F" + one or two digit characters → keep as unit.
-            var fn = String(ch)
-            while let d = remaining.first, d.isNumber {
-                fn.append(d)
-                remaining = remaining.dropFirst()
-            }
-            tokens.append(fn)
-        } else {
-            tokens.append(String(ch).uppercased())
-        }
-    }
-
-    return tokens.joined(separator: " ")
 }
 
 // MARK: - TipBannerView

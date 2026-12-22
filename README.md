@@ -57,7 +57,7 @@ open /Applications/KeyMinder.app
 
 ## Tests
 
-Run `swift test --scratch-path "${TMPDIR%/}/KeyMinder-swiftpm-tests"` from the repository root to test shortcut formatting, menu layout, settings, and other logic without launching KeyMinder. Maintainers can also run `dev test`. The Xcode test target launches the app and includes tests for the popup, quiz, VoiceOver strings, conflicts, and double-tap trigger.
+Run `swift test --scratch-path "${TMPDIR%/}/KeyMinder-swiftpm-tests"` from the repository root to test shortcut formatting, VoiceOver key names, menu layout, settings, and other logic without launching KeyMinder. Maintainers can also run `dev test`. The Xcode test target launches the app and includes tests for the popup, quiz, conflicts, and double-tap trigger.
 
 ## License
 

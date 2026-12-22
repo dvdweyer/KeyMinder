@@ -3,130 +3,138 @@ import XCTest
 @testable import KeyMinder
 
 final class SpokenKeysTests: XCTestCase {
+    private func englishSpokenKeys(_ keys: String) -> String { spokenKeys(keys, localize: { $0 }) }
+
+    func testSpecialKeysUseTheLocalizationLookup() {
+        let names = ["Page Up": "Bild auf", "Keypad Enter": "Ziffernblock-Eingabetaste", "Home": "Pos1"]
+        XCTAssertEqual(spokenKeys("⇞⌅↖", localize: { names[$0] ?? $0 }),
+                       "Bild auf Ziffernblock-Eingabetaste Pos1")
+    }
+
 
     // MARK: - Empty input
 
     func testEmpty() {
-        XCTAssertEqual(spokenKeys(""), "")
+        XCTAssertEqual(englishSpokenKeys(""), "")
     }
 
     // MARK: - Modifier glyphs
 
     func testCommand() {
-        XCTAssertEqual(spokenKeys("⌘"), "Command")
+        XCTAssertEqual(englishSpokenKeys("⌘"), "Command")
     }
 
     func testMicrophoneKey() {
-        XCTAssertEqual(spokenKeys("🎤"), "Dictation")
+        XCTAssertEqual(englishSpokenKeys("🎤"), "Dictation")
     }
 
     func testGlobeModifier() {
-        XCTAssertEqual(spokenKeys("🌐⌃F"), "Globe Control F")
+        XCTAssertEqual(englishSpokenKeys("🌐⌃F"), "Globe Control F")
     }
 
     func testShift() {
-        XCTAssertEqual(spokenKeys("⇧"), "Shift")
+        XCTAssertEqual(englishSpokenKeys("⇧"), "Shift")
     }
 
     func testOption() {
-        XCTAssertEqual(spokenKeys("⌥"), "Option")
+        XCTAssertEqual(englishSpokenKeys("⌥"), "Option")
     }
 
     func testControl() {
-        XCTAssertEqual(spokenKeys("⌃"), "Control")
+        XCTAssertEqual(englishSpokenKeys("⌃"), "Control")
     }
 
     // MARK: - Modifier + key combinations
 
     func testShiftCommandN() {
-        XCTAssertEqual(spokenKeys("⇧⌘N"), "Shift Command N")
+        XCTAssertEqual(englishSpokenKeys("⇧⌘N"), "Shift Command N")
     }
 
     func testAllFourModifiers() {
-        XCTAssertEqual(spokenKeys("⌃⌥⇧⌘X"), "Control Option Shift Command X")
+        XCTAssertEqual(englishSpokenKeys("⌃⌥⇧⌘X"), "Control Option Shift Command X")
     }
 
     // MARK: - Special keys
 
     func testReturn() {
-        XCTAssertEqual(spokenKeys("↩"), "Return")
+        XCTAssertEqual(englishSpokenKeys("↩"), "Return")
     }
 
     func testEscape() {
-        XCTAssertEqual(spokenKeys("⎋"), "Escape")
+        XCTAssertEqual(englishSpokenKeys("⎋"), "Escape")
     }
 
     func testDelete() {
-        XCTAssertEqual(spokenKeys("⌫"), "Delete")
+        XCTAssertEqual(englishSpokenKeys("⌫"), "Delete")
     }
 
     func testTab() {
-        XCTAssertEqual(spokenKeys("⇥"), "Tab")
+        XCTAssertEqual(englishSpokenKeys("⇥"), "Tab")
     }
 
     func testUpArrow() {
-        XCTAssertEqual(spokenKeys("↑"), "Up Arrow")
+        XCTAssertEqual(englishSpokenKeys("↑"), "Up Arrow")
     }
 
     func testDownArrow() {
-        XCTAssertEqual(spokenKeys("↓"), "Down Arrow")
+        XCTAssertEqual(englishSpokenKeys("↓"), "Down Arrow")
     }
 
     func testLeftArrow() {
-        XCTAssertEqual(spokenKeys("←"), "Left Arrow")
+        XCTAssertEqual(englishSpokenKeys("←"), "Left Arrow")
     }
 
     func testRightArrow() {
-        XCTAssertEqual(spokenKeys("→"), "Right Arrow")
+        XCTAssertEqual(englishSpokenKeys("→"), "Right Arrow")
     }
 
     // MARK: - Space token (multi-character word, not a space character)
 
     func testSpaceAlone() {
-        XCTAssertEqual(spokenKeys("Space"), "Space")
+        XCTAssertEqual(englishSpokenKeys("Space"), "Space")
     }
 
     func testCommandSpace() {
-        XCTAssertEqual(spokenKeys("⌘Space"), "Command Space")
+        XCTAssertEqual(englishSpokenKeys("⌘Space"), "Command Space")
     }
 
     func testControlSpace() {
-        XCTAssertEqual(spokenKeys("⌃Space"), "Control Space")
+        XCTAssertEqual(englishSpokenKeys("⌃Space"), "Control Space")
     }
 
     // MARK: - Fn keys
 
     func testF1() {
-        XCTAssertEqual(spokenKeys("F1"), "F1")
+        XCTAssertEqual(englishSpokenKeys("F1"), "F1")
     }
 
     func testF5() {
-        XCTAssertEqual(spokenKeys("F5"), "F5")
+        XCTAssertEqual(englishSpokenKeys("F5"), "F5")
     }
 
     func testCommandF5() {
-        XCTAssertEqual(spokenKeys("⌘F5"), "Command F5")
+        XCTAssertEqual(englishSpokenKeys("⌘F5"), "Command F5")
     }
 
     func testF12() {
-        XCTAssertEqual(spokenKeys("F12"), "F12")
+        XCTAssertEqual(englishSpokenKeys("F12"), "F12")
     }
 
     func testCommandF12() {
-        XCTAssertEqual(spokenKeys("⌘F12"), "Command F12")
+        XCTAssertEqual(englishSpokenKeys("⌘F12"), "Command F12")
     }
 
     // MARK: - Regular letters and digits
 
     func testLetter_uppercased() {
-        XCTAssertEqual(spokenKeys("n"), "N")
+        XCTAssertEqual(englishSpokenKeys("n"), "N")
     }
 
     func testCommandLetter() {
-        XCTAssertEqual(spokenKeys("⌘S"), "Command S")
+        XCTAssertEqual(englishSpokenKeys("⌘S"), "Command S")
     }
 
     func testDigit() {
-        XCTAssertEqual(spokenKeys("⌘1"), "Command 1")
+        XCTAssertEqual(englishSpokenKeys("⌘1"), "Command 1")
     }
 }
