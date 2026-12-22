@@ -52,7 +52,7 @@ final class DoubleTapTriggerTests: XCTestCase {
     func testKeyDown_betweenTaps_doesNotFire() {
         // ⌘C, then ⌘ again for ⌘V
         DoubleTapTrigger.shared.handleFlags([.command])
-        DoubleTapTrigger.shared.handleKeyDown()
+        DoubleTapTrigger.shared.interruptTap()
         DoubleTapTrigger.shared.handleFlags([])
         DoubleTapTrigger.shared.handleFlags([.command])
         XCTAssertFalse(fired)
@@ -61,6 +61,21 @@ final class DoubleTapTriggerTests: XCTestCase {
     func testSingleTap_doesNotFire() {
         DoubleTapTrigger.shared.handleFlags([.command])
         DoubleTapTrigger.shared.handleFlags([])
+        XCTAssertFalse(fired)
+    }
+
+    func testLongFirstPressDoesNotCountAsATap() {
+        DoubleTapTrigger.shared.handleFlags([.command], at: 1)
+        DoubleTapTrigger.shared.handleFlags([], at: 1.6)
+        DoubleTapTrigger.shared.handleFlags([.command], at: 1.7)
+        XCTAssertFalse(fired)
+    }
+
+    func testInputDuringFirstPressDiscardsTheTap() {
+        DoubleTapTrigger.shared.handleFlags([.command], at: 1)
+        DoubleTapTrigger.shared.interruptTap()
+        DoubleTapTrigger.shared.handleFlags([], at: 1.1)
+        DoubleTapTrigger.shared.handleFlags([.command], at: 1.2)
         XCTAssertFalse(fired)
     }
 

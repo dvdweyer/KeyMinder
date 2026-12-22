@@ -55,9 +55,9 @@ final class DoubleTapTrigger {
     var onActivate: (() -> Void)?
 
     private var flagsMonitor:   Any?
-    private var keyDownMonitor: Any?
+    private var interruptionMonitor: Any?
     private var localFlagsMonitor:   Any?
-    private var localKeyDownMonitor: Any?
+    private var localInterruptionMonitor: Any?
 
     private var prevFlags: NSEvent.ModifierFlags = []
     private var tapState:  TapState = .idle
@@ -65,8 +65,8 @@ final class DoubleTapTrigger {
 
     private enum TapState {
         case idle
-        case firstDown
-        case firstUp(at: Date)
+        case firstDown(at: TimeInterval)
+        case firstUp(at: TimeInterval)
     }
 
     private var tapStateName: String {
@@ -77,7 +77,7 @@ final class DoubleTapTrigger {
         }
     }
 
-    /// Maximum interval (seconds) between first release and second press to count as a double-tap.
+    /// Maximum duration of the first tap and interval from its release to the next press.
     private static let window: TimeInterval = 0.50
 
     private init() {}
@@ -96,9 +96,9 @@ final class DoubleTapTrigger {
     /// Stop monitoring.
     func stop() {
         if let m = flagsMonitor   { NSEvent.removeMonitor(m); flagsMonitor   = nil }
-        if let m = keyDownMonitor { NSEvent.removeMonitor(m); keyDownMonitor = nil }
+        if let m = interruptionMonitor { NSEvent.removeMonitor(m); interruptionMonitor = nil }
         if let m = localFlagsMonitor   { NSEvent.removeMonitor(m); localFlagsMonitor   = nil }
-        if let m = localKeyDownMonitor { NSEvent.removeMonitor(m); localKeyDownMonitor = nil }
+        if let m = localInterruptionMonitor { NSEvent.removeMonitor(m); localInterruptionMonitor = nil }
         tapState = .idle
     }
 
@@ -111,15 +111,18 @@ final class DoubleTapTrigger {
         flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
             MainActor.assumeIsolated { self?.handleFlags(event.modifierFlags) }
         }
-        keyDownMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] _ in
-            MainActor.assumeIsolated { self?.handleKeyDown() }
+        let interruptionEvents: NSEvent.EventTypeMask = [
+            .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel,
+        ]
+        interruptionMonitor = NSEvent.addGlobalMonitorForEvents(matching: interruptionEvents) { [weak self] _ in
+            MainActor.assumeIsolated { self?.interruptTap() }
         }
         localFlagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
             MainActor.assumeIsolated { self?.handleFlags(event.modifierFlags) }
             return event
         }
-        localKeyDownMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            MainActor.assumeIsolated { self?.handleKeyDown() }
+        localInterruptionMonitor = NSEvent.addLocalMonitorForEvents(matching: interruptionEvents) { [weak self] event in
+            MainActor.assumeIsolated { self?.interruptTap() }
             return event
         }
         if flagsMonitor == nil {
@@ -130,17 +133,17 @@ final class DoubleTapTrigger {
 
     // MARK: - Event handling
 
-    /// Any other key between the taps means the modifier was used in a chord.
+    /// Other input means the modifier was used in a chord or mouse gesture.
     /// The popup calls this too: it consumes keys in its own local monitor, and AppKit
     /// doesn't say whether other local monitors still see them. Never log or store the key.
-    func handleKeyDown() {
+    func interruptTap() {
         if UserDefaults.standard.debugLoggingEnabled {
-            Logger.hotkey.debug("DoubleTapTrigger: keyDown reset (was \(self.tapStateName, privacy: .public))")
+            Logger.hotkey.debug("DoubleTapTrigger: input reset (was \(self.tapStateName, privacy: .public))")
         }
         tapState = .idle
     }
 
-    func handleFlags(_ flags: NSEvent.ModifierFlags) {
+    func handleFlags(_ flags: NSEvent.ModifierFlags, at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         let modMask: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
         let curr = flags.intersection(modMask)
         let prev = prevFlags.intersection(modMask)
@@ -166,18 +169,18 @@ final class DoubleTapTrigger {
 
             switch tapState {
             case .idle:
-                tapState = .firstDown
+                tapState = .firstDown(at: time)
 
             case .firstDown:
                 break   // unexpected double-down without a release; stay put
 
             case .firstUp(let t):
-                if Date().timeIntervalSince(t) < Self.window {
+                if time - t < Self.window {
                     tapState = .idle
                     Logger.hotkey.info("DoubleTapTrigger: FIRED")
                     onActivate?()
                 } else {
-                    tapState = .firstDown
+                    tapState = .firstDown(at: time)
                 }
             }
             if UserDefaults.standard.debugLoggingEnabled {
@@ -187,9 +190,8 @@ final class DoubleTapTrigger {
         } else if !isDown, wasDown {
             // ── Trailing edge: modifier released ──
             switch tapState {
-            case .firstDown:
-                // Only advance if no other modifier is still held.
-                tapState = curr.isEmpty ? .firstUp(at: Date()) : .idle
+            case .firstDown(let pressedAt):
+                tapState = curr.isEmpty && time - pressedAt < Self.window ? .firstUp(at: time) : .idle
             default:
                 tapState = .idle
             }

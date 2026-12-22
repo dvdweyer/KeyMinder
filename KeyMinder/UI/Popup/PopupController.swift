@@ -489,7 +489,7 @@ final class PopupController {
             matching: [.keyDown],
             handler: { [weak self] event in
                 guard let self else { return event }
-                DoubleTapTrigger.shared.handleKeyDown()
+                DoubleTapTrigger.shared.interruptTap()
                 if self.filterModel?.recording != nil {
                     self.handleRecordingKey(event)
                     return nil
