@@ -93,11 +93,9 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
    keys are held, not what the user types). All monitors are passive-only; they cannot
    suppress or synthesize events. No CGEventTap is used.
 4. **Sparkle auto-updater** — Sparkle fetches `https://keyminder.app/appcast.xml`
-   over HTTPS and verifies each update package with Ed25519 before installation.
-   A TLS-MITM attacker on the same network could attempt to serve a modified
-   appcast; the Ed25519 signature prevents installing unsigned packages, and
-   `sparkle:minimumAutoupdateVersion` floors block replay of genuine old signed
-   enclosures.
+   over HTTPS and verifies each update archive with Ed25519 before extraction.
+   Sparkle checks the archive signature and compares the installed and candidate
+   bundle versions. The appcast and release notes are served over HTTPS.
 5. **Native shortcut editing** (experimental, off by default; Settings → Developer
    → "Edit shortcuts in the popup") — when the user records a shortcut, KeyMinder
    writes that one menu item's entry into the target app's `NSUserKeyEquivalents`
