@@ -98,9 +98,48 @@
   <p class="lead" data-de-html="Die Änderungen jeder Version, die neueste zuerst. &lt;a href=&quot;../&quot;&gt;KeyMinder herunterladen&lt;/a&gt;">The changes in each version, newest first. <a href="../">Download KeyMinder</a></p>
   <!-- dev:changelog -->
 <section class="dev-release"><h3>1.1 <span class="dev-title">macOS 27.3 onboarding and editing shortcuts in the popup</span> <span class="dev-date">2026-12-22</span></h3>
+<h4>New since build 655</h4>
+<ul>
+<li>Invalid or unsupported settings backups are rejected before they can change your current settings.</li>
+<li>Imported hotkeys, triggers, and settings take effect immediately. Relaunch Now waits for the current instance to quit before reopening KeyMinder.</li>
+<li>Popup settings offers small, default, and large text sizes</li>
+<li>Settings has labelled tabs. Shortcut editing is in Shortcuts, popup appearance is in Popup, and iCloud settings are in Advanced.</li>
+<li>The app menu’s Settings command and ⌘, open the settings window. Login-item controls reflect when macOS still requires approval.</li>
+<li>Settings keeps the Full Disk Access status visible after shortcut editing is turned off and offers to open System Settings so you can remove the grant.</li>
+<li>An unavailable global shortcut is shown in Settings and the menu bar, and cannot leave both icons hidden</li>
+<li>The global hotkey recorder explains when a key needs a modifier. The welcome wizard confirms the trigger only after it fires and shows its menu-bar hint after the first popup closes.</li>
+<li>Shortcuts that use keys such as Ü, Ö, ß, and É appear in the popup</li>
+<li>Shortcut editing supports Apple’s Mac App Store apps, checks the target app’s identity, and uses the original menu path. Relaunching targets the copy whose menus were shown. The recorder displays special keys consistently and explains when App Shortcuts cannot use a key.</li>
+<li>Unavailable commands keep the popup open. Running an available command leaves KeyMinder responsive.</li>
+<li>The popup checks that menu commands belong to the app it read. Switching apps cancels a pending popup, and slow scans show a dismissible progress panel.</li>
+<li>Export dialogs and other KeyMinder windows receive their own keyboard input while the popup is open</li>
+<li>Up and Down select popup rows, and Return opens the first actionable result when a search has no selection</li>
+<li>The popup shows a clear-filter action when a filter has no matches, counts only eligible rows, and gives single-column layouts more room for the header. Standard editing shortcuts edit a non-empty filter.</li>
+<li>Right-click a command to run it, copy its shortcut, add or remove a favourite, or hide the command in the current app or all apps.</li>
+<li>With a row selected and the filter field empty, F toggles that row’s favourite, E opens Export, and S opens Settings.</li>
+<li>VoiceOver announces the selected command, shortcut conflicts, and localized key names. Popup controls have clearer labels and tooltips, and shortcut glyphs keep their order in right-to-left layouts.</li>
+<li>The popup and welcome wizard respect Reduce Motion. Submenu headings and active filter buttons have better contrast.</li>
+<li>Modifier-clicks, active scrolling, and long presses no longer trigger false double-taps. Trackpad momentum leaves double-taps intact. Pressing another modifier with the trigger key cancels the tap, and the trigger works fully as soon as you have given access.</li>
+<li>Enabling iCloud sync on a second Mac fills unset preferences from iCloud</li>
+<li>iCloud sync starts after you resolve any conflict with existing local settings. Automatic update checks stay local to each Mac, including after a settings import.</li>
+<li>Markdown exports format active shortcuts as lists and omit deactivated system shortcuts</li>
+<li>Quiz rounds default to 15 answerable questions and offer an All option. The quiz takes the keyboard when it opens, answers such as ⌘Q no longer quit KeyMinder, ignored menus are left out, and blocked apps show access guidance.</li>
+<li>The access guide explains how to add a blocked app and clarifies the difference between access to all apps and to selected apps.</li>
+<li>System shortcuts and menu wrapping are out of Experimental. The About feedback label and suggested export filenames are localized.</li>
+<li>Shortcuts changed for sandboxed apps such as Safari or TextEdit now take effect. Ones saved with the first builds of 1.1 are moved to the right place when you open the popup in that app, and work after its next start. The Full Disk Access instructions name the extra step of macOS 27.3.</li>
+<li>Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list</li>
+<li>Sparkle uses the bundled update feed and verifies update archives before extracting them.</li>
+<li>The Homebrew cask quits KeyMinder before uninstalling and removes its support files when you use <code>--zap</code>.</li>
+<li><strong>Automatic update checks</strong> start when KeyMinder launches. Until now they began only after the right-click menu had been opened or an update channel changed, and not at all if the update setting had never been touched, although Settings showed it as on. Turning them off is still respected</li>
+<li><strong>The popup shows current menus</strong>: the first popup after switching to an app could show its menus as they were at the switch, however long ago that was. A menu scan is now reused for at most 20 seconds, and one that found nothing isn't reused at all</li>
+<li><strong>Shift-Tab</strong> steps back through the popup's rows, and typing a capital letter no longer makes the list flash: ⇧ held on its own isn't a filter any more. The ⇧ button, and ⇧ held together with ⌘, ⌥ or ⌃, filter as before</li>
+<li><strong>Double-tap trigger</strong>: it now also works while KeyMinder has the keyboard, so a second double-tap closes the popup and the trigger can be tried in the welcome wizard</li>
+<li>Sparkle, the updater, is now version 2.11.0, which includes security fixes</li>
+</ul>
+<h4>New in 1.1</h4>
 <ul>
 <li><strong>macOS 27.3 onboarding</strong>: the setup assistant follows macOS 27.3's new System &amp; App Protection Override flow. "Show me how" opens a step-by-step guide with screenshots for giving access to all apps or only selected ones (several at once), also available from the menu-bar icon's right-click menu ("Show Me How to Give Access…") and from the popup's access screens; Next stays disabled until access is granted; the popup says when KeyMinder can't read the current app</li>
-<li><strong>Edit shortcuts in the popup</strong> (experimental): turn on "Edit shortcuts in the popup" in Settings → Developer, then right-click a command and choose "Set Shortcut…" or "Change Shortcut…" and press the new keys. KeyMinder saves the shortcut in the app's settings, as System Settings → Keyboard → App Shortcuts does, and offers to relaunch the app so it takes effect; "Restore Default Shortcut" removes it again. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access, which KeyMinder explains when it's needed; Settings shows whether it is granted. Without it, or with the setting off, "Change Shortcut in CustomShortcuts…" stays available when CustomShortcuts is installed</li>
+<li><strong>Edit shortcuts in the popup</strong> (experimental): turn on "Edit shortcuts in the popup" in Settings → Shortcuts, then right-click a command and choose "Set Shortcut…" or "Change Shortcut…" and press the new keys. KeyMinder saves the shortcut in the app's settings, as System Settings → Keyboard → App Shortcuts does, and offers to relaunch the app so it takes effect; "Restore Default Shortcut" removes it again. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access, which KeyMinder explains when it's needed; Settings shows whether it is granted. Without it, or with the setting off, "Change Shortcut in CustomShortcuts…" stays available when CustomShortcuts is installed</li>
 <li><strong>Conflict indicator</strong> (experimental): the tooltip names the other commands that use the same keys, with their menu, and says when a system-wide shortcut takes precedence; ignored menu items, items the app has greyed out and "All Applications" App Shortcuts no longer count as conflicts</li>
 <li><strong>Hide from Dock and menu bar</strong>: with a global shortcut or the double-tap trigger set, Settings → General (or the last step of the welcome wizard) can hide KeyMinder's menu-bar and Dock icons; the Dock icon goes once the Settings window closes. Settings stays reachable from the popup's gear button, or by opening KeyMinder again from the Applications folder or Spotlight</li>
 <li><strong>Homebrew tap moved</strong> to <code>dvdweyer/tap</code>: install with <code>brew install --cask dvdweyer/tap/keyminder</code>. If you installed from <code>dvdweyer/keyminder</code>, <code>brew update</code> now lists KeyMinder as deleted; run <code>brew tap dvdweyer/tap</code>, <code>brew trust dvdweyer/tap/keyminder</code> and <code>brew reinstall keyminder</code> once to move it. The app keeps updating itself either way</li>

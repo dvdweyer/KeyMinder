@@ -4,6 +4,10 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)
+
+### New since build 655
+
 - Invalid or unsupported settings backups are rejected before they can change your current settings.
 - Imported hotkeys, triggers, and settings take effect immediately. Relaunch Now waits for the current instance to quit before reopening KeyMinder.
 - Popup settings offers small, default, and large text sizes
@@ -30,21 +34,20 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 - Quiz rounds default to 15 answerable questions and offer an All option. The quiz takes the keyboard when it opens, answers such as ⌘Q no longer quit KeyMinder, ignored menus are left out, and blocked apps show access guidance.
 - The access guide explains how to add a blocked app and clarifies the difference between access to all apps and to selected apps.
 - System shortcuts and menu wrapping are out of Experimental. The About feedback label and suggested export filenames are localized.
-- Shortcuts changed for sandboxed apps such as Safari or TextEdit now take effect. Ones saved with KeyMinder 1.1 are moved to the right place when you open the popup in that app, and work after its next start. The Full Disk Access instructions name the extra step of macOS 27.3.
+- Shortcuts changed for sandboxed apps such as Safari or TextEdit now take effect. Ones saved with the first builds of 1.1 are moved to the right place when you open the popup in that app, and work after its next start. The Full Disk Access instructions name the extra step of macOS 27.3.
 - Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list
 - Sparkle uses the bundled update feed and verifies update archives before extracting them.
 - The Homebrew cask quits KeyMinder before uninstalling and removes its support files when you use `--zap`.
-
 - **Automatic update checks** start when KeyMinder launches. Until now they began only after the right-click menu had been opened or an update channel changed, and not at all if the update setting had never been touched, although Settings showed it as on. Turning them off is still respected
 - **The popup shows current menus**: the first popup after switching to an app could show its menus as they were at the switch, however long ago that was. A menu scan is now reused for at most 20 seconds, and one that found nothing isn't reused at all
 - **Shift-Tab** steps back through the popup's rows, and typing a capital letter no longer makes the list flash: ⇧ held on its own isn't a filter any more. The ⇧ button, and ⇧ held together with ⌘, ⌥ or ⌃, filter as before
 - **Double-tap trigger**: it now also works while KeyMinder has the keyboard, so a second double-tap closes the popup and the trigger can be tried in the welcome wizard
 - Sparkle, the updater, is now version 2.11.0, which includes security fixes
 
-## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)
+### New in 1.1
 
 - **macOS 27.3 onboarding**: the setup assistant follows macOS 27.3's new System & App Protection Override flow. "Show me how" opens a step-by-step guide with screenshots for giving access to all apps or only selected ones (several at once), also available from the menu-bar icon's right-click menu ("Show Me How to Give Access…") and from the popup's access screens; Next stays disabled until access is granted; the popup says when KeyMinder can't read the current app
-- **Edit shortcuts in the popup** (experimental): turn on "Edit shortcuts in the popup" in Settings → Developer, then right-click a command and choose "Set Shortcut…" or "Change Shortcut…" and press the new keys. KeyMinder saves the shortcut in the app's settings, as System Settings → Keyboard → App Shortcuts does, and offers to relaunch the app so it takes effect; "Restore Default Shortcut" removes it again. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access, which KeyMinder explains when it's needed; Settings shows whether it is granted. Without it, or with the setting off, "Change Shortcut in CustomShortcuts…" stays available when CustomShortcuts is installed
+- **Edit shortcuts in the popup** (experimental): turn on "Edit shortcuts in the popup" in Settings → Shortcuts, then right-click a command and choose "Set Shortcut…" or "Change Shortcut…" and press the new keys. KeyMinder saves the shortcut in the app's settings, as System Settings → Keyboard → App Shortcuts does, and offers to relaunch the app so it takes effect; "Restore Default Shortcut" removes it again. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access, which KeyMinder explains when it's needed; Settings shows whether it is granted. Without it, or with the setting off, "Change Shortcut in CustomShortcuts…" stays available when CustomShortcuts is installed
 - **Conflict indicator** (experimental): the tooltip names the other commands that use the same keys, with their menu, and says when a system-wide shortcut takes precedence; ignored menu items, items the app has greyed out and "All Applications" App Shortcuts no longer count as conflicts
 - **Hide from Dock and menu bar**: with a global shortcut or the double-tap trigger set, Settings → General (or the last step of the welcome wizard) can hide KeyMinder's menu-bar and Dock icons; the Dock icon goes once the Settings window closes. Settings stays reachable from the popup's gear button, or by opening KeyMinder again from the Applications folder or Spotlight
 - **Homebrew tap moved** to `dvdweyer/tap`: install with `brew install --cask dvdweyer/tap/keyminder`. If you installed from `dvdweyer/keyminder`, `brew update` now lists KeyMinder as deleted; run `brew tap dvdweyer/tap`, `brew trust dvdweyer/tap/keyminder` and `brew reinstall keyminder` once to move it. The app keeps updating itself either way
