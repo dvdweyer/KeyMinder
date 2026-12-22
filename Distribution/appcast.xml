@@ -7,6 +7,95 @@
         <!-- Items are populated by generate_appcast during the release pipeline. -->
         <item>
             <title>1.1</title>
+            <pubDate>Tue, 22 Dec 2026 17:37:08 +0100</pubDate>
+            <sparkle:channel>alpha</sparkle:channel>
+            <sparkle:version>731</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>1.1 (731)</h3>
+<ul>
+<li><strong>Fixed:</strong> ignore momentum scrolling during modifier double-taps</li>
+<li><strong>Fixed:</strong> align new German strings with KeyMinder terminology</li>
+<li><strong>Fixed:</strong> let filter typing take precedence over popup commands</li>
+<li><strong>Fixed:</strong> allow shortcut editing in Apple App Store apps</li>
+<li><strong>Fixed:</strong> reflect pending login-item approval in settings and onboarding</li>
+<li><strong>Fixed:</strong> preserve shortcut glyph order in right-to-left interfaces</li>
+<li><strong>Fixed:</strong> preserve original menu paths when editing app shortcuts</li>
+<li><strong>Fixed:</strong> quit KeyMinder before cask removal and cover its support files</li>
+<li><strong>Fixed:</strong> mark KeyMinder as self-updating in the Homebrew cask</li>
+<li><strong>Fixed:</strong> let matching quiz answers take precedence over app menu commands</li>
+<li><strong>Fixed:</strong> save iCloud opt-in only after the user resolves a conflict</li>
+<li><strong>Fixed:</strong> relaunch the app instance whose shortcuts changed</li>
+<li><strong>Fixed:</strong> improve contrast in submenu headings and active filters</li>
+<li><strong>New:</strong> add small, default, and large popup text sizes</li>
+<li><strong>Fixed:</strong> clarify the guide’s per-app access status</li>
+<li><strong>Fixed:</strong> keep automatic update checks local to each Mac</li>
+<li><strong>Fixed:</strong> graduate system shortcuts and menu wrapping from experimental</li>
+<li><strong>Fixed:</strong> use consistent wording for favourites and update checks</li>
+<li><strong>Fixed:</strong> localize the slow popup warning as a complete sentence</li>
+<li><strong>Fixed:</strong> localize the About label and suggested export filenames</li>
+<li><strong>Fixed:</strong> surface Full Disk Access after turning off native editing</li>
+<li><strong>New:</strong> organise settings into labelled toolbar tabs</li>
+<li><strong>New:</strong> add action and hide commands to popup rows</li>
+<li><strong>Fixed:</strong> verify the running app before editing its shortcuts</li>
+<li><strong>Fixed:</strong> localize VoiceOver shortcut names</li>
+<li><strong>Fixed:</strong> announce selected shortcuts and conflicts to VoiceOver</li>
+<li><strong>Fixed:</strong> verify Sparkle updates before extracting archives</li>
+<li><strong>Fixed:</strong> use the bundled update feed instead of a preferences override</li>
+<li><strong>New:</strong> add keyboard actions for popup favourites, export, and settings</li>
+<li><strong>Fixed:</strong> let standard editing shortcuts edit the popup filter</li>
+<li><strong>Fixed:</strong> explain why the global hotkey recorder rejected a bare key</li>
+<li><strong>Fixed:</strong> respect Reduce Motion in the popup and welcome wizard</li>
+<li><strong>Fixed:</strong> label dismiss, remove, and quiz favourite buttons</li>
+<li><strong>Fixed:</strong> add tooltips to popup controls</li>
+<li><strong>Fixed:</strong> name the menu-bar button for accessibility</li>
+<li><strong>New:</strong> default quiz rounds to fifteen questions</li>
+<li><strong>Fixed:</strong> quiz only answerable shortcuts and surface missing access</li>
+<li><strong>Fixed:</strong> propagate release preflight failures and update script guidance</li>
+<li><strong>Fixed:</strong> refresh the build number on every Xcode build</li>
+<li><strong>Fixed:</strong> explain how to grant access to a blocked app</li>
+<li><strong>Fixed:</strong> open KeyMinder settings from the app menu</li>
+<li><strong>Fixed:</strong> surface unavailable global shortcuts and restore the menu-bar icon</li>
+<li><strong>Fixed:</strong> apply imported settings live and relaunch after exit</li>
+<li><strong>Fixed:</strong> display and match printable non-ASCII shortcut keys</li>
+<li><strong>Fixed:</strong> validate recorded shortcuts and format special keys consistently</li>
+<li><strong>Fixed:</strong> show the welcome hint after dismissing the first popup</li>
+<li><strong>Fixed:</strong> show progress during slow popup scans</li>
+<li><strong>Fixed:</strong> run popup commands off the main thread</li>
+<li><strong>Fixed:</strong> give single-column popups room for the header</li>
+<li><strong>Fixed:</strong> show an empty state when popup filters match nothing</li>
+<li><strong>Fixed:</strong> make popup counts agree with the rendered rows</li>
+<li><strong>Fixed:</strong> confirm the onboarding trigger only when it fires</li>
+<li><strong>Fixed:</strong> keep popup key handling within its own window</li>
+<li><strong>Fixed:</strong> support arrows and Return in filtered popup results</li>
+<li><strong>Fixed:</strong> ignore modifier clicks and long presses for double-tap</li>
+<li><strong>Fixed:</strong> verify menu elements belong to the target process</li>
+<li><strong>Fixed:</strong> import initial iCloud settings on a second Mac</li>
+<li><strong>Fixed:</strong> export active shortcuts as Markdown lists</li>
+<li><strong>Fixed:</strong> cancel pending popups when switching apps</li>
+<li><strong>Fixed:</strong> keep favourite lookups read-only</li>
+<li><strong>Fixed:</strong> log counts for pinned shortcuts and ignore rules</li>
+<li><strong>Fixed:</strong> surface merge conflicts in the Xcode project file</li>
+<li><strong>Fixed:</strong> preserve app-specific shortcut preferences</li>
+<li><strong>Fixed:</strong> validate settings backups before importing</li>
+<li><strong>Fixed:</strong> add the missing release notes to the 1.1 appcast item</li>
+<li><strong>Fixed:</strong> double-tap trigger works while KeyMinder has the keyboard</li>
+<li><strong>Fixed:</strong> Shift-Tab steps back in the popup; held Shift alone is no filter</li>
+<li><strong>Fixed:</strong> reuse a menu scan for at most 20 seconds from its start</li>
+<li><strong>Fixed:</strong> start automatic update checks at launch; Sparkle 2.11.0</li>
+<li><strong>Fixed:</strong> keep the Accessibility module notes out of the app bundle</li>
+<li><strong>New:</strong> separate Brazilian and European Portuguese</li>
+<li><strong>Fixed:</strong> name the 27.3 Override pane and button as macOS does in every language</li>
+<li><strong>Fixed:</strong> welcome wizard opens in front of the active app</li>
+<li><strong>Fixed:</strong> permission guide and wizard for macOS 27.3 final</li>
+<li><strong>New:</strong> About names the channel of an alpha or beta, Version 1.1 (640, alpha)</li>
+<li><strong>New:</strong> show versions as X.Y (BUILD) in About and Sparkle on every channel</li>
+</ul>
+]]></description>
+            <enclosure url="https://keyminder.app/KeyMinder_1.1-731.zip" length="4771244" type="application/octet-stream" sparkle:edSignature="nQguETckhJMcoxbKanIu8H1WV1jPLOYZ/MH+ZGm0LKoCIO6Y5HiVWM550V18vgwB57aZRAEWHFq/caWMlYFMBw=="/>
+        </item>
+        <item>
+            <title>1.1</title>
             <pubDate>Tue, 22 Dec 2026 16:35:06 +0100</pubDate>
             <sparkle:version>655</sparkle:version>
             <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
@@ -26,6 +115,7 @@
 </ul>
 ]]></description>
             <enclosure url="https://keyminder.app/KeyMinder_1.1.zip" length="4649997" type="application/octet-stream" sparkle:edSignature="UokNalt0RgFV36BtGyDJFm6bJRWLul4hWO5W/+XMgBb8QRi8HNiCAej+esVeZ2yQDHDbho5RI6W3xULrcGbPBw=="/>
+            <sparkle:minimumAutoupdateVersion>731</sparkle:minimumAutoupdateVersion>
         </item>
         <item>
             <title>1.1</title>
