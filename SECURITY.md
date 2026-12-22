@@ -14,9 +14,7 @@ Older versions are unsupported; please upgrade before filing a report.
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
-Report privately by emailing **info@keyminder.app** (or use GitHub's
-[private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability)
-if enabled on this repository).
+Report privately by emailing **info@keyminder.app**.
 
 Please include:
 
@@ -110,8 +108,8 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
 
 ## Security Best Practices for Users
 
-- Download KeyMinder only from the [official releases page](../../releases) or
-  the project website. All release builds are notarized by Apple.
+- Download KeyMinder from the [project website](https://keyminder.app/). All
+  release builds are notarized by Apple.
 - Verify the Developer ID signature before running:
   ```
   codesign -dv --verbose=4 /Applications/KeyMinder.app
