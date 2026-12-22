@@ -1491,7 +1491,6 @@ extension Notification.Name {
     static let receiveBetaUpdatesChanged  = Notification.Name("org.afaik.KeyMinder.receiveBetaUpdatesChanged")
     static let receiveAlphaUpdatesChanged = Notification.Name("org.afaik.KeyMinder.receiveAlphaUpdatesChanged")
     static let menuBarIconStyleChanged    = Notification.Name("org.afaik.KeyMinder.menuBarIconStyleChanged")
-    static let settingsSyncedValuesChanged = Notification.Name("org.afaik.KeyMinder.settingsSyncedValuesChanged")
 }
 
 // MARK: - HotkeyBadge

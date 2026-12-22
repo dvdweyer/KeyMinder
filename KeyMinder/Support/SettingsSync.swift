@@ -1,6 +1,10 @@
 import Foundation
 import os
 
+extension Notification.Name {
+    static let settingsSyncedValuesChanged = Notification.Name("org.afaik.KeyMinder.settingsSyncedValuesChanged")
+}
+
 // MARK: - UserDefaults key
 
 extension UserDefaults {
