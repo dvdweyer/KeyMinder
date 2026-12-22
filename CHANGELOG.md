@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Popup settings offers small, default, and large text sizes
 - Settings has labelled tabs. Shortcut editing is in Shortcuts, popup appearance is in Popup, and iCloud settings are in Advanced.
 - An unavailable global shortcut is shown in Settings and the menu bar, and cannot leave both icons hidden
 - Shortcuts that use keys such as Ü, Ö, ß, and É appear in the popup

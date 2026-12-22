@@ -65,6 +65,7 @@ enum SettingsPorter {
         ("wrapLongSections", .boolean), ("alwaysShowFavourites", .boolean),
         ("showConflictIndicator", .boolean),
         ("popupDisplayMode", .integer { PopupDisplayMode(rawValue: $0) != nil }),
+        ("popupTextSize", .integer { PopupTextSize(rawValue: $0) != nil }),
         // Updates
         ("receiveBetaUpdates", .boolean),
         ("receiveAlphaUpdates", .boolean),

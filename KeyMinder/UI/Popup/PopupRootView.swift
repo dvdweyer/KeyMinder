@@ -2,6 +2,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+private extension EnvironmentValues {
+    @Entry var popupTextScale: CGFloat = 1
+}
+
 /// Holds the live filter state for one presentation of the shortcuts popup.
 /// Owned by `PopupController` so the controller can read/clear the query (for
 /// Esc handling) while the SwiftUI view observes it for live updates.
@@ -16,6 +20,7 @@ final class PopupFilterModel {
     let app: AppShortcuts
     /// Fixed column distribution — never recomputed while the popup is open.
     let columns: [[MenuSection]]
+    let textScale: CGFloat
 
     var query: String = "" {
         didSet {
@@ -106,10 +111,11 @@ final class PopupFilterModel {
     private var newlyHiddenTitles: [String] = []
     @ObservationIgnored var onMenuDataChanged: () -> Void = {}
 
-    init(app: AppShortcuts, columns: [[MenuSection]], fitsWithoutScrolling: Bool = false) {
+    init(app: AppShortcuts, columns: [[MenuSection]], fitsWithoutScrolling: Bool = false, textScale: CGFloat = 1) {
         self.app = app
         self.columns = columns
         self.fitsWithoutScrolling = fitsWithoutScrolling
+        self.textScale = textScale
         let store = IgnoreListStore.shared
         hiddenPatterns = (store.isEnabled && store.showWhenFiltering)
             ? store.ignoredTitles(for: app.bundleIdentifier)
@@ -422,6 +428,7 @@ private struct FilterableShortcutsView: View {
     // @Bindable lets us write $model.query (Binding<String>) while also
     // participating in @Observable's fine-grained dependency tracking.
     @Bindable var model: PopupFilterModel
+    private var scale: CGFloat { model.textScale }
     let scrolls: Bool
     let onActivate: (Shortcut) -> Void
     var onCustomize: ((Shortcut) -> Void)? = nil
@@ -469,6 +476,7 @@ private struct FilterableShortcutsView: View {
             }
         }
         .animation(.easeOut(duration: 0.12), value: model.disambiguation != nil)
+        .environment(\.popupTextScale, model.textScale)
     }
 
     @ViewBuilder
@@ -501,9 +509,9 @@ private struct FilterableShortcutsView: View {
     }
 
     private var grid: some View {
-        HStack(alignment: .top, spacing: MenuLayout.columnSpacing) {
+        HStack(alignment: .top, spacing: MenuLayout.columnSpacing * scale) {
             ForEach(Array(model.columns.enumerated()), id: \.offset) { _, column in
-                VStack(alignment: .leading, spacing: MenuLayout.sectionSpacing) {
+                VStack(alignment: .leading, spacing: MenuLayout.sectionSpacing * scale) {
                     ForEach(column) { section in
                         MenuSectionView(section: section, model: model,
                                         appID: model.app.bundleIdentifier ?? model.app.appName,
@@ -516,7 +524,7 @@ private struct FilterableShortcutsView: View {
                                         onToggleFavourite: { model.toggleFavourite($0) })
                     }
                 }
-                .frame(width: model.columns.count == 1 ? nil : MenuLayout.columnWidth, alignment: .top)
+                .frame(width: model.columns.count == 1 ? nil : MenuLayout.columnWidth * scale, alignment: .top)
                 .frame(maxWidth: model.columns.count == 1 ? .infinity : nil, alignment: .top)
             }
         }
@@ -531,10 +539,10 @@ private struct FilterableShortcutsView: View {
                     .frame(width: 20, height: 20)
             }
             Text(model.app.appName)
-                .font(.headline)
+                .font(scale == 1 ? .headline : .system(size: 13 * scale, weight: .semibold))
                 .lineLimit(1)
             countText
-                .font(.subheadline)
+                .font(scale == 1 ? .subheadline : .system(size: 11 * scale))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: true, vertical: false)
             Spacer(minLength: 12)
@@ -548,9 +556,9 @@ private struct FilterableShortcutsView: View {
     private var exportButton: some View {
         Button(action: exportShortcuts) {
             Image(systemName: copied ? "checkmark" : "square.and.arrow.up")
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 11 * scale, weight: .medium))
                 .foregroundStyle(copied ? ThemeSettings.shared.keyAccent : .secondary)
-                .frame(width: 22, height: 22)
+                .frame(width: 22 * scale, height: 22 * scale)
                 .animation(.easeInOut(duration: 0.15), value: copied)
         }
         .buttonStyle(.plain)
@@ -607,9 +615,9 @@ private struct FilterableShortcutsView: View {
     private var settingsButton: some View {
         Button(action: onOpenSettings) {
             Image(systemName: "gearshape")
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 11 * scale, weight: .medium))
                 .foregroundStyle(.secondary)
-                .frame(width: 22, height: 22)
+                .frame(width: 22 * scale, height: 22 * scale)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
@@ -646,21 +654,21 @@ private struct FilterableShortcutsView: View {
     private var searchField: some View {
         HStack(spacing: 5) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 11))
+                .font(.system(size: 11 * scale))
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             TextField("Filter", text: $model.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(.system(size: 12 * scale))
                 .focused($searchFocused)
-                .frame(width: 150)
+                .frame(width: 150 * scale)
             if model.hasQuery {
                 Button {
                     model.query = ""
                     searchFocused = true
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 11))
+                        .font(.system(size: 11 * scale))
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
@@ -703,6 +711,7 @@ struct PopupMessageView: View {
 /// up by sub-group labels for items that came from a submenu.
 /// A card is absent when its groups contain no visible rows.
 struct MenuSectionView: View {
+    @Environment(\.popupTextScale) private var scale
     let section: MenuSection
     let model: PopupFilterModel
     var appID: String = ""
@@ -741,13 +750,13 @@ struct MenuSectionView: View {
 
     var body: some View {
         if hasVisibleContent {
-            VStack(alignment: .leading, spacing: MenuLayout.rowSpacing) {
+            VStack(alignment: .leading, spacing: MenuLayout.rowSpacing * scale) {
                 Text(section.title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12 * scale, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 4 * scale)
                     .background(Theme.sectionHeaderFill, in: RoundedRectangle(cornerRadius: 6))
                     .padding(.bottom, 2)
                     .accessibilityAddTraits(.isHeader)
@@ -760,7 +769,7 @@ struct MenuSectionView: View {
                         let items = cleanSeparators(group.shortcuts.filter { model.isShown($0) })
                         ForEach(items) { shortcut in
                             if shortcut.isSeparator {
-                                Divider().padding(.horizontal, 8)
+                                Divider().padding(.horizontal, 8 * scale)
                             } else {
                                 ShortcutRow(shortcut: shortcut,
                                             appID: appID,
@@ -791,16 +800,17 @@ struct MenuSectionView: View {
 /// A compact label shown above a submenu's shortcuts inside a section card.
 /// Visually subordinate to the section header: smaller, tertiary colour, no fill.
 private struct SubGroupHeader: View {
+    @Environment(\.popupTextScale) private var scale
     let title: String
 
     var body: some View {
         Text(title)
-            .font(.system(size: 11, weight: .medium))
+            .font(.system(size: 11 * scale, weight: .medium))
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 8)
-            .padding(.top, 6)
-            .padding(.bottom, 1)
+            .padding(.top, 6 * scale)
+            .padding(.bottom, scale)
     }
 }
 
@@ -811,6 +821,7 @@ private struct SubGroupHeader: View {
 /// Rows with an AX element are clickable: tapping them fires `onActivate` so
 /// `PopupController` can dismiss the popup and execute the shortcut.
 struct ShortcutRow: View {
+    @Environment(\.popupTextScale) private var scale
     let shortcut: Shortcut
     /// App identifier used to check and toggle favourite status.
     var appID: String = ""
@@ -867,31 +878,31 @@ struct ShortcutRow: View {
             HStack(spacing: 3) {
                 if let conflictHelp, !dimmed {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 8, weight: .bold))
+                        .font(.system(size: 8 * scale, weight: .bold))
                         .foregroundStyle(Theme.conflictAccent)
                         .help(conflictHelp)
                 }
                 keysText(recording.map { $0.preview.isEmpty ? "…" : $0.preview } ?? shortcut.keys)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.system(size: 12 * scale, weight: .medium, design: .rounded))
                     .foregroundStyle(dimmed ? Theme.fadedText : ThemeSettings.shared.keyAccent)
             }
-            .frame(width: Theme.keyColumnWidth, alignment: .trailing)
+            .frame(width: Theme.keyColumnWidth * scale, alignment: .trailing)
             if let recording {
                 recordingNote(recording.note)
-                    .font(.system(size: 11))
+                    .font(.system(size: 11 * scale))
                     .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.orange)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(shortcut.title)
             } else if isUnavailable {
                 Text("Not available right now")
-                    .font(.system(size: 11))
+                    .font(.system(size: 11 * scale))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .help(shortcut.title)
             } else {
                 Text(shortcut.title)
-                    .font(.system(size: 12))
+                    .font(.system(size: 12 * scale))
                     .foregroundStyle(dimmed ? Theme.fadedText : Color.primary)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -900,7 +911,7 @@ struct ShortcutRow: View {
             Spacer(minLength: 0)
             Button(action: onToggleFavourite) {
                 Image(systemName: isFavourite ? "star.fill" : "star")
-                    .font(.system(size: 10))
+                    .font(.system(size: 10 * scale))
                     .foregroundStyle(isFavourite ? ThemeSettings.shared.keyAccent : Color.secondary.opacity(0.5))
             }
             .buttonStyle(.plain)
@@ -909,7 +920,7 @@ struct ShortcutRow: View {
             .accessibilityHidden(true)
             .help(isFavourite ? "Remove from favourites (F)" : "Add to favourites (F)")
         }
-        .frame(height: MenuLayout.rowHeight)
+        .frame(height: MenuLayout.rowHeight * scale)
         .background(
             RoundedRectangle(cornerRadius: 4)
                 .fill(
@@ -995,6 +1006,7 @@ struct ShortcutRow: View {
 // MARK: - Modifier filter toggle
 
 private struct ModifierToggle: View {
+    @Environment(\.popupTextScale) private var scale
     let glyph: Character
     let isActive: Bool
     let action: () -> Void
@@ -1002,9 +1014,9 @@ private struct ModifierToggle: View {
     var body: some View {
         Button(action: action) {
             Text(String(glyph))
-                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .font(.system(size: 12 * scale, weight: .medium, design: .rounded))
                 .foregroundStyle(isActive ? Color.white : ThemeSettings.shared.keyAccent)
-                .frame(width: 22, height: 22)
+                .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
                 .overlay(
@@ -1021,15 +1033,16 @@ private struct ModifierToggle: View {
 // MARK: - Favourites filter toggle
 
 private struct FavouritesToggle: View {
+    @Environment(\.popupTextScale) private var scale
     let isActive: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: isActive ? "star.fill" : "star")
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 11 * scale, weight: .medium))
                 .foregroundStyle(isActive ? Color.white : ThemeSettings.shared.keyAccent)
-                .frame(width: 22, height: 22)
+                .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
                 .overlay(

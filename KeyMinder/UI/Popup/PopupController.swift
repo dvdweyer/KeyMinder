@@ -314,11 +314,11 @@ final class PopupController {
     private func measuredContent(_ content: PopupContent, app: AppShortcuts,
                                  screen: CGRect) -> (NSView, CGSize) {
         let maxPanelHeight = screen.height * 0.86
+        let scale = UserDefaults.standard.popupTextSize.scale
 
         // --- Column count + width. ---
         let horizontalBudget = screen.width * 0.96 - 2 * Theme.contentPadding
-        let perColumn = MenuLayout.columnWidth + MenuLayout.columnSpacing
-        let maxColumns = max(1, Int((horizontalBudget + MenuLayout.columnSpacing) / perColumn))
+        let maxColumns = MenuLayout.columnCount(fitting: horizontalBudget, scale: scale)
 
         // In all-entries mode, distribute columns using shortcuts-only section
         // heights so the panel is sized for the compact initial view. No-shortcut
@@ -346,7 +346,7 @@ final class PopupController {
         if UserDefaults.standard.wrapLongSections {
             let maxColumnHeight = maxPanelHeight * 0.60
             sectionPairs = sectionPairs.flatMap { pair in
-                MenuLayout.splitPaired(layout: pair.layout, full: pair.full, maxHeight: maxColumnHeight)
+                MenuLayout.splitPaired(layout: pair.layout, full: pair.full, maxHeight: maxColumnHeight, scale: scale)
             }
         }
 
@@ -356,9 +356,8 @@ final class PopupController {
         let distributedLayout = MenuLayout.consolidateTrailing(rawLayout)
         let actual = max(1, distributedLayout.count)
 
-        let contentWidth = CGFloat(actual) * MenuLayout.columnWidth
-            + CGFloat(actual - 1) * MenuLayout.columnSpacing
-        let width = min(screen.width * 0.96, max(560, contentWidth + 2 * Theme.contentPadding))
+        let contentWidth = MenuLayout.width(columns: actual, scale: scale)
+        let width = min(screen.width * 0.96, max(560 * scale, contentWidth + 2 * Theme.contentPadding))
 
         // Map layout sections back to full sections by UUID (stable, unique by
         // construction — each MenuSection.id is a let UUID generated at init).
@@ -370,7 +369,7 @@ final class PopupController {
         // Height is measured with an empty query. When "Only show when searching" is
         // off, showsAllItems is true here too — the measurement correctly captures the
         // taller all-entries height. When it is on, no-shortcut rows are absent.
-        let model = PopupFilterModel(app: app, columns: displayColumns)
+        let model = PopupFilterModel(app: app, columns: displayColumns, textScale: scale)
         model.onMenuDataChanged = { [weak self] in self?.onMenuDataChanged() }
         let measureView = rootView(content, model: model, width: width,
                                    height: nil, scrolls: false)

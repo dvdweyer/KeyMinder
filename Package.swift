@@ -21,7 +21,7 @@ let package = Package(
             "Scraping/ScrapedStringPolicy.swift", "Scraping/ShortcutFormatter.swift", "Scraping/SystemShortcutsProvider.swift",
             "Settings/AppIconVariant.swift", "Settings/DoubleTapTrigger.swift", "Settings/FavouritesStore.swift",
             "Settings/GlobalHotkey.swift", "Settings/IgnoreListStore.swift", "Settings/MenuBarIconStyle.swift",
-            "Settings/PopupDisplayMode.swift", "Settings/ThemeSettings.swift",
+            "Settings/PopupDisplayMode.swift", "Settings/PopupTextSize.swift", "Settings/ThemeSettings.swift",
             "Support/CustomShortcutsBridge.swift", "Support/FullDiskAccess.swift", "Support/Logging.swift",
             "Support/SettingsPorter.swift", "Support/SettingsSync.swift", "Support/ShortcutExporter.swift",
             "Support/SpokenKeys.swift",

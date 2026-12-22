@@ -175,7 +175,7 @@ final class SettingsPorterTests: XCTestCase {
     // MARK: - Keys list invariants
 
     func testKeys_hasExpectedCount() {
-        XCTAssertEqual(SettingsPorter.keys.count, 26)
+        XCTAssertEqual(SettingsPorter.keys.count, 27)
     }
 
     func testKeys_hasNoDuplicates() {

@@ -255,6 +255,13 @@ final class SettingsModel {
         }
     }
 
+    var popupTextSize = UserDefaults.standard.popupTextSize {
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.popupTextSize = popupTextSize
+        }
+    }
+
     private(set) var menuBarIconStyle: MenuBarIconStyle = UserDefaults.standard.menuBarIconStyle {
         didSet {
             guard !isRefreshing else { return }
@@ -431,6 +438,7 @@ final class SettingsModel {
         receiveBetaUpdates = defaults.receiveBetaUpdates
         receiveAlphaUpdates = defaults.receiveAlphaUpdates
         popupDisplayMode = defaults.popupDisplayMode
+        popupTextSize = defaults.popupTextSize
         menuBarIconStyle = defaults.menuBarIconStyle
         appIconVariant = defaults.appIconVariant
         matchAppIconToTrigger = defaults.matchAppIconToTrigger
@@ -857,6 +865,12 @@ private struct PopupSettingsBody: View {
             }
             .pickerStyle(.menu)
             .labelsHidden()
+
+            Picker("Popup text size", selection: $model.popupTextSize) {
+                ForEach(PopupTextSize.allCases, id: \.self) { size in
+                    Text(size.label).tag(size)
+                }
+            }
         }
         .padding(20)
         .frame(width: settingsWidth, alignment: .topLeading)

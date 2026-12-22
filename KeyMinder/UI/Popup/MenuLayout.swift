@@ -16,6 +16,14 @@ enum MenuLayout {
     /// Estimated height of one separator rule (1 pt line + top/bottom padding).
     static let separatorHeight: CGFloat = 9
 
+    static func width(columns: Int, scale: CGFloat) -> CGFloat {
+        (CGFloat(columns) * columnWidth + CGFloat(max(0, columns - 1)) * columnSpacing) * scale
+    }
+
+    static func columnCount(fitting width: CGFloat, scale: CGFloat) -> Int {
+        max(1, Int((width / scale + columnSpacing) / (columnWidth + columnSpacing)))
+    }
+
     /// Estimated rendered height of one section card.
     ///
     /// `MenuSectionView` is a `VStack(spacing: rowSpacing)` whose children are:
@@ -65,8 +73,8 @@ enum MenuLayout {
     /// absent from `layout` stays with the preceding layout row (leading ones go
     /// to the first piece), so no row is dropped or duplicated.
     static func splitPaired(layout: MenuSection, full: MenuSection,
-                            maxHeight: CGFloat) -> [(layout: MenuSection, full: MenuSection)] {
-        let layoutPieces = split([layout], maxHeight: maxHeight)
+                            maxHeight: CGFloat, scale: CGFloat = 1) -> [(layout: MenuSection, full: MenuSection)] {
+        let layoutPieces = split([layout], maxHeight: maxHeight / scale)
         guard layoutPieces.count > 1 else { return [(layout: layout, full: full)] }
 
         var pieceOf: [Shortcut.ID: Int] = [:]
