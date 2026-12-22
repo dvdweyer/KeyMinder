@@ -30,6 +30,8 @@ struct Shortcut: Identifiable, Hashable, @unchecked Sendable {
     /// Shown as usual, since that state changes with context (Copy without a selection), but not
     /// counted by the conflict indicator.
     var isGreyedOut: Bool = false
+    /// Original AX titles, used only to address the corresponding App Shortcuts entry.
+    var rawMenuPath: [String]? = nil
 
     // AXUIElement is a CFTypeRef (opaque class) and can't participate in
     // automatic Hashable synthesis. Identity is fully determined by the UUID.

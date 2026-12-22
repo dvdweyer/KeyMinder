@@ -31,6 +31,6 @@ struct NativeShortcutEditor {
     let restoreDefault: (Shortcut) -> Void
 
     func isCustomized(_ shortcut: Shortcut) -> Bool {
-        customizedKeys.contains(UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title))
+        UserKeyEquivalent.menuPathKey(for: shortcut).map(customizedKeys.contains) ?? false
     }
 }

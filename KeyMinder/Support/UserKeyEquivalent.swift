@@ -29,6 +29,13 @@ enum UserKeyEquivalent {
         (parents + [title]).map { "\u{1b}" + $0 }.joined()
     }
 
+    static func menuPathKey(for shortcut: Shortcut) -> String? {
+        let parts = shortcut.rawMenuPath ?? shortcut.parents + [shortcut.title]
+        guard parts.count > 1, parts.allSatisfy({ !$0.isEmpty && !$0.contains("\u{1b}") }),
+              let title = parts.last else { return nil }
+        return menuPathKey(parents: Array(parts.dropLast()), title: title)
+    }
+
     static func action(for event: NSEvent) -> RecorderAction {
         action(keyCode: event.keyCode, modifierFlags: event.modifierFlags,
                character: ShortcutFormatter.baseCharacter(of: event))

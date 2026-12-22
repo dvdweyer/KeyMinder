@@ -845,11 +845,13 @@ struct ShortcutRow: View {
     private var editable: Bool { !dimmed && CustomShortcutsBridge.canEdit(shortcut) }
 
     /// Native editing wins; the CustomShortcuts hand-off covers apps it can't edit.
-    private var nativeEditor: NativeShortcutEditor? { editable ? editor : nil }
+    private var nativeEditor: NativeShortcutEditor? {
+        editable && UserKeyEquivalent.menuPathKey(for: shortcut) != nil ? editor : nil
+    }
 
     /// The CustomShortcuts hand-off, when native editing is off or still needs Full Disk Access.
     private var customizable: Bool {
-        onCustomize != nil && editable && (editor == nil || editor?.needsFullDiskAccess == true)
+        onCustomize != nil && editable && (nativeEditor == nil || nativeEditor?.needsFullDiskAccess == true)
     }
 
     private var clickable: Bool { shortcut.axElement != nil && !dimmed }

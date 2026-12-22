@@ -33,6 +33,15 @@ final class UserKeyEquivalentTests: XCTestCase {
                        "\u{1b}Format\u{1b}Font\u{1b}Bigger")
     }
 
+    func testNativeMenuPathKeepsOriginalTitlesAndRejectsPathDelimiters() {
+        var shortcut = Shortcut(title: "Café", keys: "⌘K")
+        shortcut.rawMenuPath = ["\u{200F}File", "Cafe\u{301}"]
+        let path = UserKeyEquivalent.menuPathKey(for: shortcut)
+        XCTAssertEqual(path.map { Array($0.utf8) }, Array("\u{1b}\u{200F}File\u{1b}Cafe\u{301}".utf8))
+        shortcut.rawMenuPath = ["File", "\u{1b}Edit"]
+        XCTAssertNil(UserKeyEquivalent.menuPathKey(for: shortcut))
+    }
+
     func testLettersAreLowercasedWithShiftFlag() {
         XCTAssertEqual(encode(0x28, [.command], "k"), "@k")
         XCTAssertEqual(encode(0x28, [.command, .shift], "k"), "$@k")

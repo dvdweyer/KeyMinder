@@ -752,8 +752,8 @@ final class PopupController {
         case .cancel:
             model.recording = nil
         case .clear:
-            let key = UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title)
-            if let bundleID = model.app.bundleIdentifier,
+            if let key = UserKeyEquivalent.menuPathKey(for: shortcut),
+               let bundleID = model.app.bundleIdentifier,
                UserKeyEquivalentStore.value(for: key, bundleID: bundleID) != nil {
                 save(nil, for: shortcut)
             } else {
@@ -797,8 +797,8 @@ final class PopupController {
     /// Writes (or with `nil` removes) the shortcut, then closes the popup so the
     /// next one scrapes the app again.
     private func save(_ value: String?, for shortcut: Shortcut) {
-        guard let model = filterModel, let bundleID = model.app.bundleIdentifier, let pid = model.app.pid else { return }
-        let key = UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title)
+        guard let model = filterModel, let bundleID = model.app.bundleIdentifier,
+              let pid = model.app.pid, let key = UserKeyEquivalent.menuPathKey(for: shortcut) else { return }
         guard UserKeyEquivalentStore.set(value, for: key, bundleID: bundleID, pid: pid) else {
             if var state = model.recording {
                 state.note = .failed
