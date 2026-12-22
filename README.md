@@ -19,7 +19,7 @@ KeyMinder checks for updates automatically and notifies you when a new version i
 
 KeyMinder is fully localized. The interface adapts automatically to your Mac's system language:
 
-Arabic, Danish, Dutch, Finnish, French, German, Hebrew, Hindi, Italian, Japanese, Norwegian, Portuguese (Brazil and Portugal), Simplified Chinese, Spanish, Swedish, Traditional Chinese, and English.
+Arabic, Bengali, Danish, Dutch, English, Finnish, French, German, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese (Brazil and Portugal), Russian, Simplified Chinese, Spanish, Swedish, Thai, Traditional Chinese, Turkish, and Vietnamese.
 
 ## Why not on the App Store?
 
@@ -27,9 +27,21 @@ KeyMinder reads other apps' menus via the macOS Accessibility API. This is funda
 
 KeyMinder is distributed as a notarized Developer ID build.
 
+## Installation
+
+Download KeyMinder from [keyminder.app](https://keyminder.app/) or install it with Homebrew.
+
+```bash
+brew install --cask dvdweyer/tap/keyminder
+```
+
+## Uninstalling
+
+Quit KeyMinder and move it from Applications to the Trash. For a Homebrew installation, run `brew uninstall --cask --zap keyminder` to remove the app and its cask-listed files. Remove KeyMinder from Accessibility or System & App Protection Override in System Settings → Privacy & Security.
+
 ## Building from source
 
-Open `KeyMinder.xcodeproj` in Xcode and press ⌘R. Xcode 15 or later required.
+Open `KeyMinder.xcodeproj` in Xcode 16 or later and build with ⌘B. See [Contributing](CONTRIBUTING.md) for signing and testing.
 
 **Important:** do not build into the project folder if it lives in iCloud Drive — build products acquire iCloud extended attributes that cause codesign to fail. Build to the default DerivedData location or `/tmp`.
 
@@ -38,7 +50,7 @@ Open `KeyMinder.xcodeproj` in Xcode and press ⌘R. Xcode 15 or later required.
 After building, copy to `/Applications` before granting Accessibility permission — macOS TCC does not register apps run from DerivedData or `/tmp`. On first launch a welcome wizard guides you through granting Accessibility access and choosing a trigger:
 
 ```bash
-cp -R /tmp/KeyMinder-build/Build/Products/Debug/KeyMinder.app /Applications/
+cp -R ~/Library/Developer/Xcode/DerivedData/KeyMinder-*/Build/Products/Debug/KeyMinder.app /Applications/
 xattr -cr /Applications/KeyMinder.app
 open /Applications/KeyMinder.app
 ```
