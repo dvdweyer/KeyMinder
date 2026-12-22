@@ -226,6 +226,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             "receiveBetaUpdates", "receiveAlphaUpdates", "debugLoggingEnabled",
         ]
         var values = keys.map { key -> String in
+            if key == "pinnedShortcuts" {
+                let count = UserDefaults.standard.stringArray(forKey: key)?.count ?? 0
+                return "\(key)=\(count) entries"
+            }
+            if key == "ignoreList" {
+                let count = UserDefaults.standard.data(forKey: key)
+                    .flatMap { try? JSONDecoder().decode(IgnoreData.self, from: $0) }
+                    .map { $0.globalTitles.count + $0.perApp.values.reduce(0) { $0 + $1.count } }
+                return "\(key)=\(count ?? 0) entries"
+            }
             let value = UserDefaults.standard.object(forKey: key)
             return "\(key)=\(value.map { "\($0)" } ?? "<unset>")"
         }
