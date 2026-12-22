@@ -540,8 +540,10 @@ private struct FilterableShortcutsView: View {
 
     private func exportShortcuts() {
         let md = ShortcutExporter.markdown(for: model.app)
+        NSApp.activate()
 
         let alert = NSAlert()
+        alert.window.level = .modalPanel
         alert.messageText = String(localized: "Export \(model.app.appName) Shortcuts")
         alert.informativeText = String(localized: "Save as a Markdown file, or copy to the clipboard.")
         alert.addButton(withTitle: String(localized: "Save as File…"))

@@ -490,6 +490,7 @@ final class PopupController {
             handler: { [weak self] event in
                 guard let self else { return event }
                 DoubleTapTrigger.shared.interruptTap()
+                guard self.isPopupEvent(event) else { return event }
                 if self.filterModel?.recording != nil {
                     self.handleRecordingKey(event)
                     return nil
@@ -594,7 +595,17 @@ final class PopupController {
         if let flagsLocal = NSEvent.addLocalMonitorForEvents(
             matching: .flagsChanged,
             handler: { [weak self] event in
-                self?.handleFlagsChanged(event)
+                guard let self else { return event }
+                if self.isPopupEvent(event) {
+                    self.handleFlagsChanged(event)
+                } else if let model = self.filterModel {
+                    model.heldModifiers.formIntersection(Self.heldFilter(from: event.modifierFlags))
+                    if var recording = model.recording {
+                        let held = Self.modifierPreview(event.modifierFlags)
+                        recording.preview = String(recording.preview.filter { held.contains($0) })
+                        model.recording = recording
+                    }
+                }
                 return event
             }
         ) {
@@ -817,6 +828,11 @@ final class PopupController {
             return
         }
         filterModel.heldModifiers = Self.heldFilter(from: event.modifierFlags)
+    }
+
+    private func isPopupEvent(_ event: NSEvent) -> Bool {
+        guard let panel, NSApp.modalWindow == nil else { return false }
+        return event.window === panel || (event.window == nil && event.windowNumber == panel.windowNumber)
     }
 
     /// Returns the held modifier glyphs that act as a filter, according to `flags`.

@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Export dialogs and other KeyMinder windows receive their own keyboard input while the popup is open
 - Up and Down select popup rows, and Return opens the first actionable result when a search has no selection
 - Modifier-clicks, scrolling, and long presses no longer count toward the double-tap trigger
 - Enabling iCloud sync on a second Mac fills unset preferences from iCloud
