@@ -118,6 +118,9 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
   `/Applications`. KeyMinder needs no other TCC permission, except Full Disk
   Access if you choose to edit the shortcuts of sandboxed apps; it never needs
   Screen Recording.
+- When you stop using native shortcut editing, you can remove KeyMinder under
+  System Settings → Privacy & Security → Full Disk Access. The Shortcuts
+  settings tab shows whether the grant is still active.
 - If you no longer use KeyMinder, revoke its Accessibility permission:
   ```
   tccutil reset Accessibility org.afaik.KeyMinder

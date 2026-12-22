@@ -866,24 +866,51 @@ private struct PopupSettingsBody: View {
 
 // MARK: - FullDiskAccessRow
 
-/// Full Disk Access state for native shortcut editing, re-read whenever the row appears.
 private struct FullDiskAccessRow: View {
-    @State private var granted = FullDiskAccess.isGranted
+    let editingEnabled: Bool
+    @State private var status = FullDiskAccess.status
+    @State private var showRevocationPrompt = false
+
+    private var granted: Bool { status == .granted }
+
+    private var label: LocalizedStringKey {
+        switch status {
+        case .granted: "Full Disk Access granted"
+        case .denied: "No Full Disk Access (sandboxed apps can’t be edited)"
+        case .unknown: "Full Disk Access could not be verified"
+        }
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: granted ? "checkmark.circle.fill" : "lock.circle")
-                .foregroundStyle(granted ? Color.green : Color.secondary)
-            Text(granted ? "Full Disk Access granted" : "No Full Disk Access (sandboxed apps can’t be edited)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            if !granted {
-                Button("Open Settings…") { FullDiskAccess.openSettings() }
-                    .controlSize(.small)
+        Group {
+            if editingEnabled || granted {
+                HStack(spacing: 8) {
+                    Image(systemName: granted ? "checkmark.circle.fill" : "lock.circle")
+                        .foregroundStyle(granted ? Color.green : Color.secondary)
+                        .accessibilityHidden(true)
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Button("Open Settings…") { FullDiskAccess.openSettings() }
+                        .controlSize(.small)
+                }
             }
         }
-        .onAppear { granted = FullDiskAccess.isGranted }
+        .onAppear { status = FullDiskAccess.status }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            status = FullDiskAccess.status
+        }
+        .onChange(of: editingEnabled) { _, enabled in
+            status = FullDiskAccess.status
+            if !enabled && granted { showRevocationPrompt = true }
+        }
+        .alert("Remove Full Disk Access?", isPresented: $showRevocationPrompt) {
+            Button("Later", role: .cancel) {}
+            Button("Open System Settings") { FullDiskAccess.openSettings() }
+        } message: {
+            Text("You can remove KeyMinder from Full Disk Access in System Settings → Privacy & Security.")
+        }
     }
 }
 
@@ -1091,10 +1118,8 @@ private struct ShortcutsSettingsBody: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if model.editShortcutsNatively {
-                FullDiskAccessRow()
-                    .padding(.leading, 20)
-            }
+            FullDiskAccessRow(editingEnabled: model.editShortcutsNatively)
+                .padding(.leading, 20)
         }
         .padding(20)
         .frame(width: settingsWidth, alignment: .topLeading)
