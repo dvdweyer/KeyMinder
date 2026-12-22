@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "In Privacy & Security → System & App Protection Override, add %@ to KeyMinder’s list of allowed apps or give KeyMinder full access. The popup will update automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge %@ unter „Datenschutz & Sicherheit → System- & App-Schutz aufheben“ zur Liste der für KeyMinder erlaubten Apps hinzu oder gewähre KeyMinder vollständigen Zugriff. Das Fenster wird automatisch aktualisiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Privacy & Security → System & App Protection Override, add %@ to KeyMinder’s list of allowed apps or give KeyMinder full access. The popup will update automatically."
+          }
+        }
+      }
+    },
     "Show Shortcuts  %@ (unavailable)" : {
       "localizations" : {
         "de" : {
