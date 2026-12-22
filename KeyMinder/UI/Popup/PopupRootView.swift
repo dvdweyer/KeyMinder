@@ -584,10 +584,11 @@ private struct FilterableShortcutsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
+        .help("Settings")
     }
 
     private var modifierButtons: some View {
-        let mods: [(glyph: Character, label: String)] = [
+        let mods: [(glyph: Character, label: LocalizedStringKey)] = [
             ("⌃", "Control"), ("⌥", "Option"), ("⇧", "Shift"), ("⌘", "Command"),
         ]
         let appID = model.app.bundleIdentifier ?? model.app.appName
@@ -597,6 +598,7 @@ private struct FilterableShortcutsView: View {
                     model.toggleModifier(item.glyph)
                 }
                 .accessibilityLabel(item.label)
+                .help(Text(item.label))
             }
             if FavouritesStore.shared.hasFavourites(for: appID) {
                 FavouritesToggle(isActive: model.showOnlyFavourites) {
@@ -975,6 +977,7 @@ private struct FavouritesToggle: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Favourites")
+        .help("Favourites")
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityValue(isActive ? "on" : "off")
     }
