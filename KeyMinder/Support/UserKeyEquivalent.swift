@@ -7,6 +7,7 @@ import AppKit
 /// Pure, so it can be unit-tested. The inverse lives in
 /// `SystemShortcutsProvider.formatUserKeyEquivalent(_:)`.
 enum UserKeyEquivalent {
+    static let modifierMarkers: Set<Character> = ["^", "~", "$", "@", "#"]
 
     /// What a key press means while a row is recording.
     enum RecorderAction: Equatable {
@@ -18,12 +19,21 @@ enum UserKeyEquivalent {
         case record(String)
         /// Not usable as a menu shortcut (no modifier, unknown key).
         case invalid
+        /// AppKit interprets the key as part of the modifier prefix.
+        case unsupportedKey
     }
 
     /// The `NSUserKeyEquivalents` key for a menu item: `"\u{1b}Format\u{1b}Font\u{1b}Bigger"`.
     /// A full path, so it only matches that one item even when titles repeat.
     static func menuPathKey(parents: [String], title: String) -> String {
         (parents + [title]).map { "\u{1b}" + $0 }.joined()
+    }
+
+    static func menuPathKey(for shortcut: Shortcut) -> String? {
+        let parts = shortcut.rawMenuPath ?? shortcut.parents + [shortcut.title]
+        guard parts.count > 1, parts.allSatisfy({ !$0.isEmpty && !$0.contains("\u{1b}") }),
+              let title = parts.last else { return nil }
+        return menuPathKey(parents: Array(parts.dropLast()), title: title)
     }
 
     static func action(for event: NSEvent) -> RecorderAction {
@@ -41,6 +51,9 @@ enum UserKeyEquivalent {
             if keyCode == 0x33 || keyCode == 0x75 { return .clear }
         }
         guard let value = encode(keyCode: keyCode, modifierFlags: modifierFlags, character: character) else {
+            if !flags.subtracting(.shift).isEmpty, let key = character?.first, modifierMarkers.contains(key) {
+                return .unsupportedKey
+            }
             return .invalid
         }
         return .record(value)
@@ -66,6 +79,7 @@ enum UserKeyEquivalent {
         } else {
             guard let character, let scalar = character.unicodeScalars.first,
                   character.unicodeScalars.count == 1,
+                  let keyCharacter = character.first, !modifierMarkers.contains(keyCharacter),
                   isUsable(scalar) else { return nil }
             key = character.lowercased()
         }

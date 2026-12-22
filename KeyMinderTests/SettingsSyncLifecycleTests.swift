@@ -91,10 +91,59 @@ final class SettingsSyncLifecycleTests: XCTestCase {
 
     func testWouldApplyRemoteDetectsANewerRemoteValue() {
         let (sync, kvs) = makeSync()
+        defaults.set(false, forKey: "showSystemShortcuts")
         kvs.set(true as NSNumber, forKey: "showSystemShortcuts")
         kvs.set(Date().timeIntervalSince1970, forKey: "__ts_showSystemShortcuts")
         XCTAssertTrue(sync.wouldApplyRemote(),
-                      "a KVS value with no matching local timestamp on record should be seen as pullable")
+                      "a newer KVS value would replace an existing local setting")
+    }
+
+    func testInitialSeedFillsOnlyMissingKeysWithoutPrompting() throws {
+        let suite = "SettingsSyncLifecycleTests.\(UUID().uuidString)"
+        let firstDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { firstDefaults.removePersistentDomain(forName: suite) }
+        let (second, kvs) = makeSync()
+        let first = SettingsSync(kvs: kvs, defaults: firstDefaults)
+        firstDefaults.set(["example.app|Copy|⌘C"], forKey: "pinnedShortcuts")
+        firstDefaults.set(true, forKey: "showSystemShortcuts")
+        first.start()
+        defer { first.stop(); second.stop() }
+
+        defaults.set(false, forKey: "showSystemShortcuts")
+        XCTAssertFalse(second.wouldApplyRemote())
+        second.start()
+        XCTAssertEqual(defaults.stringArray(forKey: "pinnedShortcuts"), ["example.app|Copy|⌘C"])
+        XCTAssertFalse(defaults.bool(forKey: "showSystemShortcuts"))
+    }
+
+    func testLocalDeletionSurvivesAStaleSeedAfterRestart() {
+        let (sync, kvs) = makeSync()
+        let key = "pinnedShortcuts"
+        let pins = ["example.app|Copy|⌘C"]
+        defaults.set(pins, forKey: key)
+        sync.start()
+        defaults.removeObject(forKey: key)
+        sync.flush()
+        sync.stop()
+
+        kvs.set(pins, forKey: key)
+        kvs.set(0.0, forKey: "__ts_\(key)")
+        sync.start()
+        defer { sync.stop() }
+        XCTAssertNil(defaults.object(forKey: key))
+    }
+
+    func testLegacyAutomaticUpdatePreferenceStaysLocal() {
+        let (sync, kvs) = makeSync()
+        let key = "SUEnableAutomaticChecks"
+        defaults.set(false, forKey: key)
+        defaults.set([key: false], forKey: "__lastSyncedValues")
+        kvs.set(true, forKey: key)
+        kvs.set(Date().timeIntervalSince1970, forKey: "__ts_\(key)")
+        sync.start()
+        defer { sync.stop() }
+        XCTAssertFalse(defaults.bool(forKey: key))
+        XCTAssertEqual(kvs.object(forKey: key) as? Bool, true)
     }
 
     func testConfirmICloudWithRemoteAdoptsTheRemoteValue() {
@@ -111,7 +160,9 @@ final class SettingsSyncLifecycleTests: XCTestCase {
         defaults.set(false, forKey: "showSystemShortcuts")
         kvs.set(true as NSNumber, forKey: "showSystemShortcuts")
         kvs.set(Date().timeIntervalSince1970, forKey: "__ts_showSystemShortcuts")
+        kvs.set(["example.app|Copy|⌘C"], forKey: "pinnedShortcuts")
         sync.startWithLocalPriority() // "Keep Local Settings" path
+        XCTAssertNil(defaults.object(forKey: "pinnedShortcuts"))
         XCTAssertEqual(defaults.bool(forKey: "showSystemShortcuts"), false)
         XCTAssertEqual(kvs.object(forKey: "showSystemShortcuts") as? NSNumber, false,
                        "keeping local settings must also overwrite the remote value, not just skip pulling it")

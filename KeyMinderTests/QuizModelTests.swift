@@ -25,6 +25,16 @@ final class QuizModelTests: XCTestCase {
 
     // MARK: - checkAnswer
 
+    func testUnanswerableShortcutsAreExcluded() {
+        let section = makeSection("Edit", shortcuts: [
+            makeShortcut(title: "Emoji & Symbols", keys: "🌐E"),
+            makeShortcut(title: "Start Dictation", keys: "🎤"),
+            makeShortcut(title: "Copy", keys: "⌘C"),
+        ])
+        let model = QuizModel(sections: [section], appName: "TestApp", appIcon: nil, bundleID: nil)
+        XCTAssertEqual(model.activeQuestions.map(\.title), ["Copy"])
+    }
+
     func testCheckAnswer_correctKeys_scoresAndSetsCorrectPhase() {
         let model = makeModel()
         let answer = model.current!.keys
@@ -83,6 +93,17 @@ final class QuizModelTests: XCTestCase {
     }
 
     // MARK: - restart
+
+    func testRoundDefaultsToFifteenAndCanIncludeEveryQuestion() {
+        let model = makeModel(questionCount: 20)
+        XCTAssertEqual(model.total, 15)
+        XCTAssertEqual(Set(model.activeQuestions.map(\.title)).count, 15)
+        model.checkAnswer(model.current!.keys)
+        model.includesAllQuestions = true
+        XCTAssertEqual(model.total, 20)
+        XCTAssertEqual(model.score, 0)
+        XCTAssertEqual(model.currentIndex, 0)
+    }
 
     func testRestart_withoutBundleID_resetsFromDone() {
         let model = makeModel(questionCount: 2)   // makeModel passes bundleID: nil

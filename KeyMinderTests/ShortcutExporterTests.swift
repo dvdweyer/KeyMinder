@@ -29,9 +29,7 @@ final class ShortcutExporterTests: XCTestCase {
         let result = ShortcutExporter.markdown(for: app(name: "Finder", sections: [
             section("File", groups: [group(shortcuts: [shortcut("New Window", keys: "⌘N")])])
         ]))
-        XCTAssertTrue(result.contains("# Finder"))
-        XCTAssertTrue(result.contains("## File"))
-        XCTAssertTrue(result.contains("`⌘N` — New Window"))
+        XCTAssertEqual(result, "# Finder\n\n## File\n\n- `⌘N` — New Window")
     }
 
     func testSubmenu_includesH3Header() {
@@ -47,6 +45,15 @@ final class ShortcutExporterTests: XCTestCase {
             section("File", groups: [group(shortcuts: [shortcut("Open", keys: "")])])
         ]))
         XCTAssertFalse(result.contains("## File"), "Section with only unkeyed shortcuts should be omitted")
+    }
+
+    func testDisabledShortcutsAndEmptySectionsAreOmitted() {
+        let disabled = Shortcut(title: "Disabled", keys: "⌃1", isDisabled: true)
+        let result = ShortcutExporter.markdown(for: app(name: "App", sections: [
+            section("File", groups: [group(shortcuts: [shortcut("Open", keys: "⌘O"), disabled])]),
+            section("System", groups: [group(shortcuts: [disabled])]),
+        ]))
+        XCTAssertEqual(result, "# App\n\n## File\n\n- `⌘O` — Open")
     }
 
     // MARK: - Markdown injection prevention

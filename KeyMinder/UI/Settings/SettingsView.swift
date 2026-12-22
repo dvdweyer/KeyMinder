@@ -4,20 +4,59 @@ import AppKit
 import UniformTypeIdentifiers
 import os
 
-// MARK: - SettingsWindowController
+private let settingsWidth: CGFloat = 490
 
-/// Opens (or focuses) a single settings window. The instance is released when
-/// the window closes, so a fresh one is created the next time.
+private enum SettingsTab: String, CaseIterable {
+    case general, popup, shortcuts, ignored, advanced
+
+    var identifier: NSToolbarItem.Identifier { .init(rawValue) }
+
+    var label: String {
+        switch self {
+        case .general: String(localized: "General")
+        case .popup: String(localized: "Popup")
+        case .shortcuts: String(localized: "Shortcuts")
+        case .ignored: String(localized: "Ignored")
+        case .advanced: String(localized: "Advanced")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .general: "gearshape"
+        case .popup: "list.bullet.rectangle.portrait"
+        case .shortcuts: "keyboard"
+        case .ignored: "eye.slash"
+        case .advanced: "slider.horizontal.3"
+        }
+    }
+
+    @MainActor @ViewBuilder
+    func body(model: SettingsModel) -> some View {
+        switch self {
+        case .general: GeneralSettingsBody(model: model)
+        case .popup: PopupSettingsBody(model: model)
+        case .shortcuts: ShortcutsSettingsBody(model: model)
+        case .ignored:
+            IgnoredSettingsBody(
+                showAddIgnoredAppSheet: .constant(false),
+                showAddMenuSheet: .constant(false),
+                showAddGlobalSheet: .constant(false),
+                showAddAppSheet: .constant(false)
+            )
+        case .advanced: AdvancedSettingsBody(model: model)
+        }
+    }
+}
+
+/// Opens or focuses a single settings window. The window is released on close.
 @MainActor
-final class SettingsWindowController: NSWindowController, NSWindowDelegate {
-
+final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
     private static var instance: SettingsWindowController?
+    private let model = SettingsModel()
+    private var selectedTab: SettingsTab = .general
 
-    /// Pre-measured natural heights for each tab (0=General, 1=Popup, 2=Ignored, 3=Developer),
-    /// capped at 85 % of the available screen height.
-    private var tabHeights: [CGFloat] = [0, 0, 0, 0]
-
-    /// Set by `AppDelegate`, which owns the Sparkle updater.
+    /// Set by AppDelegate, which owns the Sparkle updater.
     static var onCheckForUpdates: () -> Void = {}
 
     static func show() {
@@ -30,65 +69,81 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private init() {
-        let screenH = (NSScreen.main?.visibleFrame.height ?? 900) * 0.85
-        let m = SettingsModel()
-
-        // Measure each tab independently (no-ScrollView tabs give exact heights;
-        // the Ignored tab has a ScrollView so it gets capped at screenH via min()).
-        // Add 24 pt buffer to all tabs: sizeThatFits slightly underestimates due to
-        // rounding, padding inset overhead, and ScrollView wrapper costs.
-        let genRaw = NSHostingController(rootView: GeneralSettingsBody(model: m))
-            .sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-        let popupRaw = NSHostingController(rootView: PopupSettingsBody(model: m))
-            .sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-        let ignoredRaw = NSHostingController(rootView: IgnoredSettingsBody(
-                showAddIgnoredAppSheet: .constant(false),
-                showAddMenuSheet: .constant(false),
-                showAddGlobalSheet: .constant(false),
-                showAddAppSheet: .constant(false)
-            )).sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-        let developerRaw = NSHostingController(rootView: DeveloperSettingsBody(model: m))
-            .sizeThatFits(in: CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)).height + 24
-
-        let tabBarH: CGFloat = 44   // tab picker (≈32 pt) + divider (1 pt) + padding
-
-        tabHeights = [
-            min(genRaw      + tabBarH, screenH).rounded(),
-            min(popupRaw    + tabBarH, screenH).rounded(),
-            min(ignoredRaw  + tabBarH, screenH).rounded(),
-            min(developerRaw + tabBarH, screenH).rounded()
-        ]
-
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: tabHeights[0]),
-            styleMask:   [.titled, .closable],
-            backing:     .buffered,
-            defer:       false
+            contentRect: NSRect(x: 0, y: 0, width: settingsWidth, height: 480),
+            styleMask: [.titled, .closable], backing: .buffered, defer: false
         )
         window.title = String(localized: "KeyMinder Settings")
-        window.center()
         super.init(window: window)
         window.delegate = self
-        window.contentView = NSHostingView(rootView: SettingsView(model: m, onTabChange: { [weak self] tab in
-            self?.resize(to: tab)
-        }))
+        window.toolbarStyle = .preference
+        let toolbar = NSToolbar(identifier: "KeyMinderSettings")
+        toolbar.delegate = self
+        toolbar.displayMode = .iconAndLabel
+        window.toolbar = toolbar
+        showTab(.general, animated: false)
+        window.center()
     }
 
     required init?(coder: NSCoder) { nil }
 
-    private func resize(to tab: Int) {
-        guard let w = window, tab < tabHeights.count else { return }
-        let newH = tabHeights[tab]
-        var f = w.frame
-        f.origin.y -= newH - f.height   // keep top of window fixed
-        f.size.height = newH
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.18
-            w.animator().setFrame(f, display: true)
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        SettingsTab.allCases.map(\.identifier)
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        toolbarAllowedItemIdentifiers(toolbar)
+    }
+
+    func toolbarSelectableItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        toolbarAllowedItemIdentifiers(toolbar)
+    }
+
+    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier identifier: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        guard let tab = SettingsTab(rawValue: identifier.rawValue) else { return nil }
+        let item = NSToolbarItem(itemIdentifier: identifier)
+        item.label = tab.label
+        item.image = NSImage(systemSymbolName: tab.systemImage, accessibilityDescription: tab.label)
+        item.target = self
+        item.action = #selector(selectTab(_:))
+        return item
+    }
+
+    @objc private func selectTab(_ sender: NSToolbarItem) {
+        guard let tab = SettingsTab(rawValue: sender.itemIdentifier.rawValue), tab != selectedTab else { return }
+        showTab(tab, animated: true)
+    }
+
+    private func showTab(_ tab: SettingsTab, animated: Bool) {
+        guard let window else { return }
+        if model.isRecording { model.stopRecording() }
+        selectedTab = tab
+        window.toolbar?.selectedItemIdentifier = tab.identifier
+
+        let content = tab.body(model: model)
+        let measure = NSHostingController(rootView: content)
+        let naturalHeight = measure.sizeThatFits(in: CGSize(width: settingsWidth, height: .greatestFiniteMagnitude)).height
+        let maxHeight = (window.screen?.visibleFrame.height ?? NSScreen.main?.visibleFrame.height ?? 900) * 0.85
+        let contentRect = NSRect(x: 0, y: 0, width: settingsWidth, height: naturalHeight.rounded() + 24)
+        let height = min(window.frameRect(forContentRect: contentRect).height, maxHeight)
+        var frame = window.frame
+        frame.origin.y += frame.height - height
+        frame.size.height = height
+
+        if tab == .ignored {
+            window.contentView = NSHostingView(rootView: IgnoredSettingsView())
+        } else {
+            window.contentView = NSHostingView(rootView: ScrollView { content })
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = animated ? 0.18 : 0
+            window.animator().setFrame(frame, display: true)
         }
     }
 
     func windowWillClose(_ notification: Notification) {
+        if model.isRecording { model.stopRecording() }
         Self.instance = nil
         DockIconManager.shared.windowClosed()
     }
@@ -104,56 +159,89 @@ final class SettingsModel {
 
     private(set) var hotkey:             GlobalHotkey? = UserDefaults.standard.globalHotkey
     private(set) var isRecording:        Bool = false
-    private(set) var registrationFailed: Bool = false
+    private(set) var registrationFailed = HotkeyManager.shared.registrationFailed
+    private(set) var recordingNeedsModifier = false
 
     var launchAtLogin: Bool = LoginItemManager.shared.isEnabled {
         didSet {
-            guard launchAtLogin != LoginItemManager.shared.isEnabled else { return }
+            guard !isRefreshing, launchAtLogin != LoginItemManager.shared.isEnabled else { return }
             do {
                 try LoginItemManager.shared.setEnabled(launchAtLogin)
             } catch {
-                launchAtLogin = LoginItemManager.shared.isEnabled
                 Logger.settings.error("Login item toggle failed: \(error.localizedDescription, privacy: .private)")
             }
+            refreshLoginItem()
         }
+    }
+
+    private(set) var loginItemNeedsApproval = LoginItemManager.shared.requiresApproval
+
+    func refreshLoginItem() {
+        launchAtLogin = LoginItemManager.shared.isEnabled
+        loginItemNeedsApproval = LoginItemManager.shared.requiresApproval
     }
 
     // MARK: Double-tap trigger
 
     var showAllMenuItems: Bool = UserDefaults.standard.showAllMenuItems {
-        didSet { UserDefaults.standard.showAllMenuItems = showAllMenuItems }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showAllMenuItems = showAllMenuItems
+        }
     }
 
     var requireFilterForAllMenuItems: Bool = UserDefaults.standard.requireFilterForAllMenuItems {
-        didSet { UserDefaults.standard.requireFilterForAllMenuItems = requireFilterForAllMenuItems }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.requireFilterForAllMenuItems = requireFilterForAllMenuItems
+        }
     }
 
     var hideLargeSubmenus: Bool = UserDefaults.standard.hideLargeSubmenus {
-        didSet { UserDefaults.standard.hideLargeSubmenus = hideLargeSubmenus }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.hideLargeSubmenus = hideLargeSubmenus
+        }
     }
 
     var showSystemShortcuts: Bool = UserDefaults.standard.showSystemShortcuts {
-        didSet { UserDefaults.standard.showSystemShortcuts = showSystemShortcuts }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showSystemShortcuts = showSystemShortcuts
+        }
     }
 
     var showDeactivatedSystemShortcuts: Bool = UserDefaults.standard.showDeactivatedSystemShortcuts {
-        didSet { UserDefaults.standard.showDeactivatedSystemShortcuts = showDeactivatedSystemShortcuts }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showDeactivatedSystemShortcuts = showDeactivatedSystemShortcuts
+        }
     }
 
     var showThirdPartyShortcuts: Bool = UserDefaults.standard.showThirdPartyShortcuts {
-        didSet { UserDefaults.standard.showThirdPartyShortcuts = showThirdPartyShortcuts }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showThirdPartyShortcuts = showThirdPartyShortcuts
+        }
     }
 
     var automaticUpdatesEnabled: Bool = UserDefaults.standard.automaticUpdatesEnabled {
-        didSet { UserDefaults.standard.automaticUpdatesEnabled = automaticUpdatesEnabled }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.automaticUpdatesEnabled = automaticUpdatesEnabled
+        }
     }
 
     var debugLoggingEnabled: Bool = UserDefaults.standard.debugLoggingEnabled {
-        didSet { UserDefaults.standard.debugLoggingEnabled = debugLoggingEnabled }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.debugLoggingEnabled = debugLoggingEnabled
+        }
     }
 
     var receiveBetaUpdates: Bool = UserDefaults.standard.receiveBetaUpdates {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.receiveBetaUpdates = receiveBetaUpdates
             NotificationCenter.default.post(name: .receiveBetaUpdatesChanged, object: nil)
         }
@@ -161,17 +249,29 @@ final class SettingsModel {
 
     var receiveAlphaUpdates: Bool = UserDefaults.standard.receiveAlphaUpdates {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.receiveAlphaUpdates = receiveAlphaUpdates
             NotificationCenter.default.post(name: .receiveAlphaUpdatesChanged, object: nil)
         }
     }
 
     var popupDisplayMode: PopupDisplayMode = UserDefaults.standard.popupDisplayMode {
-        didSet { UserDefaults.standard.popupDisplayMode = popupDisplayMode }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.popupDisplayMode = popupDisplayMode
+        }
+    }
+
+    var popupTextSize = UserDefaults.standard.popupTextSize {
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.popupTextSize = popupTextSize
+        }
     }
 
     private(set) var menuBarIconStyle: MenuBarIconStyle = UserDefaults.standard.menuBarIconStyle {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.menuBarIconStyle = menuBarIconStyle
             NotificationCenter.default.post(name: .menuBarIconStyleChanged, object: nil)
         }
@@ -179,6 +279,7 @@ final class SettingsModel {
 
     private(set) var appIconVariant: AppIconVariant = UserDefaults.standard.appIconVariant {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.appIconVariant = appIconVariant
             appIconVariant.apply()
         }
@@ -186,6 +287,7 @@ final class SettingsModel {
 
     var matchAppIconToTrigger: Bool = UserDefaults.standard.matchAppIconToTrigger {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.matchAppIconToTrigger = matchAppIconToTrigger
             if matchAppIconToTrigger && doubleTapEnabled {
                 appIconVariant = doubleTapModifier.appIconVariant
@@ -195,39 +297,56 @@ final class SettingsModel {
 
     var hideFromDockAndMenuBar: Bool = UserDefaults.standard.hideFromDockAndMenuBar {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.hideFromDockAndMenuBar = hideFromDockAndMenuBar
             NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
         }
     }
 
-    var hasPopupTrigger: Bool { hotkey != nil || doubleTapEnabled }
+    var hasPopupTrigger: Bool {
+        doubleTapEnabled || (hotkey != nil && !HotkeyManager.shared.registrationFailed)
+    }
 
     var showConflictIndicator: Bool = UserDefaults.standard.showConflictIndicator {
-        didSet { UserDefaults.standard.showConflictIndicator = showConflictIndicator }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.showConflictIndicator = showConflictIndicator
+        }
     }
 
     var editShortcutsNatively: Bool = UserDefaults.standard.editShortcutsNatively {
-        didSet { UserDefaults.standard.editShortcutsNatively = editShortcutsNatively }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.editShortcutsNatively = editShortcutsNatively
+        }
     }
 
     var wrapLongSections: Bool = UserDefaults.standard.wrapLongSections {
-        didSet { UserDefaults.standard.wrapLongSections = wrapLongSections }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.wrapLongSections = wrapLongSections
+        }
     }
 
     var alwaysShowFavourites: Bool = UserDefaults.standard.alwaysShowFavourites {
-        didSet { UserDefaults.standard.alwaysShowFavourites = alwaysShowFavourites }
+        didSet {
+            guard !isRefreshing else { return }
+            UserDefaults.standard.alwaysShowFavourites = alwaysShowFavourites
+        }
     }
 
     var iCloudSyncEnabled: Bool = UserDefaults.standard.iCloudSyncEnabled {
         didSet {
-            UserDefaults.standard.iCloudSyncEnabled = iCloudSyncEnabled
+            guard !isRefreshing else { return }
+            guard oldValue != iCloudSyncEnabled else { return }
             if iCloudSyncEnabled {
                 if SettingsSync.shared.wouldApplyRemote() {
                     showingICloudConflictAlert = true
                 } else {
-                    SettingsSync.shared.start()
+                    confirmICloudWithRemote()
                 }
             } else {
+                UserDefaults.standard.iCloudSyncEnabled = false
                 SettingsSync.shared.stop()
             }
         }
@@ -236,15 +355,23 @@ final class SettingsModel {
     var showingICloudConflictAlert = false
 
     func confirmICloudWithRemote() {
+        UserDefaults.standard.iCloudSyncEnabled = true
         SettingsSync.shared.start()
     }
 
     func confirmICloudWithLocal() {
+        UserDefaults.standard.iCloudSyncEnabled = true
         SettingsSync.shared.startWithLocalPriority()
     }
 
     func cancelICloudEnable() {
         iCloudSyncEnabled = false
+    }
+
+    func cancelUnconfirmedICloudEnable() {
+        guard iCloudSyncEnabled, !UserDefaults.standard.iCloudSyncEnabled else { return }
+        showingICloudConflictAlert = false
+        cancelICloudEnable()
     }
 
     var showingClearICloudAlert = false
@@ -256,6 +383,7 @@ final class SettingsModel {
 
     var doubleTapEnabled: Bool = UserDefaults.standard.doubleTapEnabled {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.doubleTapEnabled = doubleTapEnabled
             applyDoubleTap()
             syncIcons()
@@ -265,6 +393,7 @@ final class SettingsModel {
 
     var doubleTapModifier: DoubleTapModifier = UserDefaults.standard.doubleTapModifier {
         didSet {
+            guard !isRefreshing else { return }
             UserDefaults.standard.doubleTapModifier = doubleTapModifier
             applyDoubleTap()
             syncIcons()
@@ -309,11 +438,50 @@ final class SettingsModel {
         }
     }
 
-    /// Re-reads every setting SettingsSync can apply from a remote change, so an open
-    /// Settings window doesn't keep showing pre-sync values until it's closed and reopened.
-    /// Each assignment still goes through its public didSet and re-writes UserDefaults, but
-    /// that's harmless: SettingsSync.push() no-ops on a value that already matches `snapshot`.
+    @ObservationIgnored private var isRefreshing = false
+
+    func refreshAfterImport() {
+        let defaults = UserDefaults.standard
+        isRecording = false
+        recordingNeedsModifier = false
+        removeMonitor()
+        isRefreshing = true
+        loadSyncedValues()
+        automaticUpdatesEnabled = defaults.automaticUpdatesEnabled
+        hotkey = defaults.globalHotkey
+        refreshLoginItem()
+        debugLoggingEnabled = defaults.debugLoggingEnabled
+        receiveBetaUpdates = defaults.receiveBetaUpdates
+        receiveAlphaUpdates = defaults.receiveAlphaUpdates
+        popupDisplayMode = defaults.popupDisplayMode
+        popupTextSize = defaults.popupTextSize
+        menuBarIconStyle = defaults.menuBarIconStyle
+        appIconVariant = defaults.appIconVariant
+        matchAppIconToTrigger = defaults.matchAppIconToTrigger
+        hideFromDockAndMenuBar = defaults.hideFromDockAndMenuBar
+        editShortcutsNatively = defaults.editShortcutsNatively
+        iCloudSyncEnabled = defaults.iCloudSyncEnabled
+        doubleTapEnabled = defaults.doubleTapEnabled
+        doubleTapModifier = defaults.doubleTapModifier
+        isRefreshing = false
+
+        if let hotkey {
+            registrationFailed = !HotkeyManager.shared.register(hotkey)
+        } else {
+            HotkeyManager.shared.unregister()
+            registrationFailed = false
+        }
+        applyDoubleTap()
+    }
+
+    /// Refreshes the open window without persisting values just received from iCloud.
     func refreshSyncedValues() {
+        isRefreshing = true
+        loadSyncedValues()
+        isRefreshing = false
+    }
+
+    private func loadSyncedValues() {
         showAllMenuItems = UserDefaults.standard.showAllMenuItems
         requireFilterForAllMenuItems = UserDefaults.standard.requireFilterForAllMenuItems
         hideLargeSubmenus = UserDefaults.standard.hideLargeSubmenus
@@ -323,7 +491,6 @@ final class SettingsModel {
         wrapLongSections = UserDefaults.standard.wrapLongSections
         alwaysShowFavourites = UserDefaults.standard.alwaysShowFavourites
         showConflictIndicator = UserDefaults.standard.showConflictIndicator
-        automaticUpdatesEnabled = UserDefaults.standard.automaticUpdatesEnabled
     }
 
     // MARK: Actions
@@ -332,6 +499,7 @@ final class SettingsModel {
         guard !isRecording else { return }
         isRecording = true
         registrationFailed = false
+        recordingNeedsModifier = false
         HotkeyManager.shared.unregister()
         DoubleTapTrigger.shared.stop()
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -343,8 +511,9 @@ final class SettingsModel {
 
     func stopRecording() {
         isRecording = false
+        recordingNeedsModifier = false
         removeMonitor()
-        if let hk = hotkey { HotkeyManager.shared.register(hk) }
+        if let hk = hotkey, !HotkeyManager.shared.register(hk) { registrationFailed = true }
         applyDoubleTap()
     }
 
@@ -372,6 +541,8 @@ final class SettingsModel {
                 registrationFailed = true
             }
             stopRecording()
+        } else {
+            recordingNeedsModifier = event.modifierFlags.intersection([.command, .option, .control]).isEmpty
         }
     }
 
@@ -383,115 +554,8 @@ final class SettingsModel {
     }
 }
 
-// MARK: - TabPickerView
+// MARK: - General settings
 
-/// Icon-only segmented control backed by NSSegmentedControl.
-/// Each segment shows only its SF Symbol; the tab label appears as a tooltip on hover.
-private struct TabPickerView: NSViewRepresentable {
-    struct Tab {
-        let label: String
-        let systemImage: String
-    }
-
-    let tabs: [Tab]
-    @Binding var selection: Int
-
-    func makeNSView(context: Context) -> NSSegmentedControl {
-        let images = tabs.compactMap {
-            NSImage(systemSymbolName: $0.systemImage, accessibilityDescription: $0.label)
-        }
-        let ctrl = NSSegmentedControl(images: images,
-                                      trackingMode: .selectOne,
-                                      target: context.coordinator,
-                                      action: #selector(Coordinator.changed(_:)))
-        for (i, tab) in tabs.enumerated() {
-            ctrl.setToolTip(tab.label, forSegment: i)
-        }
-        ctrl.selectedSegment = selection
-        return ctrl
-    }
-
-    func updateNSView(_ ctrl: NSSegmentedControl, context: Context) {
-        if ctrl.selectedSegment != selection { ctrl.selectedSegment = selection }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    @MainActor
-    final class Coordinator: NSObject {
-        var parent: TabPickerView
-        init(_ parent: TabPickerView) { self.parent = parent }
-        @objc func changed(_ sender: NSSegmentedControl) {
-            parent.selection = sender.selectedSegment
-        }
-    }
-}
-
-// MARK: - SettingsView
-
-struct SettingsView: View {
-    var onTabChange: (Int) -> Void = { _ in }
-    @State private var model: SettingsModel
-    @State private var selectedTab = 0
-
-    @MainActor
-    init(model: SettingsModel, onTabChange: @escaping (Int) -> Void = { _ in }) {
-        _model = State(initialValue: model)
-        self.onTabChange = onTabChange
-    }
-
-    fileprivate static let tabs: [TabPickerView.Tab] = [
-        .init(label: String(localized: "General"),   systemImage: "gearshape"),
-        .init(label: String(localized: "Popup"),     systemImage: "list.bullet.rectangle.portrait"),
-        .init(label: String(localized: "Ignored"),   systemImage: "eye.slash"),
-        .init(label: String(localized: "Developer"), systemImage: "hammer"),
-    ]
-
-    var body: some View {
-        VStack(spacing: 0) {
-            TabPickerView(tabs: Self.tabs, selection: $selectedTab)
-                .padding(.horizontal, 10)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-            Divider()
-            tabContent
-        }
-        .frame(width: 420)
-        .onChange(of: selectedTab) { _, tab in
-            if model.isRecording { model.stopRecording() }
-            onTabChange(tab)
-        }
-        .onDisappear { if model.isRecording { model.stopRecording() } }
-    }
-
-    @ViewBuilder
-    private var tabContent: some View {
-        switch selectedTab {
-        case 0: GeneralSettingsView(model: model)
-        case 1: PopupSettingsView(model: model)
-        case 2: IgnoredSettingsView()
-        default: DeveloperSettingsView(model: model)
-        }
-    }
-}
-
-// MARK: - GeneralSettingsView
-
-/// Scrolls `GeneralSettingsBody` so content taller than the window (e.g. on a
-/// smaller display, where `SettingsWindowController` clamps the tab height to
-/// 85% of the screen) stays reachable instead of being clipped.
-private struct GeneralSettingsView: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        ScrollView {
-            GeneralSettingsBody(model: model)
-        }
-    }
-}
-
-/// Extracted without `ScrollView` so `SettingsWindowController` can measure its
-/// natural height reliably (matches `IgnoredSettingsBody`'s pattern).
 private struct GeneralSettingsBody: View {
     @Bindable var model: SettingsModel
 
@@ -515,11 +579,19 @@ private struct GeneralSettingsBody: View {
                 Text("Shortcut already in use")
                     .font(.caption)
                     .foregroundStyle(.red)
+            } else if model.recordingNeedsModifier {
+                Text("Use ⌘, ⌃ or ⌥ with the key")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Divider()
 
             Toggle("Launch at Login", isOn: $model.launchAtLogin)
+            if model.loginItemNeedsApproval { LoginItemApprovalNote() }
+
+            Text("Updates")
+                .font(.headline)
 
             HStack {
                 Toggle("Check for updates automatically", isOn: $model.automaticUpdatesEnabled)
@@ -527,22 +599,28 @@ private struct GeneralSettingsBody: View {
                 Button("Check for Updates…") { SettingsWindowController.onCheckForUpdates() }
             }
 
+            // Alpha implies beta (see UpdaterDelegate.allowedChannels), so show beta as on
+            // without overwriting the stored beta choice.
+            Toggle("Receive beta releases", isOn: Binding(
+                get: { model.receiveBetaUpdates || model.receiveAlphaUpdates },
+                set: { model.receiveBetaUpdates = $0 }
+            ))
+            .disabled(model.receiveAlphaUpdates)
+
+            Text("Get early access to new features before the public release. Beta builds may be less stable.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Sync settings with iCloud", isOn: $model.iCloudSyncEnabled)
-                    .help("Syncs favourites, ignore rules, and appearance across your Macs. The global shortcut and trigger key are kept per-Mac.")
-                    .confirmationDialog(
-                        "iCloud Has Existing Settings",
-                        isPresented: $model.showingICloudConflictAlert,
-                        titleVisibility: .visible
-                    ) {
-                        Button("Use iCloud", role: .destructive) { model.confirmICloudWithRemote() }
-                        Button("Keep Local Settings") { model.confirmICloudWithLocal() }
-                        Button("Cancel", role: .cancel) { model.cancelICloudEnable() }
-                    } message: {
-                        Text("iCloud has settings from another Mac. Which settings should take effect on this Mac?")
-                    }
+                Toggle("Receive alpha releases", isOn: $model.receiveAlphaUpdates)
                 ExperimentalBadge()
             }
+
+            Text("Experimental builds for active testers. Includes beta releases. Expect rough edges and occasional instability.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             Divider()
 
@@ -591,6 +669,180 @@ private struct GeneralSettingsBody: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
+            Text("Backup & Restore")
+                .font(.headline)
+
+            Text("Save your settings to a file, or restore them from a previous export.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 10) {
+                Button("Export Settings…") { exportSettings() }
+                Button("Import Settings…") { importSettings() }
+            }
+        }
+        .padding(20)
+        .frame(width: settingsWidth, alignment: .topLeading)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshLoginItem()
+        }
+    }
+
+    private func exportSettings() {
+        guard let data = try? SettingsPorter.export() else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = String(localized: "KeyMinder Settings") + ".keymindersettings"
+        panel.allowedContentTypes = [UTType(filenameExtension: "keymindersettings") ?? .data]
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try data.write(to: url)
+        } catch {
+            let errAlert = NSAlert()
+            errAlert.messageText = String(localized: "Export Failed")
+            errAlert.informativeText = error.localizedDescription
+            errAlert.alertStyle = .warning
+            errAlert.runModal()
+        }
+    }
+
+    private func importSettings() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "keymindersettings") ?? .data]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let priorChannels = (model.receiveBetaUpdates, model.receiveAlphaUpdates)
+        do {
+            try SettingsPorter.apply(Data(contentsOf: url))
+        } catch {
+            let errAlert = NSAlert()
+            errAlert.messageText = String(localized: "Import Failed")
+            errAlert.informativeText = error.localizedDescription
+            errAlert.alertStyle = .warning
+            errAlert.runModal()
+            return
+        }
+        model.refreshAfterImport()
+        FavouritesStore.shared.reload()
+        IgnoreListStore.shared.reload()
+        ThemeSettings.shared.reload()
+        UserDefaults.standard.appIconVariant.apply()
+        NotificationCenter.default.post(name: .menuBarIconStyleChanged, object: nil)
+        NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
+        NotificationCenter.default.post(name: .receiveBetaUpdatesChanged, object: nil)
+        NotificationCenter.default.post(name: .receiveAlphaUpdatesChanged, object: nil)
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Settings Imported")
+        let relaunch = String(localized: "Relaunch KeyMinder to apply all changes.")
+        if priorChannels != (model.receiveBetaUpdates, model.receiveAlphaUpdates) {
+            alert.informativeText = String(localized: "Your beta or alpha update preferences changed.") + "\n\n" + relaunch
+        } else {
+            alert.informativeText = relaunch
+        }
+        alert.addButton(withTitle: String(localized: "Relaunch Now"))
+        alert.addButton(withTitle: String(localized: "Later"))
+        if alert.runModal() == .alertFirstButtonReturn {
+            do {
+                try AppRelauncher.relaunchKeyMinder()
+            } catch {
+                let errorAlert = NSAlert(error: error)
+                errorAlert.messageText = String(localized: "Couldn’t relaunch KeyMinder")
+                errorAlert.runModal()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var recordingButtons: some View {
+        if model.isRecording {
+            Button("Cancel") { model.stopRecording() }
+        } else {
+            Button(model.hotkey == nil ? "Record Shortcut…" : "Change…") {
+                model.startRecording()
+            }
+            .keyboardShortcut("r", modifiers: .command)
+
+            if model.hotkey != nil {
+                Button("Clear") { model.clear() }
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+struct LoginItemApprovalNote: View {
+    var body: some View {
+        Text("Allow KeyMinder in System Settings → General → Login Items to launch it at login.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// MARK: - Popup settings
+
+private struct PopupSettingsBody: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+
+            Text("Popup Content")
+                .font(.headline)
+
+            Toggle("Show all menu entries", isOn: $model.showAllMenuItems)
+
+            if model.showAllMenuItems {
+                Toggle("Only show when searching", isOn: $model.requireFilterForAllMenuItems)
+                    .padding(.leading, 20)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Hide large submenus without shortcuts", isOn: $model.hideLargeSubmenus)
+                    .padding(.leading, 20)
+                    .foregroundStyle(.secondary)
+
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.caption)
+                        .accessibilityHidden(true)
+                    Text("In apps with many menu entries, such as browser history, the popup may take **several seconds** to appear.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.orange.opacity(0.25), lineWidth: 1))
+                .padding(.leading, 20)
+            }
+
+            Toggle("Show system shortcuts", isOn: $model.showSystemShortcuts)
+
+            if model.showSystemShortcuts {
+                Toggle("Show deactivated system shortcuts", isOn: $model.showDeactivatedSystemShortcuts)
+                    .padding(.leading, 20)
+                    .foregroundStyle(.secondary)
+            }
+
+            Toggle("Show registered app shortcuts", isOn: $model.showThirdPartyShortcuts)
+                .help("Apps can register their global shortcuts at ~/Library/Application Support/KeyMinder/Integrations/<BundleID>.json")
+
+            Toggle("Always show favourites", isOn: $model.alwaysShowFavourites)
+                .help("Pinned shortcuts always appear, even when the search or modifier filter doesn't match them.")
+
+            Divider()
+
+            Toggle("Wrap long menus across columns", isOn: $model.wrapLongSections)
+
+            Text("A long menu that doesn't fit in one column continues in the next, with the menu name repeated.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             Divider()
 
@@ -643,207 +895,64 @@ private struct GeneralSettingsBody: View {
             .pickerStyle(.menu)
             .labelsHidden()
 
-            Divider()
-
-            Text("Backup & Restore")
-                .font(.headline)
-
-            Text("Save your settings to a file, or restore them from a previous export.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 10) {
-                Button("Export Settings…") { exportSettings() }
-                Button("Import Settings…") { importSettings() }
-            }
-        }
-        .padding(20)
-        .frame(width: 420, alignment: .topLeading)
-    }
-
-    private func exportSettings() {
-        guard let data = try? SettingsPorter.export() else { return }
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "KeyMinder Settings.keymindersettings"
-        panel.allowedContentTypes = [UTType(filenameExtension: "keymindersettings") ?? .data]
-        panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try data.write(to: url)
-        } catch {
-            let errAlert = NSAlert()
-            errAlert.messageText = String(localized: "Export Failed")
-            errAlert.informativeText = error.localizedDescription
-            errAlert.alertStyle = .warning
-            errAlert.runModal()
-        }
-    }
-
-    private func importSettings() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [UTType(filenameExtension: "keymindersettings") ?? .data]
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url,
-              let data = try? Data(contentsOf: url) else { return }
-        do {
-            try SettingsPorter.apply(data)
-        } catch {
-            let errAlert = NSAlert()
-            errAlert.messageText = String(localized: "Import Failed")
-            errAlert.informativeText = error.localizedDescription
-            errAlert.alertStyle = .warning
-            errAlert.runModal()
-            return
-        }
-        FavouritesStore.shared.reload()
-        IgnoreListStore.shared.reload()
-        ThemeSettings.shared.reload()
-        UserDefaults.standard.appIconVariant.apply()
-        NotificationCenter.default.post(name: .menuBarIconStyleChanged, object: nil)
-        NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
-        NotificationCenter.default.post(name: .receiveBetaUpdatesChanged, object: nil)
-        NotificationCenter.default.post(name: .receiveAlphaUpdatesChanged, object: nil)
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Settings Imported")
-        alert.informativeText = String(localized: "Relaunch KeyMinder to apply all changes.")
-        alert.addButton(withTitle: String(localized: "Relaunch Now"))
-        alert.addButton(withTitle: String(localized: "Later"))
-        if alert.runModal() == .alertFirstButtonReturn {
-            let task = Process()
-            task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            task.arguments = [Bundle.main.bundlePath]
-            try? task.run()
-            NSApplication.shared.terminate(nil)
-        }
-    }
-
-    @ViewBuilder
-    private var recordingButtons: some View {
-        if model.isRecording {
-            Button("Cancel") { model.stopRecording() }
-        } else {
-            Button(model.hotkey == nil ? "Record Shortcut…" : "Change…") {
-                model.startRecording()
-            }
-            .keyboardShortcut("r", modifiers: .command)
-
-            if model.hotkey != nil {
-                Button("Clear") { model.clear() }
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-// MARK: - PopupSettingsView
-
-/// Scrolls `PopupSettingsBody` so content taller than the window (e.g. on a
-/// smaller display, where `SettingsWindowController` clamps the tab height to
-/// 85% of the screen) stays reachable instead of being clipped.
-private struct PopupSettingsView: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        ScrollView {
-            PopupSettingsBody(model: model)
-        }
-    }
-}
-
-/// Extracted without `ScrollView` so `SettingsWindowController` can measure its
-/// natural height reliably (matches `IgnoredSettingsBody`'s pattern).
-private struct PopupSettingsBody: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-
-            Text("Popup Content")
-                .font(.headline)
-
-            Toggle("Show all menu entries", isOn: $model.showAllMenuItems)
-
-            if model.showAllMenuItems {
-                Toggle("Only show when searching", isOn: $model.requireFilterForAllMenuItems)
-                    .padding(.leading, 20)
-                    .foregroundStyle(.secondary)
-
-                Toggle("Hide large submenus without shortcuts", isOn: $model.hideLargeSubmenus)
-                    .padding(.leading, 20)
-                    .foregroundStyle(.secondary)
-
-                HStack(alignment: .top, spacing: 6) {
-                    Text("⚠️")
-                        .font(.caption)
-                    (Text("In apps with many menu entries (e.g., browser history), the popup may take ")
-                        + Text("several seconds").bold()
-                        + Text(" to appear."))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            Picker("Popup text size", selection: $model.popupTextSize) {
+                ForEach(PopupTextSize.allCases, id: \.self) { size in
+                    Text(size.label).tag(size)
                 }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.orange.opacity(0.25), lineWidth: 1))
-                .padding(.leading, 20)
             }
-
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Show system shortcuts", isOn: $model.showSystemShortcuts)
-                ExperimentalBadge()
-            }
-
-            if model.showSystemShortcuts {
-                Toggle("Show deactivated system shortcuts", isOn: $model.showDeactivatedSystemShortcuts)
-                    .padding(.leading, 20)
-                    .foregroundStyle(.secondary)
-            }
-
-            Toggle("Show registered app shortcuts", isOn: $model.showThirdPartyShortcuts)
-                .help("Apps can register their global shortcuts at ~/Library/Application Support/KeyMinder/Integrations/<BundleID>.json")
-
-            Toggle("Always show favorites", isOn: $model.alwaysShowFavourites)
-                .help("Pinned shortcuts always appear, even when the search or modifier filter doesn't match them.")
-
-            Divider()
-
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Wrap long menus across columns", isOn: $model.wrapLongSections)
-                ExperimentalBadge()
-            }
-
-            Text("A long menu that doesn't fit in one column continues in the next, with the menu name repeated.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20)
-        .frame(width: 420, alignment: .topLeading)
+        .frame(width: settingsWidth, alignment: .topLeading)
     }
 }
 
 // MARK: - FullDiskAccessRow
 
-/// Full Disk Access state for native shortcut editing, re-read whenever the row appears.
 private struct FullDiskAccessRow: View {
-    @State private var granted = FullDiskAccess.isGranted
+    let editingEnabled: Bool
+    @State private var status = FullDiskAccess.status
+    @State private var showRevocationPrompt = false
+
+    private var granted: Bool { status == .granted }
+
+    private var label: LocalizedStringKey {
+        switch status {
+        case .granted: "Full Disk Access granted"
+        case .denied: "No Full Disk Access (sandboxed apps can’t be edited)"
+        case .unknown: "Full Disk Access could not be verified"
+        }
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: granted ? "checkmark.circle.fill" : "lock.circle")
-                .foregroundStyle(granted ? Color.green : Color.secondary)
-            Text(granted ? "Full Disk Access granted" : "No Full Disk Access (sandboxed apps can’t be edited)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            if !granted {
-                Button("Open Settings…") { FullDiskAccess.openSettings() }
-                    .controlSize(.small)
+        Group {
+            if editingEnabled || granted {
+                HStack(spacing: 8) {
+                    Image(systemName: granted ? "checkmark.circle.fill" : "lock.circle")
+                        .foregroundStyle(granted ? Color.green : Color.secondary)
+                        .accessibilityHidden(true)
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Button("Open Settings…") { FullDiskAccess.openSettings() }
+                        .controlSize(.small)
+                }
             }
         }
-        .onAppear { granted = FullDiskAccess.isGranted }
+        .onAppear { status = FullDiskAccess.status }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            status = FullDiskAccess.status
+        }
+        .onChange(of: editingEnabled) { _, enabled in
+            status = FullDiskAccess.status
+            if !enabled && granted { showRevocationPrompt = true }
+        }
+        .alert("Remove Full Disk Access?", isPresented: $showRevocationPrompt) {
+            Button("Later", role: .cancel) {}
+            Button("Open System Settings") { FullDiskAccess.openSettings() }
+        } message: {
+            Text("You can remove KeyMinder from Full Disk Access in System Settings → Privacy & Security.")
+        }
     }
 }
 
@@ -1010,6 +1119,7 @@ private struct IgnoredSettingsBody: View {
                             }
                             .buttonStyle(.plain)
                             .help("Remove all rules for this app")
+                            .accessibilityLabel("Remove all rules for \(store.appDisplayNames[bundleID] ?? bundleID)")
                         }
                         IgnoreRulesBox(titles: titles) { title in
                             if let idx = titles.firstIndex(of: title) {
@@ -1024,66 +1134,17 @@ private struct IgnoredSettingsBody: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(20)
-        .frame(width: 420, alignment: .topLeading)
+        .frame(width: settingsWidth, alignment: .topLeading)
     }
 }
 
-// MARK: - DeveloperSettingsView
+// MARK: - Shortcuts and Advanced settings
 
-/// Scrolls `DeveloperSettingsBody` so content taller than the window (e.g. on a
-/// smaller display, where `SettingsWindowController` clamps the tab height to
-/// 85% of the screen) stays reachable instead of being clipped.
-private struct DeveloperSettingsView: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        ScrollView {
-            DeveloperSettingsBody(model: model)
-        }
-    }
-}
-
-/// Extracted without `ScrollView` so `SettingsWindowController` can measure its
-/// natural height reliably (matches `IgnoredSettingsBody`'s pattern).
-private struct DeveloperSettingsBody: View {
+private struct ShortcutsSettingsBody: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-
-            Text("Updates")
-                .font(.headline)
-
-            // Alpha implies beta (see UpdaterDelegate.allowedChannels), so show beta as on
-            // without overwriting the stored beta choice.
-            Toggle("Receive beta releases", isOn: Binding(
-                get: { model.receiveBetaUpdates || model.receiveAlphaUpdates },
-                set: { model.receiveBetaUpdates = $0 }
-            ))
-            .disabled(model.receiveAlphaUpdates)
-
-            Text("Get early access to new features before the public release. Beta builds may be less stable.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Toggle("Receive alpha releases", isOn: $model.receiveAlphaUpdates)
-                ExperimentalBadge()
-            }
-
-            Text("Experimental builds for active testers. Includes beta releases. Expect rough edges and occasional instability.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            Text("Developer")
-                .font(.headline)
-
-            Toggle("Enable debug logging", isOn: $model.debugLoggingEnabled)
-
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Toggle("Show conflict indicator", isOn: $model.showConflictIndicator)
                 ExperimentalBadge()
@@ -1099,15 +1160,41 @@ private struct DeveloperSettingsBody: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if model.editShortcutsNatively {
-                FullDiskAccessRow()
-                    .padding(.leading, 20)
-            }
+            FullDiskAccessRow(editingEnabled: model.editShortcutsNatively)
+                .padding(.leading, 20)
+        }
+        .padding(20)
+        .frame(width: settingsWidth, alignment: .topLeading)
+    }
+}
 
-            Divider()
+private struct AdvancedSettingsBody: View {
+    @Bindable var model: SettingsModel
 
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
             Text("iCloud")
                 .font(.headline)
+
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Toggle("Sync settings with iCloud", isOn: $model.iCloudSyncEnabled)
+                    .help("Syncs favourites, ignore rules, and appearance across your Macs. The global shortcut and trigger key are kept per-Mac.")
+                    .confirmationDialog(
+                        "iCloud Has Existing Settings",
+                        isPresented: $model.showingICloudConflictAlert,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Use iCloud", role: .destructive) { model.confirmICloudWithRemote() }
+                        Button("Keep Local Settings") { model.confirmICloudWithLocal() }
+                        Button("Cancel", role: .cancel) { model.cancelICloudEnable() }
+                    } message: {
+                        Text("iCloud has settings from another Mac. Which settings should take effect on this Mac?")
+                    }
+                    .onChange(of: model.showingICloudConflictAlert) { _, isPresented in
+                        if !isPresented { model.cancelUnconfirmedICloudEnable() }
+                    }
+                ExperimentalBadge()
+            }
 
             Button("Clear iCloud Settings…", role: .destructive) {
                 model.showingClearICloudAlert = true
@@ -1120,11 +1207,16 @@ private struct DeveloperSettingsBody: View {
                 Button("Clear iCloud Settings", role: .destructive) { model.clearICloudData() }
                 Button("Cancel", role: .cancel) { }
             } message: {
-                Text("Removes all KeyMinder settings from iCloud. This affects every Mac in your Apple account — if another Mac is currently running KeyMinder, it may re-upload its settings immediately. iCloud sync will be turned off; re-enable it manually in General settings.")
+                Text("Removes all KeyMinder settings from iCloud. This affects every Mac in your Apple account — if another Mac is currently running KeyMinder, it may re-upload its settings immediately. iCloud sync will be turned off; re-enable it manually in Advanced settings.")
             }
+
+            Divider()
+
+            Toggle("Enable debug logging", isOn: $model.debugLoggingEnabled)
         }
         .padding(20)
-        .frame(width: 420, alignment: .topLeading)
+        .frame(width: settingsWidth, alignment: .topLeading)
+        .onDisappear { model.cancelUnconfirmedICloudEnable() }
     }
 }
 
@@ -1148,6 +1240,7 @@ private struct IgnoredAppsBox: View {
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(displayNames[bundleID] ?? bundleID)")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -1312,6 +1405,7 @@ private struct IgnoreRulesBox: View {
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(title)")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -1492,7 +1586,6 @@ extension Notification.Name {
     static let receiveBetaUpdatesChanged  = Notification.Name("org.afaik.KeyMinder.receiveBetaUpdatesChanged")
     static let receiveAlphaUpdatesChanged = Notification.Name("org.afaik.KeyMinder.receiveAlphaUpdatesChanged")
     static let menuBarIconStyleChanged    = Notification.Name("org.afaik.KeyMinder.menuBarIconStyleChanged")
-    static let settingsSyncedValuesChanged = Notification.Name("org.afaik.KeyMinder.settingsSyncedValuesChanged")
 }
 
 // MARK: - HotkeyBadge

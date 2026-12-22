@@ -29,6 +29,21 @@ private extension MenuSection {
 
 final class MenuLayoutHeightTests: XCTestCase {
 
+    func testLargerPopupTextFitsFewerColumnsAndWrapsEarlier() {
+        let standard = PopupTextSize.standard.scale
+        let large = PopupTextSize.large.scale
+        let width = MenuLayout.width(columns: 2, scale: standard)
+        XCTAssertEqual(MenuLayout.columnCount(fitting: width, scale: standard), 2)
+        XCTAssertEqual(MenuLayout.columnCount(fitting: width, scale: large), 1)
+
+        let section = MenuSection.fixture(title: "File", count: 10)
+        let height = MenuLayout.height(of: section)
+        XCTAssertEqual(MenuLayout.splitPaired(layout: section, full: section, maxHeight: height, scale: standard).count, 1)
+        let wrapped = MenuLayout.splitPaired(layout: section, full: section, maxHeight: height, scale: large)
+        XCTAssertGreaterThan(wrapped.count, 1)
+        XCTAssertEqual(wrapped.flatMap { $0.full.shortcuts }, section.shortcuts)
+    }
+
     func testHeight_noGroups_equalsHeaderOnly() {
         // elementCount = 1, gaps = 0 → just the header height
         let section = MenuSection.fixture(title: "Empty", groups: [])

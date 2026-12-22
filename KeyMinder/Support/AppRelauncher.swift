@@ -7,8 +7,27 @@ import os
 @MainActor
 enum AppRelauncher {
 
-    static func offerRelaunch(bundleID: String, appName: String) {
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first,
+    static func relaunchKeyMinder() throws {
+        let helper = Process()
+        helper.executableURL = URL(fileURLWithPath: "/bin/sh")
+        helper.arguments = [
+            "-c", """
+            remaining=600
+            while kill -0 "$1" 2>/dev/null; do
+                [ "$remaining" -gt 0 ] || exit 1
+                remaining=$((remaining - 1))
+                sleep 0.1
+            done
+            exec /usr/bin/open "$2"
+            """,
+            "sh", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath,
+        ]
+        try helper.run()
+        NSApp.terminate(nil)
+    }
+
+    static func offerRelaunch(pid: pid_t, bundleID: String, appName: String) {
+        guard let app = NSRunningApplication(processIdentifier: pid), app.bundleIdentifier == bundleID,
               let url = app.bundleURL else { return }
         NSApp.activate()
         let alert = NSAlert()
@@ -40,6 +59,7 @@ enum AppRelauncher {
             }
             let config = NSWorkspace.OpenConfiguration()
             config.activates = true
+            config.createsNewApplicationInstance = true
             NSWorkspace.shared.openApplication(at: url, configuration: config) { _, error in
                 if let error {
                     Logger.integration.error("Relaunch failed: \(error.localizedDescription, privacy: .public)")

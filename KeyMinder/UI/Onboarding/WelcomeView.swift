@@ -17,6 +17,7 @@ struct WelcomeView: View {
 
     @State private var step: WelcomeStep
     @State private var goingForward: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: SettingsModel
     @State private var permissionGranted: Bool
     /// Applied only on Done, so the icons stay put while the wizard runs.
@@ -169,7 +170,8 @@ struct WelcomeView: View {
     // MARK: Transitions
 
     private var slideTransition: AnyTransition {
-        .asymmetric(
+        if reduceMotion { return .opacity }
+        return .asymmetric(
             insertion: .move(edge: goingForward ? .trailing : .leading).combined(with: .opacity),
             removal:   .move(edge: goingForward ? .leading  : .trailing).combined(with: .opacity)
         )
@@ -248,9 +250,14 @@ private struct WelcomePermissionStep: View {
                     .font(.title2).fontWeight(.semibold)
 
                 Text(AccessibilityPermission.usesAppProtectionOverride
-                     ? "KeyMinder reads the menus of other apps. In System & App Protection Override, click +, add KeyMinder and choose Override System Protections. Your data never leaves your Mac."
-                     : "KeyMinder reads menus via the macOS Accessibility API — the same permission used by screen readers and assistive tools. Your data never leaves your Mac.")
+                     ? "KeyMinder reads the menus of other apps. In System & App Protection Override, click +, add KeyMinder and choose Override System Protections."
+                     : "KeyMinder reads menus via the macOS Accessibility API — the same permission used by screen readers and assistive tools.")
                     .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs.")
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -332,6 +339,10 @@ private struct WelcomeTriggerStep: View {
                     Text("Shortcut already in use")
                         .font(.caption)
                         .foregroundStyle(.red)
+                } else if model.recordingNeedsModifier {
+                    Text("Use ⌘, ⌃ or ⌥ with the key")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -363,6 +374,9 @@ private struct WelcomeTriggerStep: View {
             Divider()
 
             tryItNowBox
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .popupTriggerDidFire)) { _ in
+            tried = true
         }
         // Cancel the auto-reset timer if the user leaves this step early.
         .task(id: tried) {
@@ -400,7 +414,6 @@ private struct WelcomeTriggerStep: View {
             if !tried {
                 Button("Try") {
                     if model.isRecording { model.stopRecording() }
-                    tried = true
                     onTryItNow()
                 }
                 .buttonStyle(.bordered)
@@ -465,11 +478,12 @@ private struct WelcomeLoginStep: View {
                     )
                 }
             }
+            if model.loginItemNeedsApproval { LoginItemApprovalNote() }
 
             preferenceCard {
                 Toggle(isOn: $model.automaticUpdatesEnabled) {
                     WelcomePrefLabel(
-                        title: "Check for Updates Automatically",
+                        title: "Check for updates automatically",
                         caption: "KeyMinder will notify you when a new version is available."
                     )
                 }
@@ -502,6 +516,9 @@ private struct WelcomeLoginStep: View {
                 }
                 .font(.caption)
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshLoginItem()
         }
     }
 
@@ -588,4 +605,8 @@ extension UserDefaults {
             else { removeObject(forKey: Self.onboardingResumeStepKey) }
         }
     }
+}
+
+extension Notification.Name {
+    static let popupTriggerDidFire = Notification.Name("org.afaik.KeyMinder.popupTriggerDidFire")
 }

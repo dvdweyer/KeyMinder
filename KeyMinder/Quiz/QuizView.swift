@@ -19,12 +19,14 @@ struct QuizQuestion {
 
 @Observable @MainActor
 final class QuizModel {
+    static let shortRoundLimit = 15
     private let allQuestions: [QuizQuestion]
     private let bundleID: String?
     private(set) var activeQuestions: [QuizQuestion]
     private(set) var currentIndex = 0
     private(set) var score = 0
     private(set) var phase: QuizPhase = .asking
+    private(set) var roundID = UUID()
     let appName: String
     let appIcon: NSImage?
     let hasFavourites: Bool
@@ -32,6 +34,12 @@ final class QuizModel {
     var favouritesOnly: Bool = false {
         didSet { applyFilter() }
     }
+
+    var includesAllQuestions = false {
+        didSet { applyFilter() }
+    }
+
+    var canChooseRoundLength: Bool { allQuestions.count > Self.shortRoundLimit }
 
     var current: QuizQuestion? {
         guard currentIndex < activeQuestions.count else { return nil }
@@ -47,7 +55,9 @@ final class QuizModel {
         for section in sections {
             for group in section.groups {
                 for shortcut in group.shortcuts
-                    where !shortcut.keys.isEmpty && !shortcut.isSeparator {
+                    where !shortcut.keys.isEmpty && !shortcut.isSeparator && !shortcut.isDisabled
+                    && !shortcut.keys.contains(ShortcutFormatter.globe)
+                    && !shortcut.keys.contains(ShortcutFormatter.microphone) {
                     qs.append(QuizQuestion(title: shortcut.title,
                                           keys: shortcut.keys,
                                           menuTitle: section.title))
@@ -55,7 +65,8 @@ final class QuizModel {
             }
         }
         self.allQuestions = qs
-        self.activeQuestions = qs.shuffled()
+        self.activeQuestions = Array(qs.shuffled().prefix(Self.shortRoundLimit))
+        if qs.isEmpty { phase = .done }
         if let bundleID {
             hasFavourites = qs.contains { q in
                 FavouritesStore.shared.isFavourite(Shortcut(title: q.title, keys: q.keys), appID: bundleID)
@@ -92,7 +103,8 @@ final class QuizModel {
         } else {
             pool = allQuestions
         }
-        activeQuestions = pool.shuffled()
+        activeQuestions = Array(pool.shuffled().prefix(includesAllQuestions ? pool.count : Self.shortRoundLimit))
+        roundID = UUID()
         currentIndex = 0
         score = 0
         phase = activeQuestions.isEmpty ? .done : .asking
@@ -122,7 +134,7 @@ struct QuizView: View {
 // MARK: - Header
 
 private struct QuizHeaderView: View {
-    var model: QuizModel
+    @Bindable var model: QuizModel
 
     var body: some View {
         HStack(spacing: 8) {
@@ -134,6 +146,15 @@ private struct QuizHeaderView: View {
             Text(model.appName)
                 .fontWeight(.medium)
             Spacer()
+            if model.canChooseRoundLength {
+                Picker("Round length", selection: $model.includesAllQuestions) {
+                    Text("\(QuizModel.shortRoundLimit) questions").tag(false)
+                    Text("All").tag(true)
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
+            }
             if model.hasFavourites {
                 Button {
                     model.favouritesOnly.toggle()
@@ -143,6 +164,8 @@ private struct QuizHeaderView: View {
                 }
                 .buttonStyle(.plain)
                 .help(model.favouritesOnly ? "Showing favourites only" : "Quiz favourites only")
+                .accessibilityLabel("Quiz favourites only")
+                .accessibilityAddTraits(model.favouritesOnly ? .isSelected : [])
             }
             if case .done = model.phase {
                 Text("Complete")

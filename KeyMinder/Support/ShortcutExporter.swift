@@ -6,20 +6,20 @@ enum ShortcutExporter {
     static func markdown(for app: AppShortcuts) -> String {
         var lines: [String] = ["# \(md(app.appName))", ""]
         for section in app.sections {
-            let hasKeyed = section.groups.contains { $0.shortcuts.contains { !$0.keys.isEmpty } }
-            guard hasKeyed else { continue }
-            lines.append("## \(md(section.title))")
+            var sectionLines: [String] = []
             for group in section.groups {
-                let keyed = group.shortcuts.filter { !$0.keys.isEmpty }
+                let keyed = group.shortcuts.filter { !$0.keys.isEmpty && !$0.isDisabled }
                 guard !keyed.isEmpty else { continue }
                 if let title = group.title {
-                    lines.append("### \(md(title))")
+                    sectionLines += ["### \(md(title))", ""]
                 }
                 for shortcut in keyed {
-                    lines.append("\(codeSpan(shortcut.keys)) — \(md(shortcut.title))")
+                    sectionLines.append("- \(codeSpan(shortcut.keys)) — \(md(shortcut.title))")
                 }
+                sectionLines.append("")
             }
-            lines.append("")
+            guard !sectionLines.isEmpty else { continue }
+            lines += ["## \(md(section.title))", ""] + sectionLines
         }
         // Remove trailing blank line
         if lines.last == "" { lines.removeLast() }

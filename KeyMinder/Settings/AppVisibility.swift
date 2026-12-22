@@ -12,9 +12,11 @@ extension UserDefaults {
         set { set(newValue, forKey: Self.hideFromDockAndMenuBarKey) }
     }
 
-    var hasPopupTrigger: Bool { globalHotkey != nil || doubleTapEnabled }
+    @MainActor var hasPopupTrigger: Bool {
+        doubleTapEnabled || (globalHotkey != nil && !HotkeyManager.shared.registrationFailed)
+    }
 
-    var isHiddenFromDockAndMenuBar: Bool { hideFromDockAndMenuBar && hasPopupTrigger }
+    @MainActor var isHiddenFromDockAndMenuBar: Bool { hideFromDockAndMenuBar && hasPopupTrigger }
 }
 
 extension Notification.Name {

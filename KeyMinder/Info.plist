@@ -34,6 +34,8 @@
 	<true/>
 	<key>SUFeedURL</key>
 	<string>https://keyminder.app/appcast.xml</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 	<key>SUPublicEDKey</key>
 	<string>3920gxQ8cNPMw/Mz0c0HhU0TwiX9lSMN/xs/5m1RJu4=</string>
 </dict>

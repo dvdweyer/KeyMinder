@@ -56,7 +56,7 @@ struct PopupOnboardingView: View {
 
     private var message: String {
         if let blockedAppName {
-            return String(localized: "Allow KeyMinder to control \(blockedAppName) when macOS asks, or give KeyMinder full access in Privacy & Security → System & App Protection Override. The popup will update automatically.")
+            return String(localized: "In Privacy & Security → System & App Protection Override, add \(blockedAppName) to KeyMinder’s list of allowed apps or give KeyMinder full access. The popup will update automatically.")
         }
         return AccessibilityPermission.usesAppProtectionOverride
             ? String(localized: "KeyMinder reads the active app’s menus to show its keyboard shortcuts. In Privacy & Security → System & App Protection Override, add KeyMinder with + and choose Override System Protections. The popup will update automatically.")

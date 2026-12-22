@@ -182,59 +182,20 @@ enum SystemShortcutsProvider {
     /// Converts an `NSUserKeyEquivalents` value string (e.g. `"@$/"`) into a
     /// display string (e.g. `"⇧⌘/"`). Returns `nil` for empty or unparseable strings.
     static func formatUserKeyEquivalent(_ value: String) -> String? {
-        guard !value.isEmpty else { return nil }
-        var ctrl = false, opt = false, shift = false, cmd = false
+        var modifiers = 8 // Command is absent unless the prefix contains "@".
         var remaining = value[...]
-
-        // Consume modifier prefix characters; stop at the first non-modifier.
-        // "#" flags "numeric keypad" — it doesn't map to a displayed modifier glyph,
-        // it only affects which key constant macOS reports for the same physical key.
-        while let ch = remaining.first, "^~$@#".contains(ch) {
+        while let ch = remaining.first, UserKeyEquivalent.modifierMarkers.contains(ch) {
             switch ch {
-            case "^": ctrl  = true
-            case "~": opt   = true
-            case "$": shift = true
-            case "#": break
-            default:  cmd   = true  // "@"
+            case "^": modifiers |= 4
+            case "~": modifiers |= 2
+            case "$": modifiers |= 1
+            case "@": modifiers &= ~8
+            default: break // "#" identifies the numeric keypad.
             }
             remaining = remaining.dropFirst()
         }
-
-        guard let keyCh = remaining.first else { return nil }
-        let keyDisplay: String
-        switch keyCh {
-        case "\t":       keyDisplay = "⇥"
-        case "\r", "\n": keyDisplay = "↩"
-        case "\u{1b}":   keyDisplay = "⎋"
-        case "\u{08}", "\u{7f}": keyDisplay = "⌫"
-        case " ":        keyDisplay = "Space"
-        case "\u{f700}": keyDisplay = "↑"
-        case "\u{f701}": keyDisplay = "↓"
-        case "\u{f702}": keyDisplay = "←"
-        case "\u{f703}": keyDisplay = "→"
-        case "\u{f728}": keyDisplay = "⌦"
-        case "\u{f704}": keyDisplay = "F1"
-        case "\u{f705}": keyDisplay = "F2"
-        case "\u{f706}": keyDisplay = "F3"
-        case "\u{f707}": keyDisplay = "F4"
-        case "\u{f708}": keyDisplay = "F5"
-        case "\u{f709}": keyDisplay = "F6"
-        case "\u{f70a}": keyDisplay = "F7"
-        case "\u{f70b}": keyDisplay = "F8"
-        case "\u{f70c}": keyDisplay = "F9"
-        case "\u{f70d}": keyDisplay = "F10"
-        case "\u{f70e}": keyDisplay = "F11"
-        case "\u{f70f}": keyDisplay = "F12"
-        default:         keyDisplay = String(keyCh).uppercased()
-        }
-
-        var result = ""
-        if ctrl  { result += "⌃" }
-        if opt   { result += "⌥" }
-        if shift { result += "⇧" }
-        if cmd   { result += "⌘" }
-        result += keyDisplay
-        return result
+        guard remaining.count == 1 else { return nil }
+        return ShortcutFormatter.format(cmdChar: String(remaining), virtualKey: nil, glyph: nil, modifiers: modifiers)
     }
 
     // MARK: - CGS live loader

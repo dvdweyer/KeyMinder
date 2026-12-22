@@ -53,7 +53,7 @@ struct PermissionGuideView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("How to give KeyMinder access", tableName: "PermissionGuide")
                 .font(.title2).fontWeight(.semibold)
-            Text("macOS lets you choose: KeyMinder can read all your apps, or only the apps you pick. Your data never leaves your Mac.",
+            Text("macOS lets you choose whether KeyMinder can read all apps or only the apps you pick. Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs.",
                  tableName: "PermissionGuide")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -137,7 +137,7 @@ struct PermissionGuideView: View {
 
             if granted {
                 Label {
-                    Text("Access granted", tableName: "PermissionGuide")
+                    Text("Access granted for all or selected apps", tableName: "PermissionGuide")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                 }

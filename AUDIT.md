@@ -1,5 +1,7 @@
 # KeyMinder — Security Audit
 
+This is a historical snapshot of the audit through 2026-07-02 for KeyMinder v1.0.173 and the follow-up fixes in v1.0.174. See [SECURITY.md](SECURITY.md) for current reporting and security guidance.
+
 **Date:** 2026-06-07 (last updated 2026-07-02 after the pre-distribution audit at v1.0.173)
 **Auditor:** Claude Sonnet 4.6 (automated static analysis); 2026-07-02 pass by Claude Fable 5
 **Scope:** Full project, audited at v0.1.79; all findings resolved by v0.1.83 except where noted; Sparkle sections updated at v0.1.90; pre-distribution security audit 2026-07-02 at v1.0.173 (findings SEC-01…SEC-05, fixes landed in v1.0.174)

@@ -13,12 +13,14 @@ final class PopupController {
     var onOpenSettings: () -> Void = {}
     /// Called when the onboarding "Show me how" button (macOS 27.3+) is pressed.
     var onShowGuide: () -> Void = {}
-    /// Called after a CustomShortcuts edit request was sent, so cached menus can be dropped.
-    var onCustomShortcutRequested: () -> Void = {}
+    /// Called when a shortcut edit or ignore rule invalidates cached menus.
+    var onMenuDataChanged: () -> Void = {}
     /// Called the moment `AXIsProcessTrusted()` becomes true while the
     /// onboarding screen is visible. AppDelegate should re-run its scrape/show
     /// path here so the popup refreshes with real shortcut content.
     var onPermissionGranted: () -> Void = {}
+    var onLoadingDismissed: () -> Void = {}
+    var onHide: () -> Void = {}
 
     private var panel: PopupPanel?
     private var eventMonitors: [Any] = []
@@ -48,6 +50,7 @@ final class PopupController {
     private var permissionPollTimer: Timer?
 
     var isVisible: Bool { panel?.isVisible ?? false }
+    private(set) var isLoading = false
 
     /// True while a row waits for the keys of its new shortcut.
     var isRecordingShortcut: Bool { filterModel?.recording != nil }
@@ -57,11 +60,14 @@ final class PopupController {
     /// Monotonically-increasing generation token. Incremented on every show/hide
     /// call so that completion blocks from superseded animations are no-ops.
     private var animationGeneration = 0
+    private var checkingActivationForGeneration: Int?
+    private var unavailableNotice: Task<Void, Never>?
 
     // MARK: - Show / hide
 
     /// Presents the panel with `content`, fading in over ~0.12 s.
     func show(_ content: PopupContent) {
+        if case .loading = content { isLoading = true } else { isLoading = false }
         // Manage the permission-poll timer: run it only while the onboarding
         // screen is visible, and stop it the moment any other content is shown.
         switch content {
@@ -86,19 +92,24 @@ final class PopupController {
 
         // Start from invisible so the fade-in is perceptible.
         panel.alphaValue = 0
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
         // Prime a very subtle scale-up on the content layer (0.98 → 1.0).
         // NSHostingView is always layer-backed; we set the model value
         // immediately (no implicit animation) so it's in place before the
         // window appears, then animate it to identity alongside the fade.
-        if let layer = panel.contentView?.layer {
+        if !reduceMotion, let layer = panel.contentView?.layer {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             layer.transform = CATransform3DMakeScale(0.98, 0.98, 1.0)
             CATransaction.commit()
         }
 
-        panel.makeKeyAndOrderFront(nil)
+        if isLoading {
+            panel.orderFrontRegardless()
+        } else {
+            panel.makeKeyAndOrderFront(nil)
+        }
         installDismissalMonitors()
 
         // Fade in.
@@ -109,7 +120,7 @@ final class PopupController {
         }
 
         // Scale to identity in parallel with the fade.
-        if let layer = panel.contentView?.layer {
+        if !reduceMotion, let layer = panel.contentView?.layer {
             let anim = CABasicAnimation(keyPath: "transform.scale")
             anim.fromValue = 0.98
             anim.toValue   = 1.0
@@ -195,7 +206,11 @@ final class PopupController {
     private static var sentinel: CGRect { CGRect(x: 0, y: 0, width: 1920, height: 1080) }
 
     /// Fades the panel out over ~0.10 s and orders it out on completion.
-    func hide() {
+    func hide(immediately: Bool = false) {
+        if isLoading {
+            isLoading = false
+            onLoadingDismissed()
+        }
         // Remove monitors at the very start so a click-outside during the
         // fade doesn't re-trigger a second hide().
         removeDismissalMonitors()
@@ -203,11 +218,18 @@ final class PopupController {
         stopPermissionPoll()
         ignoredMenuShortcuts = []
         currentAppName = ""
+        unavailableNotice?.cancel()
 
         guard let panel else { return }
 
         animationGeneration += 1
         let generation = animationGeneration
+        if immediately {
+            panel.orderOut(nil)
+            self.panel = nil
+            onHide()
+            return
+        }
 
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.10
@@ -227,6 +249,7 @@ final class PopupController {
                 // SwiftUI state trees are deallocated while the popup is idle.
                 // show() recreates it via makePanel() on the next open.
                 self.panel = nil
+                self.onHide()
             }
         }
     }
@@ -259,6 +282,8 @@ final class PopupController {
     /// column/width math but *measures* its height from the real SwiftUI layout.
     private func makeContent(for content: PopupContent, screen: CGRect) -> (NSView, CGSize) {
         switch content {
+        case .loading:
+            return fixedContent(content, size: CGSize(width: 350, height: 72))
         case .needsPermission, .noAccess:
             return fixedContent(content, size: CGSize(width: 420, height: 300))
         case .noApp:
@@ -283,17 +308,17 @@ final class PopupController {
     /// screen — overflow falls to the grid's own ScrollView.
     ///
     /// The panel is sized once here. In normal mode the layout is fixed for the
-    /// life of the popup — rows dim but never move. In all-entries mode the
+    /// life of the popup. Filtering hides rows within that layout. In all-entries mode the
     /// panel is still sized for shortcuts only; no-shortcut items join the
     /// ScrollView when the filter query reaches two characters.
     private func measuredContent(_ content: PopupContent, app: AppShortcuts,
                                  screen: CGRect) -> (NSView, CGSize) {
         let maxPanelHeight = screen.height * 0.86
+        let scale = UserDefaults.standard.popupTextSize.scale
 
         // --- Column count + width. ---
         let horizontalBudget = screen.width * 0.96 - 2 * Theme.contentPadding
-        let perColumn = MenuLayout.columnWidth + MenuLayout.columnSpacing
-        let maxColumns = max(1, Int((horizontalBudget + MenuLayout.columnSpacing) / perColumn))
+        let maxColumns = MenuLayout.columnCount(fitting: horizontalBudget, scale: scale)
 
         // In all-entries mode, distribute columns using shortcuts-only section
         // heights so the panel is sized for the compact initial view. No-shortcut
@@ -321,7 +346,7 @@ final class PopupController {
         if UserDefaults.standard.wrapLongSections {
             let maxColumnHeight = maxPanelHeight * 0.60
             sectionPairs = sectionPairs.flatMap { pair in
-                MenuLayout.splitPaired(layout: pair.layout, full: pair.full, maxHeight: maxColumnHeight)
+                MenuLayout.splitPaired(layout: pair.layout, full: pair.full, maxHeight: maxColumnHeight, scale: scale)
             }
         }
 
@@ -331,9 +356,8 @@ final class PopupController {
         let distributedLayout = MenuLayout.consolidateTrailing(rawLayout)
         let actual = max(1, distributedLayout.count)
 
-        let contentWidth = CGFloat(actual) * MenuLayout.columnWidth
-            + CGFloat(actual - 1) * MenuLayout.columnSpacing
-        let width = contentWidth + 2 * Theme.contentPadding
+        let contentWidth = MenuLayout.width(columns: actual, scale: scale)
+        let width = min(screen.width * 0.96, max(560 * scale, contentWidth + 2 * Theme.contentPadding))
 
         // Map layout sections back to full sections by UUID (stable, unique by
         // construction — each MenuSection.id is a let UUID generated at init).
@@ -345,15 +369,14 @@ final class PopupController {
         // Height is measured with an empty query. When "Only show when searching" is
         // off, showsAllItems is true here too — the measurement correctly captures the
         // taller all-entries height. When it is on, no-shortcut rows are absent.
-        let model = PopupFilterModel(app: app, columns: displayColumns)
+        let model = PopupFilterModel(app: app, columns: displayColumns, textScale: scale)
+        model.onMenuDataChanged = { [weak self] in self?.onMenuDataChanged() }
         let measureView = rootView(content, model: model, width: width,
                                    height: nil, scrolls: false)
         let measurer = NSHostingController(rootView: measureView)
         let naturalHeight = measurer.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
         let height = min(naturalHeight, maxPanelHeight)
 
-        // When all content fits without scrolling, filtering dims non-matching rows
-        // rather than collapsing the layout, keeping column heights stable.
         model.fitsWithoutScrolling = naturalHeight <= maxPanelHeight
         // Don't restore the saved query when "show when filtering" is active:
         // ignored items should only be revealed by typing in the current session,
@@ -489,32 +512,66 @@ final class PopupController {
             matching: [.keyDown],
             handler: { [weak self] event in
                 guard let self else { return event }
-                DoubleTapTrigger.shared.handleKeyDown()
+                DoubleTapTrigger.shared.interruptTap()
+                guard self.isPopupEvent(event) else { return event }
                 if self.filterModel?.recording != nil {
                     self.handleRecordingKey(event)
                     return nil
+                }
+                let keyModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+                let isArrowNavigation = keyModifiers.isEmpty && [125, 126].contains(event.keyCode)
+                let isReturn = event.keyCode == 36 || event.keyCode == 76
+                let editor = self.panel?.firstResponder as? NSTextView
+                if (isArrowNavigation || isReturn), editor?.hasMarkedText() == true {
+                    return event
+                }
+                if editor?.isFieldEditor == true, self.filterModel?.hasQuery == true,
+                   let key = ShortcutFormatter.baseCharacter(of: event)?.lowercased(),
+                   (keyModifiers == .command && ["a", "c", "x", "v", "z"].contains(key))
+                    || (keyModifiers == [.command, .shift] && key == "z") {
+                    return event
+                }
+                if keyModifiers.isEmpty, editor?.hasMarkedText() != true,
+                   let model = self.filterModel, model.allowsPlainKeyCommands,
+                   let shortcut = model.selectedShortcut {
+                    switch event.charactersIgnoringModifiers?.lowercased() {
+                    case "f": model.toggleFavourite(shortcut); return nil
+                    case "e": model.exportRequest += 1; return nil
+                    case "s": self.onOpenSettings(); return nil
+                    default: break
+                    }
                 }
                 switch event.keyCode {
                 case 53: // Esc
                     _ = self.handleEscape()
                     return nil
-                case 48: // Tab
+                case 48, // Tab
+                     125 where isArrowNavigation, // Down
+                     126 where isArrowNavigation: // Up
+                    let backwards = event.keyCode == 126 || event.modifierFlags.contains(.shift)
                     if let model = self.filterModel, let d = model.disambiguation {
                         let count = d.buttonCount
-                        if event.modifierFlags.contains(.shift) {
+                        if backwards {
                             model.disambiguationFocusedIndex = (model.disambiguationFocusedIndex - 1 + count) % count
                         } else {
                             model.disambiguationFocusedIndex = (model.disambiguationFocusedIndex + 1) % count
                         }
-                    } else if event.modifierFlags.contains(.shift) {
+                    } else if backwards {
                         self.filterModel?.selectPrevious()
                     } else {
                         self.filterModel?.selectNext()
                     }
+                    if let model = self.filterModel, let shortcut = model.selectedShortcut,
+                       model.disambiguation == nil, let panel = self.panel {
+                        let conflict = model.conflicts[shortcut.keys].flatMap {
+                            Shortcut.conflictHelp(for: shortcut.id, among: $0)
+                        }
+                        NSAccessibility.post(element: panel, notification: .announcementRequested, userInfo: [
+                            .announcement: shortcutAccessibilityLabel(shortcut, conflictHelp: conflict),
+                            .priority: NSAccessibilityPriorityLevel.medium.rawValue,
+                        ])
+                    }
                     return nil
-                // case 2 where event.modifierFlags.contains(.command): // ⌘D — toggle favourite
-                //     Disabled: ⌘ activates the command-key modifier filter before D is read.
-                //     Planned replacement: long-press F (no modifier).
                 case 36, 76: // Return / numpad Enter
                     if let model = self.filterModel, let d = model.disambiguation {
                         let idx = model.disambiguationFocusedIndex
@@ -531,7 +588,7 @@ final class PopupController {
                         }
                         return nil
                     }
-                    if let shortcut = self.filterModel?.selectedShortcut {
+                    if let shortcut = self.filterModel?.returnShortcut {
                         self.activate(shortcut)
                         return nil
                     }
@@ -586,7 +643,17 @@ final class PopupController {
         if let flagsLocal = NSEvent.addLocalMonitorForEvents(
             matching: .flagsChanged,
             handler: { [weak self] event in
-                self?.handleFlagsChanged(event)
+                guard let self else { return event }
+                if self.isPopupEvent(event) {
+                    self.handleFlagsChanged(event)
+                } else if let model = self.filterModel {
+                    model.heldModifiers.formIntersection(Self.heldFilter(from: event.modifierFlags))
+                    if var recording = model.recording {
+                        let held = Self.modifierPreview(event.modifierFlags)
+                        recording.preview = String(recording.preview.filter { held.contains($0) })
+                        model.recording = recording
+                    }
+                }
                 return event
             }
         ) {
@@ -627,7 +694,7 @@ final class PopupController {
         return { [weak self] shortcut in
             self?.hide()
             if CustomShortcutsBridge.send(shortcut, appName: appName, bundleID: bundleID) {
-                self?.onCustomShortcutRequested()
+                self?.onMenuDataChanged()
             }
         }
     }
@@ -639,9 +706,9 @@ final class PopupController {
     /// whose "Set Shortcut…" explains how to grant it.
     private func nativeEditor(for model: PopupFilterModel?) -> NativeShortcutEditor? {
         guard UserKeyEquivalentStore.isEnabled, let model,
-              let bundleID = model.app.bundleIdentifier, !bundleID.isEmpty else { return nil }
+              let bundleID = model.app.bundleIdentifier, let pid = model.app.pid else { return nil }
         let appName = model.app.appName
-        switch UserKeyEquivalentStore.access(bundleID: bundleID) {
+        switch UserKeyEquivalentStore.access(bundleID: bundleID, pid: pid) {
         case .unavailable:
             return nil
         case .needsFullDiskAccess:
@@ -685,8 +752,8 @@ final class PopupController {
         case .cancel:
             model.recording = nil
         case .clear:
-            let key = UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title)
-            if let bundleID = model.app.bundleIdentifier,
+            if let key = UserKeyEquivalent.menuPathKey(for: shortcut),
+               let bundleID = model.app.bundleIdentifier,
                UserKeyEquivalentStore.value(for: key, bundleID: bundleID) != nil {
                 save(nil, for: shortcut)
             } else {
@@ -696,8 +763,17 @@ final class PopupController {
             state.note = .needsModifier
             state.pendingValue = nil
             model.recording = state
+        case .unsupportedKey:
+            state.note = .unsupportedKey
+            state.pendingValue = nil
+            model.recording = state
         case .record(let value):
-            guard let display = SystemShortcutsProvider.formatUserKeyEquivalent(value) else { return }
+            guard let display = SystemShortcutsProvider.formatUserKeyEquivalent(value) else {
+                state.note = .unsupportedKey
+                state.pendingValue = nil
+                model.recording = state
+                return
+            }
             if display == shortcut.keys {
                 model.recording = nil
                 return
@@ -721,9 +797,9 @@ final class PopupController {
     /// Writes (or with `nil` removes) the shortcut, then closes the popup so the
     /// next one scrapes the app again.
     private func save(_ value: String?, for shortcut: Shortcut) {
-        guard let model = filterModel, let bundleID = model.app.bundleIdentifier else { return }
-        let key = UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title)
-        guard UserKeyEquivalentStore.set(value, for: key, bundleID: bundleID) else {
+        guard let model = filterModel, let bundleID = model.app.bundleIdentifier,
+              let pid = model.app.pid, let key = UserKeyEquivalent.menuPathKey(for: shortcut) else { return }
+        guard UserKeyEquivalentStore.set(value, for: key, bundleID: bundleID, pid: pid) else {
             if var state = model.recording {
                 state.note = .failed
                 state.pendingValue = nil
@@ -734,15 +810,39 @@ final class PopupController {
         model.recording = nil
         let appName = model.app.appName
         hide()
-        onCustomShortcutRequested()
-        Task { AppRelauncher.offerRelaunch(bundleID: bundleID, appName: appName) }
+        onMenuDataChanged()
+        Task { AppRelauncher.offerRelaunch(pid: pid, bundleID: bundleID, appName: appName) }
     }
 
     /// Dismisses the popup and fires the AX press action for `shortcut`.
     private func activate(_ shortcut: Shortcut) {
-        let element = shortcut.axElement
-        hide()
-        if element != nil { ShortcutActivator.activate(shortcut) }
+        guard let model = filterModel, let pid = model.app.pid, shortcut.axElement != nil else { return }
+        let generation = animationGeneration
+        guard checkingActivationForGeneration != generation else { return }
+        checkingActivationForGeneration = generation
+
+        Task { [weak self] in
+            let enabled = await Task.detached(priority: .userInitiated) {
+                ShortcutActivator.canActivate(shortcut, expectedPID: pid)
+            }.value
+            guard let self, animationGeneration == generation else { return }
+            checkingActivationForGeneration = nil
+            guard enabled else {
+                model.unavailableShortcutID = shortcut.id
+                unavailableNotice?.cancel()
+                unavailableNotice = Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    guard !Task.isCancelled else { return }
+                    model.unavailableShortcutID = nil
+                }
+                return
+            }
+
+            hide(immediately: true)
+            Task.detached(priority: .userInitiated) {
+                ShortcutActivator.activate(shortcut, expectedPID: pid)
+            }
+        }
     }
 
     /// Shows the disambiguation overlay for `shortcuts` (from an ignored menu).
@@ -809,6 +909,11 @@ final class PopupController {
             return
         }
         filterModel.heldModifiers = Self.heldFilter(from: event.modifierFlags)
+    }
+
+    private func isPopupEvent(_ event: NSEvent) -> Bool {
+        guard let panel, NSApp.modalWindow == nil else { return false }
+        return event.window === panel || (event.window == nil && event.windowNumber == panel.windowNumber)
     }
 
     /// Returns the held modifier glyphs that act as a filter, according to `flags`.

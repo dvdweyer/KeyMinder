@@ -6,30 +6,27 @@ import os
 /// on its stored element reference.
 enum ShortcutActivator {
 
+    static func canActivate(_ shortcut: Shortcut, expectedPID: pid_t) -> Bool {
+        guard let element = verifiedElement(for: shortcut, expectedPID: expectedPID) else { return false }
+        var enabled: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXEnabledAttribute as CFString, &enabled) == .success,
+           let enabled = enabled as? Bool {
+            return enabled
+        }
+        return true
+    }
+
     /// Tells the target app to execute `shortcut`'s menu item.
     ///
     /// Returns `true` on success. The common failure case is a stale element
     /// (the target app rebuilt its menu after the scrape), which is rare in
     /// practice because most apps keep their `NSMenu` objects alive indefinitely.
     ///
-    /// Before pressing, re-reads `kAXEnabledAttribute` to skip items that have
-    /// become disabled since the scrape, and re-reads `kAXTitleAttribute` so that
-    /// any label mismatch between the displayed title and the live element is
-    /// logged. This closes the false-label-press vector where a hostile app could
-    /// change its menu item's title after the popup was shown.
+    /// The caller checks the live enabled state before dismissing the popup.
+    /// Re-read the title for diagnostics and verify the element's process before pressing.
     @discardableResult
-    static func activate(_ shortcut: Shortcut) -> Bool {
-        guard let element = shortcut.axElement else { return false }
-
-        // Re-read enabled state at press time — an item may have been disabled
-        // after the popup was opened.
-        var enabledRef: CFTypeRef?
-        if AXUIElementCopyAttributeValue(element, kAXEnabledAttribute as CFString, &enabledRef) == .success,
-           let enabledNum = enabledRef as? NSNumber,
-           !enabledNum.boolValue {
-            Logger.accessibility.info("Skipping press — item '\(shortcut.title, privacy: .private)' is now disabled")
-            return false
-        }
+    static func activate(_ shortcut: Shortcut, expectedPID: pid_t) -> Bool {
+        guard let element = verifiedElement(for: shortcut, expectedPID: expectedPID) else { return false }
 
         // Re-read the live title and log if it no longer matches what the popup showed.
         // shortcut.title was sanitized at the scrape boundary (MenuScraper.titleString),
@@ -46,9 +43,27 @@ enum ShortcutActivator {
         }
 
         let result = AXUIElementPerformAction(element, kAXPressAction as CFString)
-        if result != .success {
+        if result == .cannotComplete {
+            Logger.accessibility.info("AX press did not complete before the messaging timeout")
+        } else if result != .success {
             Logger.accessibility.error("AX press failed for '\(shortcut.title, privacy: .private)'")
         }
         return result == .success
+    }
+
+    private static func verifiedElement(for shortcut: Shortcut, expectedPID: pid_t) -> AXUIElement? {
+        guard let element = shortcut.axElement else { return nil }
+        guard element.belongs(to: expectedPID) else {
+            Logger.accessibility.error("Refusing to press a menu item outside the target process")
+            return nil
+        }
+        return element
+    }
+}
+
+extension AXUIElement {
+    func belongs(to expectedPID: pid_t) -> Bool {
+        var pid: pid_t = 0
+        return AXUIElementGetPid(self, &pid) == .success && pid == expectedPID
     }
 }

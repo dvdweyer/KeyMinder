@@ -232,6 +232,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		B1C2D3E4F5A6B7C8D9E0F1A2 /* Set build number from git commit count */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -248,7 +249,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nBUILD_NUMBER=$(git -C \"$SRCROOT\" rev-list --count HEAD)\ncp \"$SRCROOT/KeyMinder/Info.plist\" \"$DERIVED_FILE_DIR/Info.plist\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD_NUMBER\" \"$DERIVED_FILE_DIR/Info.plist\"\n";
+			shellScript = "set -euo pipefail\nBUILD_NUMBER=\"$CURRENT_PROJECT_VERSION\"\nif [ \"$(git -C \"$SRCROOT\" rev-parse --is-shallow-repository 2>/dev/null)\" = false ]; then\n    BUILD_NUMBER=$(git -C \"$SRCROOT\" rev-list --count HEAD 2>/dev/null) || BUILD_NUMBER=\"$CURRENT_PROJECT_VERSION\"\nfi\ncp \"$SRCROOT/KeyMinder/Info.plist\" \"$DERIVED_FILE_DIR/Info.plist\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD_NUMBER\" \"$DERIVED_FILE_DIR/Info.plist\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

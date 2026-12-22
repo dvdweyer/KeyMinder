@@ -30,6 +30,8 @@ struct Shortcut: Identifiable, Hashable, @unchecked Sendable {
     /// Shown as usual, since that state changes with context (Copy without a selection), but not
     /// counted by the conflict indicator.
     var isGreyedOut: Bool = false
+    /// Original AX titles, used only to address the corresponding App Shortcuts entry.
+    var rawMenuPath: [String]? = nil
 
     // AXUIElement is a CFTypeRef (opaque class) and can't participate in
     // automatic Hashable synthesis. Identity is fully determined by the UUID.
@@ -111,6 +113,7 @@ struct AppShortcuts {
 /// What the popup should display.
 enum PopupContent {
     case shortcuts(AppShortcuts)
+    case loading(appName: String)
     case needsPermission
     /// KeyMinder is trusted but macOS refused to let it read this app (27.3+ per-app access).
     case noAccess(appName: String, pid: pid_t)
@@ -122,8 +125,7 @@ enum PopupContent {
 /// A shortcut matches a query if the query appears in either the command title
 /// or the formatted key string (e.g. "⌘N"). Matching is case- and
 /// diacritic-insensitive and locale-aware (`localizedStandardContains`).
-/// The popup keeps every shortcut on screen and only *dims* the non-matches, so
-/// these helpers report match state rather than filtering the data.
+/// The popup uses these predicates to decide which rows to show.
 extension Shortcut {
     func matches(_ query: String) -> Bool {
         if isSeparator { return false }

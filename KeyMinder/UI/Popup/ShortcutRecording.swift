@@ -6,6 +6,7 @@ struct ShortcutRecording: Equatable {
     enum Note: Equatable {
         case prompt
         case needsModifier
+        case unsupportedKey
         /// `keys` is already used by the command `title`; pressing it again confirms.
         case conflict(keys: String, title: String)
         case failed
@@ -30,6 +31,6 @@ struct NativeShortcutEditor {
     let restoreDefault: (Shortcut) -> Void
 
     func isCustomized(_ shortcut: Shortcut) -> Bool {
-        customizedKeys.contains(UserKeyEquivalent.menuPathKey(parents: shortcut.parents, title: shortcut.title))
+        UserKeyEquivalent.menuPathKey(for: shortcut).map(customizedKeys.contains) ?? false
     }
 }

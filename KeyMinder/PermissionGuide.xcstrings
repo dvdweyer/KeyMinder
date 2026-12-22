@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Access granted for all or selected apps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff für alle oder ausgewählte Apps erteilt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access granted for all or selected apps"
+          }
+        }
+      }
+    },
+    "macOS lets you choose whether KeyMinder can read all apps or only the apps you pick. Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In macOS können Sie wählen, ob KeyMinder alle Apps lesen darf oder nur ausgewählte Apps. Die optionale iCloud-Synchronisierung kopiert Favoriten, Ausblendregeln und ausgewählte Einstellungen auf Ihre anderen Macs."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS lets you choose whether KeyMinder can read all apps or only the apps you pick. Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs."
+          }
+        }
+      }
+    },
     "Access granted" : {
       "comment" : "Permission guide for macOS 27.3+. Screenshots stay English; German only so far, other languages fall back to English. Name macOS labels as macOS shows them in German.",
       "shouldTranslate" : false,

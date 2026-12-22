@@ -3,15 +3,15 @@
 # Preparation for a stable release. Kept for its name; dev (`dev help`, configured by .devops)
 # does each step, and the release checks of `dev release` verify them:
 #
-#   translations         dev localize --fill     asks before it calls the API; dev strings check
+#   translations         dev localize --fill     asks before calling claude -p; dev strings check
 #                                                lists what is missing
 #   website version      dev web render          the download links, the button and the page's
 #                                                structured data follow the project version
 #   "What's new"         CHANGELOG.md            the stable release notes come from it (dev
 #                                                changelog --write drafts the entries)
 #   cask                 dev release             writes the version and the DMG's SHA-256
-#   tag                  the commit hooks        tag every app-code commit (dev hooks status)
-#   commit, push         yours                   git push --follow-tags
+#   tag                  dev                     tags each build at upload
+#   commit, push         yours                   dev push
 #
 # This script runs the two that only change files, and then the checks. It commits and pushes
 # nothing.
@@ -40,4 +40,4 @@ fi
 dev web render
 echo ""
 echo "Review and commit the changes, push, then: dev release -n"
-dev preflight --quick --release || true
+dev preflight --quick --release

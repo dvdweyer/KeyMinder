@@ -9,6 +9,8 @@
 
 Open `KeyMinder.xcodeproj` in Xcode and press ⌘R.
 
+Choose your own signing team in Signing & Capabilities for local development. Leave that change out of your pull request.
+
 **Do not build into the project folder** if it lives in iCloud Drive — build products acquire iCloud extended attributes that cause `codesign` to fail. Build to the default DerivedData location or `/tmp`.
 
 ## Installing a development build for testing

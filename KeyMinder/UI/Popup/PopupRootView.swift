@@ -2,6 +2,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+private extension EnvironmentValues {
+    @Entry var popupTextScale: CGFloat = 1
+}
+
 /// Holds the live filter state for one presentation of the shortcuts popup.
 /// Owned by `PopupController` so the controller can read/clear the query (for
 /// Esc handling) while the SwiftUI view observes it for live updates.
@@ -16,6 +20,7 @@ final class PopupFilterModel {
     let app: AppShortcuts
     /// Fixed column distribution — never recomputed while the popup is open.
     let columns: [[MenuSection]]
+    let textScale: CGFloat
 
     var query: String = "" {
         didSet {
@@ -62,9 +67,11 @@ final class PopupFilterModel {
     var modifierFilter: Set<Character> { toggledModifiers.union(heldModifiers) }
 
     var selectedIndex: Int? = nil
+    var exportRequest = 0
 
     /// The row recording a new shortcut, if any. Set by `PopupController`.
     var recording: ShortcutRecording? = nil
+    var unavailableShortcutID: UUID?
 
     /// Cached flat list of visible shortcuts in column-layout order (left to right,
     /// top to bottom within each column). Defines the Tab navigation sequence.
@@ -74,6 +81,16 @@ final class PopupFilterModel {
     var selectedShortcut: Shortcut? {
         guard let idx = selectedIndex else { return nil }
         return idx < visibleShortcuts.count ? visibleShortcuts[idx] : nil
+    }
+
+    var allowsPlainKeyCommands: Bool {
+        query.isEmpty && selectedShortcut != nil && disambiguation == nil && recording == nil
+    }
+
+    var returnShortcut: Shortcut? {
+        if let selectedShortcut { return selectedShortcut }
+        guard hasQuery else { return nil }
+        return visibleShortcuts.first { $0.axElement != nil }
     }
 
     func selectNext() {
@@ -88,19 +105,21 @@ final class PopupFilterModel {
         selectedIndex = ((selectedIndex ?? count) - 1 + count) % count
     }
 
-    /// When true the popup fits all shortcuts without scrolling, so filtering
-    /// dims non-matching rows rather than hiding them (layout stays stable).
+    /// Whether the initial, unfiltered grid fits without scrolling.
     var fitsWithoutScrolling: Bool
 
     private let cachedConflicts: [String: [ShortcutConflictEntry]]
     /// Ignore-list patterns for this app, computed once at init. Empty when the
     /// ignore list is disabled or "show when filtering" is off.
     let hiddenPatterns: [String]
+    private var newlyHiddenTitles: [String] = []
+    @ObservationIgnored var onMenuDataChanged: () -> Void = {}
 
-    init(app: AppShortcuts, columns: [[MenuSection]], fitsWithoutScrolling: Bool = false) {
+    init(app: AppShortcuts, columns: [[MenuSection]], fitsWithoutScrolling: Bool = false, textScale: CGFloat = 1) {
         self.app = app
         self.columns = columns
         self.fitsWithoutScrolling = fitsWithoutScrolling
+        self.textScale = textScale
         let store = IgnoreListStore.shared
         hiddenPatterns = (store.isEnabled && store.showWhenFiltering)
             ? store.ignoredTitles(for: app.bundleIdentifier)
@@ -111,36 +130,13 @@ final class PopupFilterModel {
     }
 
     private func updateVisibleShortcuts() {
-        let appID = app.bundleIdentifier ?? app.appName
-        var result: [Shortcut] = []
-        for column in columns {
-            for section in column {
-                for group in section.groups {
-                    // Skip ignored groups while idle; reveal them when a query is active.
-                    // Don't skip if alwaysShowFavourites is on and the group has a favorite.
-                    if let groupTitle = group.title,
-                       !hiddenPatterns.isEmpty,
-                       IgnoreListStore.isIgnored(title: groupTitle, patterns: hiddenPatterns),
-                       activeQuery.isEmpty {
-                        let hasFav = alwaysShowFavourites &&
-                            group.shortcuts.contains { FavouritesStore.shared.isFavourite($0, appID: appID) }
-                        if !hasFav { continue }
-                    }
-                    for shortcut in group.shortcuts {
-                        guard !shortcut.isDisabled && (!shortcut.keys.isEmpty || showsAllItems) else { continue }
-                        let isFav = alwaysShowFavourites && FavouritesStore.shared.isFavourite(shortcut, appID: appID)
-                        let passes = isFav || (
-                            shortcut.matches(activeQuery)
-                            && shortcut.matchesModifierFilter(modifierFilter)
-                            && (!showOnlyFavourites || FavouritesStore.shared.isFavourite(shortcut, appID: appID))
-                            && (hiddenPatterns.isEmpty || !activeQuery.isEmpty || !IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns))
-                        )
-                        if passes { result.append(shortcut) }
-                    }
+        visibleShortcuts = columns.flatMap { column in
+            column.flatMap { section in
+                section.groups.filter(groupPassesFilter).flatMap { group in
+                    group.shortcuts.filter { !$0.isDisabled && isShown($0) }
                 }
             }
         }
-        visibleShortcuts = result
     }
 
     func toggleFavourite(_ shortcut: Shortcut) {
@@ -148,6 +144,28 @@ final class PopupFilterModel {
         FavouritesStore.shared.toggle(shortcut, appID: appID)
         if showOnlyFavourites { selectedIndex = nil }
         updateVisibleShortcuts()
+    }
+
+    func canHide(_ shortcut: Shortcut) -> Bool {
+        shortcut.axElement != nil && !shortcut.title.isEmpty
+            && !shortcut.title.contains("*") && !shortcut.title.contains("?")
+    }
+
+    func hideCommand(_ shortcut: Shortcut, inAllApps: Bool) {
+        guard canHide(shortcut) else { return }
+        let store = IgnoreListStore.shared
+        if inAllApps {
+            store.addGlobal(shortcut.title)
+        } else if let id = app.bundleIdentifier {
+            store.addRule(bundleID: id, displayName: app.appName, title: shortcut.title)
+        } else {
+            return
+        }
+        if !store.isEnabled { store.isEnabled = true }
+        newlyHiddenTitles.append(shortcut.title)
+        selectedIndex = nil
+        updateVisibleShortcuts()
+        onMenuDataChanged()
     }
 
     func toggleModifier(_ mod: Character) {
@@ -185,55 +203,61 @@ final class PopupFilterModel {
             (!UserDefaults.standard.requireFilterForAllMenuItems || activeQuery.count >= 2)
     }
 
-    /// Count of items currently displayable (passing the keys/showsAllItems gate and
-    /// the favourites filter when active).
-    var displayableCount: Int {
-        let appID = app.bundleIdentifier ?? app.appName
-        return app.sections.reduce(0) { total, section in
-            total + section.groups.reduce(0) { gTotal, group in
-                if let title = group.title, !hiddenPatterns.isEmpty,
-                   IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) {
-                    return gTotal
-                }
-                return gTotal + group.shortcuts.filter {
-                    !$0.isSeparator &&
-                    (!$0.keys.isEmpty || showsAllItems) &&
-                    (!showOnlyFavourites || FavouritesStore.shared.isFavourite($0, appID: appID)) &&
-                    (hiddenPatterns.isEmpty || !IgnoreListStore.isIgnored(title: $0.title, patterns: hiddenPatterns))
-                }.count
+    var dimMode: Bool { fitsWithoutScrolling && !hasQuery && !hasModifierFilter }
+
+    private func isFavourite(_ shortcut: Shortcut) -> Bool {
+        FavouritesStore.shared.isFavourite(shortcut, appID: app.bundleIdentifier ?? app.appName)
+    }
+
+    private func matchesFilter(_ shortcut: Shortcut) -> Bool {
+        shortcut.matches(activeQuery) && shortcut.matchesModifierFilter(modifierFilter)
+    }
+
+    func groupPassesFilter(_ group: ShortcutGroup) -> Bool {
+        guard let title = group.title else { return true }
+        if IgnoreListStore.isIgnored(title: title, patterns: newlyHiddenTitles) { return false }
+        guard IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) else { return true }
+        return (alwaysShowFavourites && group.shortcuts.contains(where: isFavourite))
+            || (hasQuery && group.shortcuts.contains { !$0.isSeparator && $0.matches(activeQuery) })
+    }
+
+    private func isDisplayable(_ shortcut: Shortcut) -> Bool {
+        guard !shortcut.isSeparator, !shortcut.keys.isEmpty || showsAllItems else { return false }
+        if shortcut.axElement != nil, IgnoreListStore.isIgnored(title: shortcut.title, patterns: newlyHiddenTitles) {
+            return false
+        }
+        if shortcut.isDisabled { return UserDefaults.standard.showDeactivatedSystemShortcuts }
+        if alwaysShowFavourites && isFavourite(shortcut) { return true }
+        if showOnlyFavourites && !isFavourite(shortcut) { return false }
+        if IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns) {
+            return hasQuery && matchesFilter(shortcut)
+        }
+        return true
+    }
+
+    func isShown(_ shortcut: Shortcut) -> Bool {
+        if shortcut.isSeparator { return dimMode || (!hasQuery && !hasModifierFilter && !showOnlyFavourites) }
+        guard isDisplayable(shortcut) else { return false }
+        if shortcut.isDisabled { return shortcut.matches(activeQuery) }
+        return dimMode || (alwaysShowFavourites && isFavourite(shortcut)) || matchesFilter(shortcut)
+    }
+
+    func isDimmed(_ shortcut: Shortcut) -> Bool {
+        if shortcut.isDisabled { return true }
+        if alwaysShowFavourites && isFavourite(shortcut) { return false }
+        return dimMode && !matchesFilter(shortcut)
+    }
+
+    private func countRows(where include: (Shortcut) -> Bool) -> Int {
+        app.sections.reduce(0) { count, section in
+            count + section.groups.filter(groupPassesFilter).reduce(0) { count, group in
+                count + group.shortcuts.count { !$0.isSeparator && include($0) }
             }
         }
     }
 
-    /// Count of displayable items matching all active filters (text query + modifier filter
-    /// + favourites filter when active). Applies the same ignored-group exclusion as
-    /// `displayableCount` so the "X of Y" header counts are consistent.
-    var matchCount: Int {
-        let appID = app.bundleIdentifier ?? app.appName
-        return app.sections.reduce(0) { total, section in
-            total + section.groups.reduce(0) { gTotal, group in
-                if let title = group.title, !hiddenPatterns.isEmpty,
-                   IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) {
-                    let hasFav = alwaysShowFavourites &&
-                        group.shortcuts.contains { FavouritesStore.shared.isFavourite($0, appID: appID) }
-                    if !hasFav { return gTotal }
-                }
-                return gTotal + group.shortcuts.filter {
-                    !$0.isSeparator &&
-                    (!$0.keys.isEmpty || showsAllItems) &&
-                    (
-                        (alwaysShowFavourites && FavouritesStore.shared.isFavourite($0, appID: appID)) ||
-                        (
-                            $0.matches(activeQuery) &&
-                            $0.matchesModifierFilter(modifierFilter) &&
-                            (!showOnlyFavourites || FavouritesStore.shared.isFavourite($0, appID: appID)) &&
-                            (hiddenPatterns.isEmpty || !activeQuery.isEmpty || !IgnoreListStore.isIgnored(title: $0.title, patterns: hiddenPatterns))
-                        )
-                    )
-                }.count
-            }
-        }
-    }
+    var displayableCount: Int { countRows(where: isDisplayable) }
+    var matchCount: Int { countRows(where: isShown) }
 
     /// Shortcuts sharing a key string, by key string — forwarded to `MenuSectionView`
     /// to flag conflicted rows. Empty when the setting is off.
@@ -351,6 +375,10 @@ struct PopupRootView: View {
     var body: some View {
         Group {
             switch content {
+            case .loading(let appName):
+                ProgressView("Reading \(appName)’s menus…")
+                    .controlSize(.small)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .shortcuts(let app):
                 shortcutsView(app)
             case .needsPermission:
@@ -404,12 +432,14 @@ private struct FilterableShortcutsView: View {
     // @Bindable lets us write $model.query (Binding<String>) while also
     // participating in @Observable's fine-grained dependency tracking.
     @Bindable var model: PopupFilterModel
+    private var scale: CGFloat { model.textScale }
     let scrolls: Bool
     let onActivate: (Shortcut) -> Void
     var onCustomize: ((Shortcut) -> Void)? = nil
     var editor: NativeShortcutEditor? = nil
     var onOpenSettings: () -> Void = {}
     @FocusState private var searchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copied = false
 
     var body: some View {
@@ -431,6 +461,7 @@ private struct FilterableShortcutsView: View {
         // Task inherits @MainActor from the .onAppear closure, giving identical
         // deferral semantics to DispatchQueue.main.async without Dispatch.
         .onAppear { Task { searchFocused = true } }
+        .onChange(of: model.exportRequest) { _, _ in exportShortcuts() }
         .overlay {
             if let d = model.disambiguation {
                 DisambiguationOverlay(
@@ -445,15 +476,26 @@ private struct FilterableShortcutsView: View {
                         action()
                     }
                 )
-                .transition(.opacity.combined(with: .scale(0.96)))
+                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.96)))
             }
         }
         .animation(.easeOut(duration: 0.12), value: model.disambiguation != nil)
+        .environment(\.popupTextScale, model.textScale)
     }
 
     @ViewBuilder
     private var contentView: some View {
-        if scrolls {
+        if (model.hasQuery || model.hasToggledModifiers || model.showOnlyFavourites), model.matchCount == 0 {
+            HStack {
+                PopupMessageView(text: "No matching shortcuts", systemImage: "magnifyingglass", compact: true)
+                Button("Clear Filter") {
+                    model.query = ""
+                    model.clearToggledModifiers()
+                    model.showOnlyFavourites = false
+                    searchFocused = true
+                }
+            }
+        } else if scrolls {
             ScrollViewReader { proxy in
                 ScrollView(.vertical) { grid }
                     .scrollBounceBehavior(.basedOnSize)
@@ -471,20 +513,13 @@ private struct FilterableShortcutsView: View {
     }
 
     private var grid: some View {
-        HStack(alignment: .top, spacing: MenuLayout.columnSpacing) {
+        HStack(alignment: .top, spacing: MenuLayout.columnSpacing * scale) {
             ForEach(Array(model.columns.enumerated()), id: \.offset) { _, column in
-                VStack(alignment: .leading, spacing: MenuLayout.sectionSpacing) {
+                VStack(alignment: .leading, spacing: MenuLayout.sectionSpacing * scale) {
                     ForEach(column) { section in
-                        MenuSectionView(section: section, query: model.activeQuery,
-                                        showsAllItems: model.showsAllItems,
-                                        modifierFilter: model.modifierFilter,
-                                        showOnlyFavourites: model.showOnlyFavourites,
+                        MenuSectionView(section: section, model: model,
                                         appID: model.app.bundleIdentifier ?? model.app.appName,
                                         conflicts: model.conflicts,
-                                        hiddenPatterns: model.hiddenPatterns,
-                                        showDeactivatedSystemShortcuts: UserDefaults.standard.showDeactivatedSystemShortcuts,
-                                        alwaysShowFavourites: model.alwaysShowFavourites,
-                                        dimMode: model.fitsWithoutScrolling && !model.hasQuery && !model.hasModifierFilter,
                                         selectedShortcutID: model.selectedShortcut?.id,
                                         onActivate: onActivate,
                                         onCustomize: onCustomize,
@@ -493,7 +528,8 @@ private struct FilterableShortcutsView: View {
                                         onToggleFavourite: { model.toggleFavourite($0) })
                     }
                 }
-                .frame(width: MenuLayout.columnWidth, alignment: .top)
+                .frame(width: model.columns.count == 1 ? nil : MenuLayout.columnWidth * scale, alignment: .top)
+                .frame(maxWidth: model.columns.count == 1 ? .infinity : nil, alignment: .top)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -507,10 +543,12 @@ private struct FilterableShortcutsView: View {
                     .frame(width: 20, height: 20)
             }
             Text(model.app.appName)
-                .font(.headline)
+                .font(scale == 1 ? .headline : .system(size: 13 * scale, weight: .semibold))
+                .lineLimit(1)
             countText
-                .font(.subheadline)
+                .font(scale == 1 ? .subheadline : .system(size: 11 * scale))
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: true, vertical: false)
             Spacer(minLength: 12)
             settingsButton
             exportButton
@@ -522,20 +560,22 @@ private struct FilterableShortcutsView: View {
     private var exportButton: some View {
         Button(action: exportShortcuts) {
             Image(systemName: copied ? "checkmark" : "square.and.arrow.up")
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 11 * scale, weight: .medium))
                 .foregroundStyle(copied ? ThemeSettings.shared.keyAccent : .secondary)
-                .frame(width: 22, height: 22)
+                .frame(width: 22 * scale, height: 22 * scale)
                 .animation(.easeInOut(duration: 0.15), value: copied)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(copied ? "Exported" : "Export shortcuts")
-        .help("Export shortcuts")
+        .help(model.allowsPlainKeyCommands ? "Export shortcuts (E)" : "Export shortcuts")
     }
 
     private func exportShortcuts() {
         let md = ShortcutExporter.markdown(for: model.app)
+        NSApp.activate()
 
         let alert = NSAlert()
+        alert.window.level = .modalPanel
         alert.messageText = String(localized: "Export \(model.app.appName) Shortcuts")
         alert.informativeText = String(localized: "Save as a Markdown file, or copy to the clipboard.")
         alert.addButton(withTitle: String(localized: "Save as File…"))
@@ -546,7 +586,7 @@ private struct FilterableShortcutsView: View {
         case .alertFirstButtonReturn:
             let panel = NSSavePanel()
             panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
-            panel.nameFieldStringValue = "\(model.app.appName) Shortcuts.md"
+            panel.nameFieldStringValue = String(localized: "\(model.app.appName) Shortcuts") + ".md"
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }
             do {
@@ -579,25 +619,26 @@ private struct FilterableShortcutsView: View {
     private var settingsButton: some View {
         Button(action: onOpenSettings) {
             Image(systemName: "gearshape")
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 11 * scale, weight: .medium))
                 .foregroundStyle(.secondary)
-                .frame(width: 22, height: 22)
+                .frame(width: 22 * scale, height: 22 * scale)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
+        .help(model.allowsPlainKeyCommands ? "Settings (S)" : "Settings")
     }
 
     private var modifierButtons: some View {
-        let mods: [(glyph: Character, label: String)] = [
-            ("⌃", "Control"), ("⌥", "Option"), ("⇧", "Shift"), ("⌘", "Command"),
-        ]
+        let modifiers: [Character] = ["⌃", "⌥", "⇧", "⌘"]
         let appID = model.app.bundleIdentifier ?? model.app.appName
         return HStack(spacing: 3) {
-            ForEach(mods, id: \.glyph) { item in
-                ModifierToggle(glyph: item.glyph, isActive: model.modifierFilter.contains(item.glyph)) {
-                    model.toggleModifier(item.glyph)
+            ForEach(modifiers, id: \.self) { glyph in
+                let name = Text(verbatim: spokenKeys(String(glyph)))
+                ModifierToggle(glyph: glyph, isActive: model.modifierFilter.contains(glyph)) {
+                    model.toggleModifier(glyph)
                 }
-                .accessibilityLabel(item.label)
+                .accessibilityLabel(name)
+                .help(name)
             }
             if FavouritesStore.shared.hasFavourites(for: appID) {
                 FavouritesToggle(isActive: model.showOnlyFavourites) {
@@ -617,21 +658,21 @@ private struct FilterableShortcutsView: View {
     private var searchField: some View {
         HStack(spacing: 5) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 11))
+                .font(.system(size: 11 * scale))
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             TextField("Filter", text: $model.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(.system(size: 12 * scale))
                 .focused($searchFocused)
-                .frame(width: 150)
+                .frame(width: 150 * scale)
             if model.hasQuery {
                 Button {
                     model.query = ""
                     searchFocused = true
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 11))
+                        .font(.system(size: 11 * scale))
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
@@ -648,49 +689,37 @@ private struct FilterableShortcutsView: View {
 struct PopupMessageView: View {
     let text: LocalizedStringKey
     let systemImage: String
+    var compact = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.system(size: 28))
+        if compact {
+            Label(text, systemImage: systemImage)
                 .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            Text(text)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(spacing: 10) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 28))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(text)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 /// One menu's section card: a header bar, then shortcut rows optionally broken
 /// up by sub-group labels for items that came from a submenu.
-/// In normal mode the card is absent when no rows match. In dim mode every keyed
-/// row is always rendered; non-matching rows are dimmed and non-interactive.
+/// A card is absent when its groups contain no visible rows.
 struct MenuSectionView: View {
+    @Environment(\.popupTextScale) private var scale
     let section: MenuSection
-    /// Active filter query; empty means no filter (all rows visible).
-    var query: String = ""
-    /// When true, items without keyboard shortcuts are rendered; when false
-    /// they are omitted from the layout entirely.
-    var showsAllItems: Bool = false
-    /// Exact modifier set to match; empty means no modifier filter.
-    var modifierFilter: Set<Character> = []
-    /// When true, only pinned shortcuts are shown.
-    var showOnlyFavourites: Bool = false
-    /// App identifier for favourites lookup. Empty string disables star buttons.
+    let model: PopupFilterModel
     var appID: String = ""
-    /// Shortcuts sharing a key string, by key string — used to flag conflicted rows.
     var conflicts: [String: [ShortcutConflictEntry]] = [:]
-    /// Ignore-list patterns for this app; empty when the ignore list is off or
-    /// "show when filtering" is disabled. Pre-computed by `PopupFilterModel`.
-    var hiddenPatterns: [String] = []
-    /// When true, disabled system shortcuts are shown greyed-out.
-    var showDeactivatedSystemShortcuts: Bool = false
-    /// When true, favorited shortcuts always appear regardless of active filters.
-    var alwaysShowFavourites: Bool = false
-    /// When true, non-matching rows are dimmed instead of hidden (stable layout).
-    var dimMode: Bool = false
     var selectedShortcutID: UUID? = nil
     var onActivate: (Shortcut) -> Void = { _ in }
     var onCustomize: ((Shortcut) -> Void)? = nil
@@ -698,62 +727,8 @@ struct MenuSectionView: View {
     var recording: ShortcutRecording? = nil
     var onToggleFavourite: (Shortcut) -> Void = { _ in }
 
-    private func passesGate(_ shortcut: Shortcut) -> Bool {
-        !shortcut.keys.isEmpty || showsAllItems
-    }
-
-    private func matchesFilter(_ shortcut: Shortcut) -> Bool {
-        shortcut.matches(query) && shortcut.matchesModifierFilter(modifierFilter)
-    }
-
-    private func isGroupIgnoredWhileIdle(_ group: ShortcutGroup) -> Bool {
-        guard let title = group.title, !hiddenPatterns.isEmpty else { return false }
-        guard IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) else { return false }
-        if alwaysShowFavourites,
-           group.shortcuts.contains(where: { FavouritesStore.shared.isFavourite($0, appID: appID) }) {
-            return false
-        }
-        return query.isEmpty || !group.shortcuts.contains { !$0.isSeparator && $0.matches(query) }
-    }
-
-    private func isIgnoredWhileIdle(_ shortcut: Shortcut) -> Bool {
-        guard !hiddenPatterns.isEmpty else { return false }
-        guard IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns) else { return false }
-        // Hidden when there is no query, or when the active query does not match —
-        // ignored items are revealed only by a query that specifically finds them.
-        return query.isEmpty || !matchesFilter(shortcut)
-    }
-
-    /// Whether a row should be rendered at all.
-    private func isShown(_ shortcut: Shortcut) -> Bool {
-        if shortcut.isSeparator {
-            // Separators are structural: shown in dim mode always, or when no filter is active.
-            return dimMode || (query.trimmingCharacters(in: .whitespaces).isEmpty
-                               && modifierFilter.isEmpty && !showOnlyFavourites)
-        }
-        guard passesGate(shortcut) else { return false }
-        if shortcut.isDisabled {
-            guard showDeactivatedSystemShortcuts else { return false }
-            // Disabled system shortcuts: shown with text filter only (no modifier/favourites filter).
-            return shortcut.matches(query)
-        }
-        if alwaysShowFavourites && FavouritesStore.shared.isFavourite(shortcut, appID: appID) { return true }
-        if isIgnoredWhileIdle(shortcut) { return false }
-        if showOnlyFavourites && !FavouritesStore.shared.isFavourite(shortcut, appID: appID) { return false }
-        return dimMode ? true : matchesFilter(shortcut)
-    }
-
-    /// Whether a row should be dimmed (dim mode only; always false in normal mode).
-    private func isDimmed(_ shortcut: Shortcut) -> Bool {
-        if shortcut.isSeparator { return false }
-        if shortcut.isDisabled { return true }
-        if alwaysShowFavourites && FavouritesStore.shared.isFavourite(shortcut, appID: appID) { return false }
-        return dimMode && !matchesFilter(shortcut)
-    }
-
     private func groupHasContent(_ group: ShortcutGroup) -> Bool {
-        if isGroupIgnoredWhileIdle(group) { return false }
-        return group.shortcuts.contains { !$0.isSeparator && isShown($0) }
+        model.groupPassesFilter(group) && group.shortcuts.contains { !$0.isSeparator && model.isShown($0) }
     }
 
     /// Removes leading, trailing, and consecutive separators from an already-filtered list.
@@ -779,13 +754,13 @@ struct MenuSectionView: View {
 
     var body: some View {
         if hasVisibleContent {
-            VStack(alignment: .leading, spacing: MenuLayout.rowSpacing) {
+            VStack(alignment: .leading, spacing: MenuLayout.rowSpacing * scale) {
                 Text(section.title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12 * scale, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 4 * scale)
                     .background(Theme.sectionHeaderFill, in: RoundedRectangle(cornerRadius: 6))
                     .padding(.bottom, 2)
                     .accessibilityAddTraits(.isHeader)
@@ -795,15 +770,16 @@ struct MenuSectionView: View {
                         if let groupTitle = group.title {
                             SubGroupHeader(title: groupTitle)
                         }
-                        let items = cleanSeparators(group.shortcuts.filter { isShown($0) })
+                        let items = cleanSeparators(group.shortcuts.filter { model.isShown($0) })
                         ForEach(items) { shortcut in
                             if shortcut.isSeparator {
-                                Divider().padding(.horizontal, 8)
+                                Divider().padding(.horizontal, 8 * scale)
                             } else {
                                 ShortcutRow(shortcut: shortcut,
                                             appID: appID,
                                             selected: selectedShortcutID == shortcut.id,
-                                            dimmed: isDimmed(shortcut),
+                                            showsFavouriteKey: selectedShortcutID == shortcut.id && model.allowsPlainKeyCommands,
+                                            dimmed: model.isDimmed(shortcut),
                                             conflictHelp: conflicts[shortcut.keys].flatMap {
                                                 Shortcut.conflictHelp(for: shortcut.id, among: $0)
                                             },
@@ -811,6 +787,11 @@ struct MenuSectionView: View {
                                             onCustomize: onCustomize,
                                             editor: editor,
                                             recording: recording?.shortcutID == shortcut.id ? recording : nil,
+                                            isUnavailable: model.unavailableShortcutID == shortcut.id,
+                                            hideScopeAppName: model.app.bundleIdentifier == nil ? nil : model.app.appName,
+                                            onHideCommand: model.canHide(shortcut) ? { allApps in
+                                                model.hideCommand(shortcut, inAllApps: allApps)
+                                            } : nil,
                                             onToggleFavourite: { onToggleFavourite(shortcut) })
                             }
                         }
@@ -824,33 +805,34 @@ struct MenuSectionView: View {
 /// A compact label shown above a submenu's shortcuts inside a section card.
 /// Visually subordinate to the section header: smaller, tertiary colour, no fill.
 private struct SubGroupHeader: View {
+    @Environment(\.popupTextScale) private var scale
     let title: String
 
     var body: some View {
         Text(title)
-            .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.tertiary)
+            .font(.system(size: 11 * scale, weight: .medium))
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 8)
-            .padding(.top, 6)
-            .padding(.bottom, 1)
+            .padding(.top, 6 * scale)
+            .padding(.bottom, scale)
     }
 }
 
 /// A single row: right-aligned key glyphs followed by the command name.
 ///
-/// In normal mode every rendered row is a filter match, so it is always
-/// interactive. In dim mode non-matching rows are rendered with `dimmed: true`,
-/// which fades the text and disables hover, tap, and Tab selection.
+/// Deactivated system shortcuts are shown dimmed when enabled in Settings.
 ///
 /// Rows with an AX element are clickable: tapping them fires `onActivate` so
 /// `PopupController` can dismiss the popup and execute the shortcut.
 struct ShortcutRow: View {
+    @Environment(\.popupTextScale) private var scale
     let shortcut: Shortcut
     /// App identifier used to check and toggle favourite status.
     var appID: String = ""
     var selected: Bool = false
-    /// True when the row is shown but does not match the active filter (dim mode).
+    var showsFavouriteKey = false
+    /// Fades the row and disables pointer activation.
     var dimmed: Bool = false
     /// Set when this key binding is shared with other commands: says which ones.
     var conflictHelp: String? = nil
@@ -859,6 +841,9 @@ struct ShortcutRow: View {
     var editor: NativeShortcutEditor? = nil
     /// Set while this row records a new shortcut.
     var recording: ShortcutRecording? = nil
+    var isUnavailable = false
+    var hideScopeAppName: String?
+    var onHideCommand: ((Bool) -> Void)?
     var onToggleFavourite: () -> Void = {}
 
     @State private var hovered = false
@@ -866,11 +851,13 @@ struct ShortcutRow: View {
     private var editable: Bool { !dimmed && CustomShortcutsBridge.canEdit(shortcut) }
 
     /// Native editing wins; the CustomShortcuts hand-off covers apps it can't edit.
-    private var nativeEditor: NativeShortcutEditor? { editable ? editor : nil }
+    private var nativeEditor: NativeShortcutEditor? {
+        editable && UserKeyEquivalent.menuPathKey(for: shortcut) != nil ? editor : nil
+    }
 
     /// The CustomShortcuts hand-off, when native editing is off or still needs Full Disk Access.
     private var customizable: Bool {
-        onCustomize != nil && editable && (editor == nil || editor?.needsFullDiskAccess == true)
+        onCustomize != nil && editable && (nativeEditor == nil || nativeEditor?.needsFullDiskAccess == true)
     }
 
     private var clickable: Bool { shortcut.axElement != nil && !dimmed }
@@ -878,31 +865,58 @@ struct ShortcutRow: View {
         !appID.isEmpty && FavouritesStore.shared.isFavourite(shortcut, appID: appID)
     }
     private var showStar: Bool { !dimmed && !appID.isEmpty && (hovered || isFavourite) }
+    private var favouriteHelp: LocalizedStringKey {
+        if showsFavouriteKey {
+            return isFavourite ? "Remove from favourites (F)" : "Add to favourites (F)"
+        }
+        return isFavourite ? "Remove from favourites" : "Add to favourites"
+    }
+    private var canFavourite: Bool { !dimmed && !appID.isEmpty }
 
+    private func copyShortcut() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(shortcut.keys, forType: .string)
+    }
+
+    @ViewBuilder
     var body: some View {
+        if clickable && recording == nil {
+            row.accessibilityAction { onActivate(shortcut) }
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 8) {
             HStack(spacing: 3) {
                 if let conflictHelp, !dimmed {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 8, weight: .bold))
+                        .font(.system(size: 8 * scale, weight: .bold))
                         .foregroundStyle(Theme.conflictAccent)
                         .help(conflictHelp)
                 }
                 keysText(recording.map { $0.preview.isEmpty ? "…" : $0.preview } ?? shortcut.keys)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.system(size: 12 * scale, weight: .medium, design: .rounded))
                     .foregroundStyle(dimmed ? Theme.fadedText : ThemeSettings.shared.keyAccent)
             }
-            .frame(width: Theme.keyColumnWidth, alignment: .trailing)
+            .frame(width: Theme.keyColumnWidth * scale, alignment: .trailing)
             if let recording {
                 recordingNote(recording.note)
-                    .font(.system(size: 11))
+                    .font(.system(size: 11 * scale))
                     .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.orange)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(shortcut.title)
+            } else if isUnavailable {
+                Text("Not available right now")
+                    .font(.system(size: 11 * scale))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .help(shortcut.title)
             } else {
                 Text(shortcut.title)
-                    .font(.system(size: 12))
+                    .font(.system(size: 12 * scale))
                     .foregroundStyle(dimmed ? Theme.fadedText : Color.primary)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -911,15 +925,16 @@ struct ShortcutRow: View {
             Spacer(minLength: 0)
             Button(action: onToggleFavourite) {
                 Image(systemName: isFavourite ? "star.fill" : "star")
-                    .font(.system(size: 10))
+                    .font(.system(size: 10 * scale))
                     .foregroundStyle(isFavourite ? ThemeSettings.shared.keyAccent : Color.secondary.opacity(0.5))
             }
             .buttonStyle(.plain)
             .opacity(showStar ? 1 : 0)
             .allowsHitTesting(showStar)
             .accessibilityHidden(true)
+            .help(Text(favouriteHelp))
         }
-        .frame(height: MenuLayout.rowHeight)
+        .frame(height: MenuLayout.rowHeight * scale)
         .background(
             RoundedRectangle(cornerRadius: 4)
                 .fill(
@@ -934,6 +949,17 @@ struct ShortcutRow: View {
         .onHover { hovered = $0 }
         .onTapGesture { if clickable && recording == nil { onActivate(shortcut) } }
         .contextMenu {
+            if clickable { Button("Run") { onActivate(shortcut) } }
+            if !shortcut.keys.isEmpty { Button("Copy Shortcut", action: copyShortcut) }
+            if canFavourite {
+                Button(isFavourite ? "Remove from favourites" : "Add to favourites", action: onToggleFavourite)
+            }
+            if let onHideCommand {
+                Menu("Hide Command") {
+                    if let hideScopeAppName { Button("In \(hideScopeAppName)") { onHideCommand(false) } }
+                    Button("In All Apps") { onHideCommand(true) }
+                }
+            }
             if let nativeEditor {
                 Button(shortcut.keys.isEmpty ? "Set Shortcut…" : "Change Shortcut…") { nativeEditor.record(shortcut) }
                 if nativeEditor.isCustomized(shortcut) {
@@ -948,20 +974,25 @@ struct ShortcutRow: View {
         // screen reader speaks "New Conversation, Shift Command N" rather than
         // announcing the raw glyph string "⇧⌘N" and the title separately.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            shortcut.keys.isEmpty
-                ? shortcut.title
-                : "\(shortcut.title), \(spokenKeys(shortcut.keys))"
-        )
+        .accessibilityLabel(shortcutAccessibilityLabel(shortcut, conflictHelp: conflictHelp))
         .accessibilityAddTraits(clickable ? .isButton : [])
-        .accessibilityAction(named: Text(isFavourite ? "Remove from favourites" : "Add to favourites")) {
-            if !dimmed && !appID.isEmpty { onToggleFavourite() }
-        }
-        .accessibilityAction(named: Text("Change Shortcut in CustomShortcuts…")) {
-            if customizable, let onCustomize { onCustomize(shortcut) }
-        }
-        .accessibilityAction(named: Text("Change Shortcut…")) {
-            nativeEditor?.record(shortcut)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityHint(isUnavailable ? Text("Not available right now") : Text(""))
+        .accessibilityActions {
+            if !shortcut.keys.isEmpty { Button("Copy Shortcut", action: copyShortcut) }
+            if canFavourite {
+                Button(isFavourite ? "Remove from favourites" : "Add to favourites", action: onToggleFavourite)
+            }
+            if let onHideCommand {
+                if let hideScopeAppName { Button("Hide Command in \(hideScopeAppName)") { onHideCommand(false) } }
+                Button("Hide Command in All Apps") { onHideCommand(true) }
+            }
+            if customizable, let onCustomize {
+                Button("Change Shortcut in CustomShortcuts…") { onCustomize(shortcut) }
+            }
+            if let nativeEditor {
+                Button(shortcut.keys.isEmpty ? "Set Shortcut…" : "Change Shortcut…") { nativeEditor.record(shortcut) }
+            }
         }
     }
 
@@ -976,6 +1007,8 @@ struct ShortcutRow: View {
             }
         case .needsModifier:
             Text("Use ⌘, ⌃ or ⌥ with the key")
+        case .unsupportedKey:
+            Text("This key can’t be used in an app shortcut")
         case .conflict(let keys, let title):
             Text("\(keys) is used by “\(title)” · press again to use it")
         case .failed:
@@ -987,6 +1020,7 @@ struct ShortcutRow: View {
 // MARK: - Modifier filter toggle
 
 private struct ModifierToggle: View {
+    @Environment(\.popupTextScale) private var scale
     let glyph: Character
     let isActive: Bool
     let action: () -> Void
@@ -994,9 +1028,9 @@ private struct ModifierToggle: View {
     var body: some View {
         Button(action: action) {
             Text(String(glyph))
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundStyle(isActive ? Color.white : ThemeSettings.shared.keyAccent)
-                .frame(width: 22, height: 22)
+                .font(.system(size: 12 * scale, weight: .medium, design: .rounded))
+                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccent)
+                .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
                 .overlay(
@@ -1013,15 +1047,16 @@ private struct ModifierToggle: View {
 // MARK: - Favourites filter toggle
 
 private struct FavouritesToggle: View {
+    @Environment(\.popupTextScale) private var scale
     let isActive: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: isActive ? "star.fill" : "star")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(isActive ? Color.white : ThemeSettings.shared.keyAccent)
-                .frame(width: 22, height: 22)
+                .font(.system(size: 11 * scale, weight: .medium))
+                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccent)
+                .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
                 .overlay(
@@ -1031,6 +1066,7 @@ private struct FavouritesToggle: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Favourites")
+        .help("Favourites")
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityValue(isActive ? "on" : "off")
     }
@@ -1040,67 +1076,23 @@ private struct FavouritesToggle: View {
 
 /// Renders a key string with the Globe and microphone markers drawn as SF Symbols.
 func keysText(_ keys: String) -> Text {
+    guard !keys.isEmpty else { return Text(verbatim: "") }
     let symbols = [ShortcutFormatter.globe: "globe", ShortcutFormatter.microphone: "mic"]
-    return keys.reduce(Text(verbatim: "")) { text, ch in
+    // Keep the modifier sequence together in right-to-left labels and popups.
+    let text = keys.reduce(Text(verbatim: "\u{2066}")) { text, ch in
         if let name = symbols[String(ch)] {
             return text + Text(Image(systemName: name))
         }
         return text + Text(verbatim: String(ch))
     }
+    return text + Text(verbatim: "\u{2069}")
 }
 
 // MARK: - VoiceOver key-string helper
 
-/// Converts a visual shortcut key string (e.g. "⇧⌘N") into a naturally spoken
-/// phrase (e.g. "Shift Command N") for use in VoiceOver accessibility labels.
-///
-/// Mapping rules:
-/// - Modifier glyphs: ⌘→Command  ⇧→Shift  ⌥→Option  ⌃→Control  🌐→Globe
-/// - Special keys:    ↩→Return   ⎋→Escape  ⌫→Delete  ⇥→Tab
-///                    ↑→Up Arrow ↓→Down Arrow ←→Left Arrow →→Right Arrow
-///                    "Space" (word token) → Space
-/// - Fn keys (F followed by digits) are kept intact: "F5", "F12", etc.
-/// - All other characters (letters, digits) are passed through uppercased.
-func spokenKeys(_ keys: String) -> String {
-    let map: [Character: String] = [
-        // Modifiers
-        "⌘": "Command", "⇧": "Shift", "⌥": "Option", "⌃": "Control", "🌐": "Globe",
-        "🎤": "Dictation",
-        // Special keys
-        "↩": "Return",    "⎋": "Escape", "⌫": "Delete",     "⇥": "Tab",
-        "↑": "Up Arrow",  "↓": "Down Arrow",
-        "←": "Left Arrow", "→": "Right Arrow",
-    ]
-
-    var tokens: [String] = []
-    var remaining = keys[...]
-
-    while let ch = remaining.first {
-        // "Space" is output as the 5-char word by ShortcutFormatter; match it
-        // as a unit before falling through to single-character processing.
-        if remaining.hasPrefix("Space") {
-            tokens.append("Space")
-            remaining = remaining.dropFirst(5)
-            continue
-        }
-        remaining = remaining.dropFirst()
-
-        if let spoken = map[ch] {
-            tokens.append(spoken)
-        } else if ch == "F", remaining.first?.isNumber == true {
-            // Fn key: "F" + one or two digit characters → keep as unit.
-            var fn = String(ch)
-            while let d = remaining.first, d.isNumber {
-                fn.append(d)
-                remaining = remaining.dropFirst()
-            }
-            tokens.append(fn)
-        } else {
-            tokens.append(String(ch).uppercased())
-        }
-    }
-
-    return tokens.joined(separator: " ")
+func shortcutAccessibilityLabel(_ shortcut: Shortcut, conflictHelp: String?) -> String {
+    let parts = [shortcut.title, spokenKeys(shortcut.keys), conflictHelp ?? ""]
+    return parts.filter { !$0.isEmpty }.joined(separator: ", ")
 }
 
 // MARK: - TipBannerView
@@ -1129,6 +1121,7 @@ private struct TipBannerView: View {
             }
             .buttonStyle(.plain)
             .help("Dismiss tip")
+            .accessibilityLabel("Dismiss tip")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
@@ -1176,6 +1169,7 @@ private struct NudgeBannerView: View {
             }
             .buttonStyle(.plain)
             .help("Dismiss")
+            .accessibilityLabel("Dismiss")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)

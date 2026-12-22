@@ -10,13 +10,26 @@ import os
 /// which needs no permission. For a sandboxed app, cfprefsd serves the copy in its
 /// container instead, which is TCC-protected: writing it needs Full Disk Access.
 enum UserKeyEquivalentStore {
+    // The Mac App Store leaf marker is required on the generic branch because Developer ID also satisfies anchor apple generic.
+    static let appleAppRequirement = "anchor apple or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9] exists)"
     static let preferenceKey = "NSUserKeyEquivalents"
     /// Behind an experimental Settings toggle, off by default.
     static var isEnabled: Bool { UserDefaults.standard.editShortcutsNatively }
 
     /// The app's current dictionary, empty when it has none.
     static func equivalents(for bundleID: String) -> [String: String] {
-        CFPreferencesCopyAppValue(preferenceKey as CFString, bundleID as CFString) as? [String: String] ?? [:]
+        (appDomainValue(for: bundleID) as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
+    }
+
+    private static func appDomainValue(for bundleID: String) -> Any? {
+        CFPreferencesCopyValue(preferenceKey as CFString, bundleID as CFString,
+                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+    }
+
+    static func updating(_ dictionary: [String: Any], key: String, value: String?) -> [String: Any]? {
+        var result = dictionary
+        result[key] = value
+        return result.isEmpty ? nil : result
     }
 
     /// The value KeyMinder (or System Settings) set for this menu item, if any.
@@ -27,11 +40,17 @@ enum UserKeyEquivalentStore {
     /// Sets (`value != nil`) or removes the entry. Returns false when the
     /// preferences couldn't be written.
     @discardableResult
-    static func set(_ value: String?, for menuPathKey: String, bundleID: String) -> Bool {
+    @MainActor
+    static func set(_ value: String?, for menuPathKey: String, bundleID: String, pid: pid_t) -> Bool {
+        guard access(bundleID: bundleID, pid: pid) == .writable else { return false }
         let domain = bundleID as CFString
-        var dict = equivalents(for: bundleID)
-        dict[menuPathKey] = value
-        CFPreferencesSetValue(preferenceKey as CFString, dict.isEmpty ? nil : dict as CFDictionary,
+        let existing = appDomainValue(for: bundleID)
+        guard let dictionary = (existing ?? [String: Any]()) as? [String: Any] else {
+            Logger.integration.error("Unexpected preference type for \(preferenceKey, privacy: .public)")
+            return false
+        }
+        let updated = updating(dictionary, key: menuPathKey, value: value)
+        CFPreferencesSetValue(preferenceKey as CFString, updated.map { $0 as CFDictionary },
                               domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         guard CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
             Logger.integration.error("Could not write \(preferenceKey, privacy: .public) for \(bundleID, privacy: .public)")
@@ -74,34 +93,59 @@ enum UserKeyEquivalentStore {
         case unavailable
     }
 
-    @MainActor private static var sandboxCache: [String: Bool] = [:]
-
     /// Whether KeyMinder can edit this app's shortcuts itself. The sandbox flag comes
     /// from the code signature, which needs no permission; Full Disk Access is probed live.
     @MainActor
-    static func access(bundleID: String) -> EditAccess {
-        let sandboxed: Bool
-        if let cached = sandboxCache[bundleID] {
-            sandboxed = cached
-        } else {
-            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID),
-                  let flag = isSandboxed(appAt: url) else { return .unavailable }
-            sandboxCache[bundleID] = flag
-            sandboxed = flag
-        }
-        if !sandboxed { return .writable }
+    static func access(bundleID: String, pid: pid_t) -> EditAccess {
+        guard pid > 0, isAppPreferenceDomain(bundleID) else { return .unavailable }
+        let attributes = [kSecGuestAttributePid as String: pid] as CFDictionary
+        var guest: SecCode?
+        guard SecCodeCopyGuestWithAttributes(nil, attributes, [], &guest) == errSecSuccess,
+              let guest,
+              SecCodeCheckValidity(guest, [], nil) == errSecSuccess else { return .unavailable }
+
+        var code: SecStaticCode?
+        guard SecCodeCopyStaticCode(guest, [], &code) == errSecSuccess, let code else { return .unavailable }
+        var info: CFDictionary?
+        guard SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+              let dict = info as? [String: Any],
+              dict[kSecCodeInfoIdentifier as String] as? String == bundleID,
+              matchesInstalledApp(guest, bundleID: bundleID) else { return .unavailable }
+        let entitlements = dict[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
+        if entitlements?["com.apple.security.app-sandbox"] as? Bool != true { return .writable }
         return FullDiskAccess.isGranted ? .writable : .needsFullDiskAccess
     }
 
-    /// `nil` when the signature can't be read.
-    static func isSandboxed(appAt url: URL) -> Bool? {
-        var code: SecStaticCode?
-        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code else { return nil }
-        var info: CFDictionary?
-        guard SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
-              let dict = info as? [String: Any] else { return nil }
-        let entitlements = dict[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
-        return entitlements?["com.apple.security.app-sandbox"] as? Bool ?? false
+    static func isAppPreferenceDomain(_ bundleID: String) -> Bool {
+        let components = bundleID.split(separator: ".", omittingEmptySubsequences: false)
+        return bundleID.lowercased() != "com.apple.universalaccess" && components.count > 1
+            && components.allSatisfy { component in
+                !component.isEmpty && component.utf8.allSatisfy {
+                    (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 45
+                }
+            }
+    }
+
+    @MainActor
+    private static func matchesInstalledApp(_ guest: SecCode, bundleID: String) -> Bool {
+        if bundleID.lowercased().hasPrefix("com.apple.") {
+            var requirement: SecRequirement?
+            return SecRequirementCreateWithString(appleAppRequirement as CFString, [], &requirement) == errSecSuccess
+                && requirement.map { SecCodeCheckValidity(guest, [], $0) == errSecSuccess } == true
+        }
+
+        // A self-signed copy can reuse the identifier. Refuse if registered copies
+        // disagree on the signing identity that owns the shared preferences domain.
+        let candidates = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID)
+        return !candidates.isEmpty && candidates.allSatisfy { url in
+            var installed: SecStaticCode?
+            var requirement: SecRequirement?
+            guard SecStaticCodeCreateWithPath(url as CFURL, [], &installed) == errSecSuccess,
+                  let installed,
+                  SecCodeCopyDesignatedRequirement(installed, [], &requirement) == errSecSuccess,
+                  let requirement else { return false }
+            return SecCodeCheckValidity(guest, [], requirement) == errSecSuccess
+        }
     }
 }
 

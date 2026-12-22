@@ -159,6 +159,23 @@ final class PopupFilterModelTests: XCTestCase {
         XCTAssertEqual(model.selectedShortcut?.title, "B")
     }
 
+    func testPlainKeyCommandsRequireASelection() {
+        let model = makeModel(sections: [makeSection("File", shortcuts: [makeShortcut(title: "Save", keys: "⌘S")])])
+        XCTAssertFalse(model.allowsPlainKeyCommands)
+        model.selectNext()
+        XCTAssertTrue(model.allowsPlainKeyCommands)
+    }
+
+    func testPlainKeyCommandsAreDisabledWhenTheFilterContainsText() {
+        let model = makeModel(sections: [makeSection("File", shortcuts: [makeShortcut(title: "Save", keys: "⌘S")])])
+        for query in ["sa", "  "] {
+            model.query = query
+            model.selectNext()
+            XCTAssertNotNil(model.selectedShortcut)
+            XCTAssertFalse(model.allowsPlainKeyCommands)
+        }
+    }
+
     // MARK: - displayableCount / matchCount
 
     func testDisplayableCount_excludesEmptyKeys_byDefault() {
@@ -187,6 +204,26 @@ final class PopupFilterModelTests: XCTestCase {
         let section = makeSection("File", shortcuts: [makeShortcut(title: "Save", keys: "⌘S")])
         let model = makeModel(sections: [section])
         model.query = "xyz"
+        XCTAssertEqual(model.matchCount, 0)
+    }
+
+    func testCountsRespectDeactivatedSystemShortcutsSetting() {
+        let defaults = UserDefaults.standard
+        let key = "showDeactivatedSystemShortcuts"
+        let prior = defaults.object(forKey: key)
+        defer { defaults.set(prior, forKey: key) }
+        let section = makeSection("System", shortcuts: [
+            Shortcut(title: "Move Left", keys: "⌃←", isDisabled: true),
+        ])
+        let model = makeModel(sections: [section])
+        defaults.showDeactivatedSystemShortcuts = false
+        XCTAssertEqual(model.displayableCount, 0)
+        XCTAssertEqual(model.matchCount, 0)
+        defaults.showDeactivatedSystemShortcuts = true
+        model.heldModifiers = ["⌘"]
+        XCTAssertEqual(model.displayableCount, 1)
+        XCTAssertEqual(model.matchCount, 1)
+        model.query = "right"
         XCTAssertEqual(model.matchCount, 0)
     }
 
@@ -475,6 +512,7 @@ final class PopupFilterModelTests: XCTestCase {
         model.query = "mini"
         // Both "Minimize" (ignored but revealed) and "Miniature" (not ignored) match.
         XCTAssertEqual(model.matchCount, 2)
+        XCTAssertEqual(model.displayableCount, 3)
         XCTAssertEqual(model.visibleShortcuts.map(\.title), ["Minimize", "Miniature"])
     }
 

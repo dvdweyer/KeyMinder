@@ -85,6 +85,60 @@ final class SettingsPorterTests: XCTestCase {
         }
     }
 
+    func testApply_unrelatedDictionary_preservesPreferences() throws {
+        defaults.set(true, forKey: keyA)
+        let data = try PropertyListSerialization.data(
+            fromPropertyList: ["unrelated": true], format: .xml, options: 0)
+
+        XCTAssertThrowsError(try SettingsPorter.apply(data, defaults: defaults))
+        XCTAssertTrue(defaults.bool(forKey: keyA))
+    }
+
+    func testApply_unsupportedVersion_preservesPreferences() throws {
+        defaults.set(true, forKey: keyA)
+        let data = try backup(["__version": 2, keyA: false])
+
+        XCTAssertThrowsError(try SettingsPorter.apply(data, defaults: defaults)) { error in
+            XCTAssertEqual(error as? SettingsPorter.ImportError, .unsupportedVersion)
+        }
+        XCTAssertTrue(defaults.bool(forKey: keyA))
+    }
+
+    func testApply_invalidValue_preservesChangedAndOmittedPreferences() throws {
+        defaults.set(true, forKey: keyA)
+        defaults.set(true, forKey: keyC)
+        let invalidValues: [(String, Any)] = [
+            ("__version", true),
+            ("__version", "1"),
+            ("wrapLongSections", 1),
+            ("popupDisplayMode", 100),
+            ("pinnedShortcuts", ["valid", 1] as [Any]),
+            ("globalHotkey", Data()),
+            ("ignoreList", Data("{}".utf8)),
+        ]
+        for (key, value) in invalidValues {
+            let data = try backup([keyA: false, key: value])
+            XCTAssertThrowsError(try SettingsPorter.apply(data, defaults: defaults), key)
+            XCTAssertTrue(defaults.bool(forKey: keyA), key)
+            XCTAssertTrue(defaults.bool(forKey: keyC), key)
+        }
+    }
+
+    func testApply_legacyIgnoreList_keepsCompatibility() throws {
+        let legacy = Data(#"{"globalTitles":["New"],"perApp":{},"appDisplayNames":{}}"#.utf8)
+        let data = try backup(["ignoreList": legacy])
+
+        try SettingsPorter.apply(data, defaults: defaults)
+
+        XCTAssertEqual(defaults.data(forKey: "ignoreList"), legacy)
+    }
+
+    private func backup(_ overrides: [String: Any]) throws -> Data {
+        let metadata: [String: Any] = ["__version": 1, "__exportedAt": "", "__keyminderVersion": ""]
+        return try PropertyListSerialization.data(
+            fromPropertyList: metadata.merging(overrides) { _, value in value }, format: .xml, options: 0)
+    }
+
     // MARK: - Empty dictionary
 
     func testExport_emptyDefaults_producesValidPlist() throws {
@@ -133,5 +187,16 @@ final class SettingsPorterTests: XCTestCase {
         XCTAssertTrue(SettingsPorter.keys.contains("debugLoggingEnabled"))
         XCTAssertTrue(SettingsPorter.keys.contains("pinnedShortcuts"))
         XCTAssertTrue(SettingsPorter.keys.contains("popupDisplayMode"))
+    }
+
+    func testUpdatingSettingsKeepsAutomaticUpdateChecksLocal() throws {
+        let key = "SUEnableAutomaticChecks"
+        defaults.set(false, forKey: key)
+        let data = try SettingsPorter.export(defaults: defaults)
+        let plist = try PropertyListSerialization.propertyList(from: data, format: nil)
+        XCTAssertNil((plist as? [String: Any])?[key])
+
+        try SettingsPorter.apply(backup([key: true]), defaults: defaults)
+        XCTAssertFalse(defaults.bool(forKey: key))
     }
 }

@@ -7,6 +7,10 @@ import SwiftUI
 // Suppresses Sparkle's built-in first-run "check automatically?" dialog so the
 // onboarding wizard (WelcomeLoginStep) is the single place this preference is set.
 private final class UpdaterDelegate: NSObject, SPUUpdaterDelegate {
+    func feedURLString(for updater: SPUUpdater) -> String? {
+        Bundle.main.infoDictionary?["SUFeedURL"] as? String
+    }
+
     func updaterShouldPromptForPermissionToCheck(forUpdates updater: SPUUpdater) -> Bool {
         return false
     }
@@ -131,7 +135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.popup.hide()
             PermissionGuideWindowController.show()
         }
-        popup.onCustomShortcutRequested = { [weak self] in
+        popup.onMenuDataChanged = { [weak self] in
             self?.menuCache = nil
         }
         SettingsWindowController.onCheckForUpdates = { [weak self] in
@@ -141,8 +145,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.setupDoubleTap()
             self?.presentPopup()
         }
+        popup.onLoadingDismissed = { [weak self] in self?.cancelPendingPopup() }
+        popup.onHide = { [weak self] in self?.showWelcomeHintIfPending() }
         frontmostMonitor.onAppChanged = { [weak self] app in
-            self?.precacheMenus(for: app)
+            guard let self else { return }
+            // System permission prompts can temporarily activate an accessory process.
+            if app.activationPolicy == .regular,
+               let pendingPID = pendingPopupPID, pendingPID != app.processIdentifier {
+                cancelPendingPopup()
+                if popup.isLoading { popup.hide() }
+            }
+            precacheMenus(for: app)
         }
         setupStatusItem()
         setupHotkey()
@@ -226,6 +239,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             "receiveBetaUpdates", "receiveAlphaUpdates", "debugLoggingEnabled",
         ]
         var values = keys.map { key -> String in
+            if key == "pinnedShortcuts" {
+                let count = UserDefaults.standard.stringArray(forKey: key)?.count ?? 0
+                return "\(key)=\(count) entries"
+            }
+            if key == "ignoreList" {
+                let count = UserDefaults.standard.data(forKey: key)
+                    .flatMap { try? JSONDecoder().decode(IgnoreData.self, from: $0) }
+                    .map { $0.globalTitles.count + $0.perApp.values.reduce(0) { $0 + $1.count } }
+                return "\(key)=\(count ?? 0) entries"
+            }
             let value = UserDefaults.standard.object(forKey: key)
             return "\(key)=\(value.map { "\($0)" } ?? "<unset>")"
         }
@@ -236,7 +259,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Global hotkey
 
     private func setupHotkey() {
-        HotkeyManager.shared.onActivate = { [weak self] in self?.togglePopup() }
+        HotkeyManager.shared.onActivate = { [weak self] in self?.popupTriggerDidFire() }
 
         // First-launch seeding: apply ⌥⌘K as the default hotkey the very first
         // time the app runs, but only when the user has not already configured
@@ -263,7 +286,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DoubleTapTrigger.shared.onActivate = { [weak self] in
             // Modifiers pressed while recording belong to the new shortcut.
             guard let self, !(self.popup.isVisible && self.popup.isRecordingShortcut) else { return }
-            self.togglePopup()
+            self.popupTriggerDidFire()
         }
         if UserDefaults.standard.doubleTapEnabled {
             DoubleTapTrigger.shared.start(modifier: UserDefaults.standard.doubleTapModifier)
@@ -309,6 +332,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
             button.image = UserDefaults.standard.menuBarIconStyle.makeImage()
+            button.setAccessibilityLabel("KeyMinder")
+            button.toolTip = "KeyMinder"
             button.target = self
             button.action = #selector(statusItemClicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -338,9 +363,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func popupTriggerDidFire() {
+        NotificationCenter.default.post(name: .popupTriggerDidFire, object: nil)
+        togglePopup()
+    }
+
     private func togglePopup() {
         if popup.isVisible {
             popup.hide()
+        } else if scrapeTask != nil {
+            cancelPendingPopup()
         } else {
             presentPopup()
         }
@@ -349,6 +381,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Outer coordinator task. Cancelled when a new presentPopup() fires while
     /// a scrape is already in flight.
     private var scrapeTask: Task<Void, Never>?
+    private var pendingPopupPID: pid_t?
+    private var loadingTask: Task<Void, Never>?
+    private var welcomeHintPending = false
+
+    private func cancelPendingPopup() {
+        scrapeTask?.cancel()
+        scrapeTask = nil
+        pendingPopupPID = nil
+        loadingTask?.cancel()
+        loadingTask = nil
+        if !popup.isVisible { showWelcomeHintIfPending() }
+    }
+
+    private func scheduleLoading(appName: String) {
+        loadingTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            self?.popup.show(.loading(appName: appName))
+        }
+    }
 
     /// The background AX scrape itself. Stored so the next `presentPopup()` call
     /// can await it before starting a new traversal — `MenuScraper.scrape` is
@@ -370,13 +422,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var readablePIDs: Set<pid_t> = []
 
     /// Scrapes the frontmost app's menus off the main thread, then presents
-    /// the popup with the result. The panel does not appear until data is ready.
-    private func presentPopup() {
+    /// the popup with the result. Slow reads show a progress panel.
+    private func presentPopup(showHintAfter: Bool = false) {
         dismissHint()
         // Cancel any outstanding scrape from a previous invocation before any early
         // return below, so a stale task can never call popup.show(...) after a newer
         // invocation has already decided to show something else (or nothing).
-        scrapeTask?.cancel()
+        cancelPendingPopup()
+        if popup.isLoading { popup.hide(immediately: true) }
+        if showHintAfter { welcomeHintPending = true }
         guard AccessibilityPermission.isTrusted else {
             popup.show(.needsPermission)
             return
@@ -410,7 +464,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let showSystem = UserDefaults.standard.showSystemShortcuts
         let showThirdParty = UserDefaults.standard.showThirdPartyShortcuts
         let ignoreStore = IgnoreListStore.shared
-        guard !ignoreStore.isAppIgnored(bundleID) else { return }
+        guard !ignoreStore.isAppIgnored(bundleID) else {
+            showWelcomeHintIfPending()
+            return
+        }
         let ignoredTitles: [String] = (ignoreStore.isEnabled && !ignoreStore.showWhenFiltering)
             ? ignoreStore.ignoredTitles(for: bundleID)
             : []
@@ -420,7 +477,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                    ignoredTitles: ignoredTitles, ignoredMenuTitles: ignoredMenuTitles,
                                    maxSubmenuSize: maxSubmenuSize)
 
+        pendingPopupPID = pid
         scrapeTask = Task {
+            defer {
+                if !Task.isCancelled {
+                    self.pendingPopupPID = nil
+                    self.scrapeTask = nil
+                    self.loadingTask?.cancel()
+                    self.loadingTask = nil
+                }
+            }
+            let needsAccessProbe = AccessibilityPermission.usesAppProtectionOverride
+            if !needsAccessProbe { scheduleLoading(appName: appName) }
             // Drain any in-flight AX traversal before starting a new one.
             // If it was a pre-cache for exactly this invocation, keep the result.
             await self.drainTraversals()
@@ -434,12 +502,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let sections: [MenuSection]
             let ignoredShortcuts: [Shortcut]
             if let hit = self.menuCache, hit.matches(cacheKey) {
+                if needsAccessProbe { scheduleLoading(appName: appName) }
                 sections = hit.scrape.sections
                 ignoredShortcuts = hit.scrape.ignoredShortcuts
             } else {
                 // 27.3+ per-app access: KeyMinder can be trusted yet barred from this app.
                 // The probe also lets macOS show its "Ask First" prompt for the app.
-                if AccessibilityPermission.usesAppProtectionOverride {
+                if needsAccessProbe {
                     let access = await Task.detached(priority: .userInitiated) {
                         AccessibilityPermission.access(to: pid)
                     }.value
@@ -451,6 +520,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         return
                     }
                     if access == .granted { self.readablePIDs.insert(pid) }
+                    scheduleLoading(appName: appName)
                     // An app switch during the probe may have started a pre-cache.
                     await self.drainTraversals()
                     guard !Task.isCancelled else { return }
@@ -577,6 +647,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showContextMenu() {
         dismissHint()
+        cancelPendingPopup()
         popup.hide()
         let menu = NSMenu()
         if !AccessibilityPermission.isTrusted {
@@ -599,7 +670,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // users learn the keyboard trigger without having to open Settings.
         let hotkeyTitle: String
         if let hk = UserDefaults.standard.globalHotkey {
-            hotkeyTitle = String(localized: "Show Shortcuts  \(hk.displayString)")
+            hotkeyTitle = HotkeyManager.shared.registrationFailed
+                ? String(localized: "Show Shortcuts  \(hk.displayString) (unavailable)")
+                : String(localized: "Show Shortcuts  \(hk.displayString)")
         } else {
             hotkeyTitle = String(localized: "Show Shortcuts  (unset)")
         }
@@ -652,6 +725,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let appIcon = app.icon
         let bundleID = app.bundleIdentifier
         Task {
+            if AccessibilityPermission.usesAppProtectionOverride {
+                let access = await Task.detached(priority: .userInitiated) {
+                    AccessibilityPermission.access(to: pid)
+                }.value
+                if access == .denied {
+                    popup.show(.noAccess(appName: appName, pid: pid))
+                    return
+                }
+            }
             let sections = await Task.detached(priority: .userInitiated) {
                 MenuScraper.scrape(pid: pid)
             }.value
@@ -676,7 +758,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         credits.append(linkText)
         credits.append(NSAttributedString(
-            string: "\nFeedback: ",
+            string: "\n" + String(localized: "Feedback:") + " ",
             attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)]
         ))
         let feedbackURL = URL(string: "mailto:info@keyminder.app")!
@@ -740,8 +822,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // setupDoubleTap() at launch ran before the grant and got nil
                 // monitors; this is the first opportunity to install them properly.
                 self?.setupDoubleTap()
-                self?.showMenuBarHint()
-                if AccessibilityPermission.isTrusted { self?.presentPopup() }
+                if AccessibilityPermission.isTrusted {
+                    self?.presentPopup(showHintAfter: true)
+                } else {
+                    self?.showMenuBarHint()
+                }
             }
         }
         // Defer one run-loop pass so the status-bar item is rendered before
@@ -750,6 +835,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             try? await Task.sleep(for: .milliseconds(500))
             WelcomeWindowController.shared.show()
         }
+    }
+
+    private func showWelcomeHintIfPending() {
+        guard welcomeHintPending else { return }
+        welcomeHintPending = false
+        showMenuBarHint()
     }
 
     private func showMenuBarHint() {

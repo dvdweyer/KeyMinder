@@ -16,6 +16,16 @@ private final class QuizWindow: NSWindow {
 }
 
 @MainActor
+private final class QuizHostingView: NSHostingView<QuizView> {
+    var onAnswerKeyEquivalent: ((NSEvent) -> Bool)?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if onAnswerKeyEquivalent?(event) == true { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+}
+
+@MainActor
 final class QuizWindowController: NSWindowController, NSWindowDelegate {
 
     private static var current: QuizWindowController?
@@ -51,9 +61,15 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
         window.center()
         super.init(window: window)
         window.delegate = self
-        window.contentView = NSHostingView(rootView:
+        let hostingView = QuizHostingView(rootView:
             QuizView(model: model, onDone: { [weak self] in self?.close() })
         )
+        hostingView.onAnswerKeyEquivalent = { [weak self, weak model] event in
+            guard let self, let model, model.phase == .asking, let question = model.current,
+                  ShortcutFormatter.keys(from: event) == question.keys else { return false }
+            return self.handle(event: event, model: model) == nil
+        }
+        window.contentView = hostingView
         window.onKeyDown = { [weak self] event in
             self?.handle(event: event, model: model) == nil
         }
@@ -68,13 +84,14 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
         case .asking:
             guard let formatted = ShortcutFormatter.keys(from: event) else { return event }
             model.checkAnswer(formatted)
+            let roundID = model.roundID
             let delay: TimeInterval = model.phase == .correct ? 0.8 : 1.5
             advanceTask = Task { @MainActor [weak self, weak model] in
                 try? await Task.sleep(for: .seconds(delay))
                 // Cancelling during Task.sleep only throws CancellationError, which try?
                 // swallows — without this guard a cancelled task still advances, double-
                 // advancing whenever the user skips feedback with a keypress.
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, model?.roundID == roundID else { return }
                 model?.advance()
                 self?.advanceTask = nil
             }

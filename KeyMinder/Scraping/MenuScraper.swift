@@ -24,7 +24,7 @@ enum MenuScraper {
         // KeyMinder's main thread for more than ~1 second.
         AXUIElementSetMessagingTimeout(app, 1.0)
 
-        guard let menuBar = element(app, kAXMenuBarAttribute) else {
+        guard let menuBar = element(app, kAXMenuBarAttribute), menuBar.belongs(to: pid) else {
             var unused: CFTypeRef?
             let menuBarError = AXUIElementCopyAttributeValue(app, kAXMenuBarAttribute as CFString, &unused)
             Logger.scraper.error("Could not read menu bar (pid \(pid, privacy: .public), AXError \(menuBarError.rawValue, privacy: .public), trusted \(AXIsProcessTrusted(), privacy: .public))")
@@ -32,12 +32,13 @@ enum MenuScraper {
         }
 
         var sections: [MenuSection] = []
-        for menuBarItem in children(menuBar) {
-            let title = titleString(menuBarItem)
+        for menuBarItem in children(menuBar, pid: pid) {
+            let rawTitle = string(menuBarItem, kAXTitleAttribute) ?? ""
+            let title = ScrapedStringPolicy.sanitize(rawTitle)
             guard !IgnoreListStore.isIgnored(title: title, patterns: ignoredMenuTitles) else { continue }
             // A menu bar item owns its drop-down menu as its single child.
-            guard let menu = children(menuBarItem).first else { continue }
-            let groups = collectGroups(in: menu, path: [title], includeAll: includeItemsWithoutShortcuts, ignoredTitles: ignoredTitles, maxShortcutFreeSubmenuSize: maxShortcutFreeSubmenuSize)
+            guard let menu = children(menuBarItem, pid: pid).first else { continue }
+            let groups = collectGroups(in: menu, pid: pid, path: [rawTitle], includeAll: includeItemsWithoutShortcuts, ignoredTitles: ignoredTitles, maxShortcutFreeSubmenuSize: maxShortcutFreeSubmenuSize)
             if !groups.isEmpty {
                 sections.append(MenuSection(title: title, groups: groups))
             }
@@ -57,13 +58,14 @@ enum MenuScraper {
         guard !ignoredMenuTitles.isEmpty else { return [] }
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 1.0)
-        guard let menuBar = element(app, kAXMenuBarAttribute) else { return [] }
+        guard let menuBar = element(app, kAXMenuBarAttribute), menuBar.belongs(to: pid) else { return [] }
         var result: [Shortcut] = []
-        for menuBarItem in children(menuBar) {
-            let title = titleString(menuBarItem)
+        for menuBarItem in children(menuBar, pid: pid) {
+            let rawTitle = string(menuBarItem, kAXTitleAttribute) ?? ""
+            let title = ScrapedStringPolicy.sanitize(rawTitle)
             guard IgnoreListStore.isIgnored(title: title, patterns: ignoredMenuTitles) else { continue }
-            guard let menu = children(menuBarItem).first else { continue }
-            result.append(contentsOf: collectShortcutsFlat(in: menu, path: [title]).shortcuts)
+            guard let menu = children(menuBarItem, pid: pid).first else { continue }
+            result.append(contentsOf: collectShortcutsFlat(in: menu, pid: pid, path: [rawTitle]).shortcuts)
         }
         return result
     }
@@ -74,14 +76,16 @@ enum MenuScraper {
     /// their parent's named group.
     /// When `includeAll` is false (default), only items with a key equivalent are
     /// included. When true, leaf items without shortcuts are also included.
-    private static func collectGroups(in menu: AXUIElement, path: [String], includeAll: Bool,
+    private static func collectGroups(in menu: AXUIElement, pid: pid_t, path: [String], includeAll: Bool,
                                       ignoredTitles: [String],
                                       maxShortcutFreeSubmenuSize: Int? = nil) -> [ShortcutGroup] {
+        let displayParents = path.map { ScrapedStringPolicy.sanitize($0) }
         var topLevel: [Shortcut] = []
         var named:    [ShortcutGroup] = []
 
-        for item in children(menu) {
-            let title = titleString(item)
+        for item in children(menu, pid: pid) {
+            let rawTitle = string(item, kAXTitleAttribute) ?? ""
+            let title = ScrapedStringPolicy.sanitize(rawTitle)
             if title.isEmpty {
                 topLevel.append(.separator())
                 continue
@@ -99,15 +103,15 @@ enum MenuScraper {
                 modifiers:  rawMods ?? 0
             )
             // Read children once: nil means a leaf item, non-nil means a submenu container.
-            let submenu = children(item).first
+            let submenu = children(item, pid: pid).first
 
             if let keys = shortcutKeys {
-                topLevel.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: path,
-                                         isGreyedOut: isGreyedOut(item)))
+                topLevel.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: displayParents,
+                                         isGreyedOut: isGreyedOut(item), rawMenuPath: path + [rawTitle]))
             } else if includeAll, submenu == nil {
                 // Leaf item with no shortcut: include with empty keys so the full
                 // menu structure is discoverable.
-                topLevel.append(Shortcut(title: title, keys: "", axElement: item, isDisabled: false, parents: path))
+                topLevel.append(Shortcut(title: title, keys: "", axElement: item, isDisabled: false, parents: displayParents, rawMenuPath: path + [rawTitle]))
             }
 
             if shortcutKeys == nil, submenu == nil, UserDefaults.standard.debugLoggingEnabled {
@@ -122,7 +126,7 @@ enum MenuScraper {
             // collectShortcutsFlat recurses further but keeps everything in one list,
             // which is the right behaviour for sub-submenus (depth > 2).
             if let submenu {
-                let (submenuItems, rawChildCount) = collectShortcutsFlat(in: submenu, path: path + [title], includeAll: includeAll, ignoredTitles: ignoredTitles)
+                let (submenuItems, rawChildCount) = collectShortcutsFlat(in: submenu, pid: pid, path: path + [rawTitle], includeAll: includeAll, ignoredTitles: ignoredTitles)
                 if submenuItems.isEmpty {
                     // Log empty submenus so we can quantify how often lazy population
                     // hides shortcuts.  rawChildCount == 0 strongly suggests the submenu
@@ -154,14 +158,16 @@ enum MenuScraper {
     /// Returns the shortcut list and the raw AX child count of `menu` so callers
     /// can log empty-submenu diagnostics without a second AX round-trip.
     private static func collectShortcutsFlat(
-        in menu: AXUIElement, path: [String], includeAll: Bool = false, depth: Int = 0,
+        in menu: AXUIElement, pid: pid_t, path: [String], includeAll: Bool = false, depth: Int = 0,
         ignoredTitles: [String] = []
     ) -> (shortcuts: [Shortcut], rawChildCount: Int) {
         guard depth < 10 else { return ([], 0) }
-        let menuChildren = children(menu)
+        let displayParents = path.map { ScrapedStringPolicy.sanitize($0) }
+        let menuChildren = children(menu, pid: pid)
         var result: [Shortcut] = []
         for item in menuChildren {
-            let title = titleString(item)
+            let rawTitle = string(item, kAXTitleAttribute) ?? ""
+            let title = ScrapedStringPolicy.sanitize(rawTitle)
             if title.isEmpty {
                 result.append(.separator())
                 continue
@@ -174,18 +180,18 @@ enum MenuScraper {
                 glyph:      int(item,    kAXMenuItemCmdGlyphAttribute),
                 modifiers:  int(item,    kAXMenuItemCmdModifiersAttribute) ?? 0
             )
-            let submenu = children(item).first
+            let submenu = children(item, pid: pid).first
 
             if let keys = shortcutKeys {
-                result.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: path,
-                                       isGreyedOut: isGreyedOut(item)))
+                result.append(Shortcut(title: title, keys: keys, axElement: item, isDisabled: false, parents: displayParents,
+                                       isGreyedOut: isGreyedOut(item), rawMenuPath: path + [rawTitle]))
             } else if includeAll, submenu == nil {
-                result.append(Shortcut(title: title, keys: "", axElement: item, isDisabled: false, parents: path))
+                result.append(Shortcut(title: title, keys: "", axElement: item, isDisabled: false, parents: displayParents, rawMenuPath: path + [rawTitle]))
             }
 
             // Flatten sub-submenus.
             if let submenu {
-                let (sub, subChildCount) = collectShortcutsFlat(in: submenu, path: path + [title], includeAll: includeAll, depth: depth + 1, ignoredTitles: ignoredTitles)
+                let (sub, subChildCount) = collectShortcutsFlat(in: submenu, pid: pid, path: path + [rawTitle], includeAll: includeAll, depth: depth + 1, ignoredTitles: ignoredTitles)
                 if sub.isEmpty {
                     let hint = subChildCount == 0 ? "; likely lazy-populated" : ""
                     Logger.scraper.info("Nested submenu '\(title, privacy: .private)' yielded 0 items (\(subChildCount, privacy: .public) child items\(hint, privacy: .private))")
@@ -197,13 +203,6 @@ enum MenuScraper {
     }
 
     // MARK: - Accessibility helpers
-
-    /// Reads the AX title attribute, applies scrape-boundary sanitization, and
-    /// returns an empty string when the attribute is absent.
-    private static func titleString(_ element: AXUIElement) -> String {
-        guard let raw = string(element, kAXTitleAttribute) else { return "" }
-        return ScrapedStringPolicy.sanitize(raw)
-    }
 
     private static func value(_ element: AXUIElement, _ attribute: String) -> CFTypeRef? {
         var result: CFTypeRef?
@@ -221,8 +220,9 @@ enum MenuScraper {
         return unsafeBitCast(raw, to: AXUIElement.self)
     }
 
-    private static func children(_ element: AXUIElement) -> [AXUIElement] {
-        (value(element, kAXChildrenAttribute) as? [AXUIElement]) ?? []
+    private static func children(_ element: AXUIElement, pid: pid_t) -> [AXUIElement] {
+        let children = (value(element, kAXChildrenAttribute) as? [AXUIElement]) ?? []
+        return children.filter { $0.belongs(to: pid) }
     }
 
     private static func string(_ element: AXUIElement, _ attribute: String) -> String? {

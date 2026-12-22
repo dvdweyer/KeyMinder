@@ -9,5 +9,11 @@ struct KeyMinderApp: App {
         // No standard windows: the UI lives in the menu bar status item and the
         // floating popup, both managed by AppDelegate.
         Settings { EmptyView() }
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button("Settings…") { SettingsWindowController.show() }
+                        .keyboardShortcut(",", modifiers: .command)
+                }
+            }
     }
 }

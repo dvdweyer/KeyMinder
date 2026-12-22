@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Carbon.HIToolbox
+import Foundation
 import os
 
 /// Registers and fires a single application-wide hotkey via Carbon's
@@ -18,6 +19,14 @@ final class HotkeyManager {
     /// Called on the main thread whenever the registered hotkey is pressed.
     var onActivate: (() -> Void)?
 
+    private(set) var registrationFailed = false {
+        didSet {
+            if oldValue != registrationFailed {
+                NotificationCenter.default.post(name: .appVisibilityChanged, object: nil)
+            }
+        }
+    }
+
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
 
@@ -33,7 +42,7 @@ final class HotkeyManager {
 
     @discardableResult
     func register(_ hotkey: GlobalHotkey) -> Bool {
-        unregister()
+        removeRegistration()
         // EventHotKeyID is passed by value to RegisterEventHotKey.
         let hkID = EventHotKeyID(signature: HotkeyManager.signature,
                                   id: HotkeyManager.eventID)
@@ -46,17 +55,24 @@ final class HotkeyManager {
             0,
             &ref
         )
-        if status == noErr {
+        if status == noErr, let ref {
             hotKeyRef = ref
+            registrationFailed = false
             Logger.hotkey.info("registered hotkey: \(hotkey.displayString, privacy: .public)")
             return true
         } else {
+            registrationFailed = true
             Logger.hotkey.error("RegisterEventHotKey failed, status=\(status)")
             return false
         }
     }
 
     func unregister() {
+        removeRegistration()
+        registrationFailed = false
+    }
+
+    private func removeRegistration() {
         guard let ref = hotKeyRef else { return }
         UnregisterEventHotKey(ref)
         hotKeyRef = nil

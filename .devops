@@ -21,8 +21,8 @@ CHANNEL_BUILD_SETTING=KM_RELEASE_CHANNEL
 ENV_FILE=.config/scripts/.env
 PROVISIONING_UPDATES=1
 
-# Only host-app tests exist; they launch the app.
-TEST_CMD=
+# SwiftPM runs the logic suite. The Xcode test target launches the app.
+TEST_CMD='swift test --scratch-path "${TMPDIR%/}/KeyMinder-swiftpm-tests"'
 HOST_TESTS=yes
 HOST_TEST_CMD='xcodebuild test -project KeyMinder.xcodeproj -scheme KeyMinder -destination platform=macOS -derivedDataPath "${TMPDIR%/}/KeyMinder-tests.noindex"'
 
