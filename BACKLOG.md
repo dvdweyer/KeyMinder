@@ -96,35 +96,11 @@ the About panel) that opens a Ko-fi, GitHub Sponsors, or similar page.
 
 ---
 
-## Emoji search
-
-A dedicated search mode (or a separate popup trigger) that lets the user
-search macOS emoji by name and copy or insert the result — similar to the
-system emoji picker but keyboard-driven and accessible from the same trigger
-as the shortcut popup.
-
-**Notes:** emoji metadata (names, keywords) ships with macOS in
-`/System/Library/Input Methods/EmojisInputMethod.app`; alternatively use a
-bundled JSON list. Insertion could use `CGEventCreateKeyboardEvent` to paste.
-
----
-
-## Special character search
-
-Search Unicode characters (arrows, math symbols, diacritics, currency, etc.)
-by name or category, then copy to clipboard or insert at the cursor.
-
-**Notes:** could share UI infrastructure with the emoji search above. The
-Unicode character database can be bundled as a compact lookup table (~2 MB
-for names + codepoints).
-
----
-
 ## Global shortcuts from all running apps
 
 Show hotkeys registered by every running app (Raycast, Alfred, etc.) alongside the frontmost app's menu shortcuts — a "what global shortcuts are active right now" view.
 
-**Background:** `GetEventHotKeyList` does not exist in HIToolbox. The CGS non-symbolic hotkey APIs (`CGSGetHotKey`, `CGSGetHotKeyRepresentation`) were probed empirically (see `internal/Experimental_Global_Hotkeys_2026-06-07_v2.md`): the Window Server returns `kCGErrorInvalidConnection` (1002) for any attempt to read another process's registered hotkeys — cross-process enumeration is definitively blocked.
+**Background:** `GetEventHotKeyList` does not exist in HIToolbox. The CGS non-symbolic hotkey APIs (`CGSGetHotKey`, `CGSGetHotKeyRepresentation`) were probed empirically: the Window Server returns `kCGErrorInvalidConnection` (1002) for any attempt to read another process's registered hotkeys — cross-process enumeration is definitively blocked.
 
 **Two viable approaches (not mutually exclusive):**
 
