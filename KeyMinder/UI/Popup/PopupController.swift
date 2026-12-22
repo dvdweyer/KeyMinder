@@ -563,6 +563,16 @@ final class PopupController {
                     } else {
                         self.filterModel?.selectNext()
                     }
+                    if let model = self.filterModel, let shortcut = model.selectedShortcut,
+                       model.disambiguation == nil, let panel = self.panel {
+                        let conflict = model.conflicts[shortcut.keys].flatMap {
+                            Shortcut.conflictHelp(for: shortcut.id, among: $0)
+                        }
+                        NSAccessibility.post(element: panel, notification: .announcementRequested, userInfo: [
+                            .announcement: shortcutAccessibilityLabel(shortcut, conflictHelp: conflict),
+                            .priority: NSAccessibilityPriorityLevel.medium.rawValue,
+                        ])
+                    }
                     return nil
                 case 36, 76: // Return / numpad Enter
                     if let model = self.filterModel, let d = model.disambiguation {

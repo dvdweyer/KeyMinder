@@ -439,7 +439,7 @@ private struct FilterableShortcutsView: View {
                         action()
                     }
                 )
-                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(0.96)))
+                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(0.96)))
             }
         }
         .animation(.easeOut(duration: 0.12), value: model.disambiguation != nil)
@@ -819,7 +819,16 @@ struct ShortcutRow: View {
     }
     private var showStar: Bool { !dimmed && !appID.isEmpty && (hovered || isFavourite) }
 
+    @ViewBuilder
     var body: some View {
+        if clickable && recording == nil {
+            row.accessibilityAction { onActivate(shortcut) }
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 8) {
             HStack(spacing: 3) {
                 if let conflictHelp, !dimmed {
@@ -895,21 +904,20 @@ struct ShortcutRow: View {
         // screen reader speaks "New Conversation, Shift Command N" rather than
         // announcing the raw glyph string "⇧⌘N" and the title separately.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            shortcut.keys.isEmpty
-                ? shortcut.title
-                : "\(shortcut.title), \(spokenKeys(shortcut.keys))"
-        )
+        .accessibilityLabel(shortcutAccessibilityLabel(shortcut, conflictHelp: conflictHelp))
         .accessibilityAddTraits(clickable ? .isButton : [])
+        .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityHint(isUnavailable ? Text("Not available right now") : Text(""))
-        .accessibilityAction(named: Text(isFavourite ? "Remove from favourites" : "Add to favourites")) {
-            if !dimmed && !appID.isEmpty { onToggleFavourite() }
-        }
-        .accessibilityAction(named: Text("Change Shortcut in CustomShortcuts…")) {
-            if customizable, let onCustomize { onCustomize(shortcut) }
-        }
-        .accessibilityAction(named: Text("Change Shortcut…")) {
-            nativeEditor?.record(shortcut)
+        .accessibilityActions {
+            if !dimmed && !appID.isEmpty {
+                Button(isFavourite ? "Remove from favourites" : "Add to favourites", action: onToggleFavourite)
+            }
+            if customizable, let onCustomize {
+                Button("Change Shortcut in CustomShortcuts…") { onCustomize(shortcut) }
+            }
+            if let nativeEditor {
+                Button(shortcut.keys.isEmpty ? "Set Shortcut…" : "Change Shortcut…") { nativeEditor.record(shortcut) }
+            }
         }
     }
 
@@ -1001,6 +1009,11 @@ func keysText(_ keys: String) -> Text {
 }
 
 // MARK: - VoiceOver key-string helper
+
+func shortcutAccessibilityLabel(_ shortcut: Shortcut, conflictHelp: String?) -> String {
+    let parts = [shortcut.title, spokenKeys(shortcut.keys), conflictHelp ?? ""]
+    return parts.filter { !$0.isEmpty }.joined(separator: ", ")
+}
 
 /// Converts a visual shortcut key string (e.g. "⇧⌘N") into a naturally spoken
 /// phrase (e.g. "Shift Command N") for use in VoiceOver accessibility labels.
