@@ -15,7 +15,7 @@
 # dev runs the release checks first. It asks before it sends the build to Apple's notary
 # service, and again before anything is public (appcast, website copy, deploy, CDN purge). The
 # Homebrew tap, the commit of the appcast and cask in this repo, and the push each ask too.
-# A no at the second question leaves the notarized files in the private Releases folder and
+# A no at the second question keeps the notarized files in ~/Library/Application Support/dev/Kept.noindex/ and
 # changes nothing else.
 #
 # Prerequisites: the notarytool Keychain profile NOTARY_PROFILE in .devops (created once with

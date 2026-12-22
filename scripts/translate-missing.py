@@ -3,7 +3,8 @@
 """Fills untranslated strings in the String Catalogs. Kept for the old command (pre-deploy.sh);
 `dev localize --fill` does the work: the languages come from the catalog, the model from
 LOCALIZE_MODEL in .devops, replies use structured output, plural variations are listed for
-manual work, and it asks before calling the API.
+manual work, and it asks before calling `claude -p`. The API is available through
+`dev localize --fill --api`.
 
 Usage:
     python3 scripts/translate-missing.py [--dry-run]
