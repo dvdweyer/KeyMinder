@@ -758,7 +758,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         credits.append(linkText)
         credits.append(NSAttributedString(
-            string: "\nFeedback: ",
+            string: "\n" + String(localized: "Feedback:") + " ",
             attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)]
         ))
         let feedbackURL = URL(string: "mailto:info@keyminder.app")!

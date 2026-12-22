@@ -575,7 +575,7 @@ private struct FilterableShortcutsView: View {
         case .alertFirstButtonReturn:
             let panel = NSSavePanel()
             panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
-            panel.nameFieldStringValue = "\(model.app.appName) Shortcuts.md"
+            panel.nameFieldStringValue = String(localized: "\(model.app.appName) Shortcuts") + ".md"
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }
             do {

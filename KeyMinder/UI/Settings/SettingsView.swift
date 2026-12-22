@@ -667,7 +667,7 @@ private struct GeneralSettingsBody: View {
     private func exportSettings() {
         guard let data = try? SettingsPorter.export() else { return }
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "KeyMinder Settings.keymindersettings"
+        panel.nameFieldStringValue = String(localized: "KeyMinder Settings") + ".keymindersettings"
         panel.allowedContentTypes = [UTType(filenameExtension: "keymindersettings") ?? .data]
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
