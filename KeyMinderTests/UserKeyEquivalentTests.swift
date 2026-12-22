@@ -23,6 +23,28 @@ final class UserKeyEquivalentTests: XCTestCase {
         XCTAssertTrue(UserKeyEquivalentStore.isAppPreferenceDomain("org.example.my-app"))
     }
 
+    func testSandboxedAppsUseTheirContainer() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        XCTAssertNil(UserKeyEquivalentStore.containerDomain(for: "org.example.App", home: home))
+
+        let data = home.appendingPathComponent("Library/Containers/org.example.App/Data/Library")
+        try FileManager.default.createDirectory(at: data.appendingPathComponent("Preferences"),
+                                                withIntermediateDirectories: true)
+        XCTAssertNotNil(UserKeyEquivalentStore.containerDomain(for: "org.example.App", home: home))
+
+        let linked = home.appendingPathComponent("Library/Containers/org.example.Link/Data/Library")
+        try FileManager.default.createDirectory(at: linked, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: linked.appendingPathComponent("Preferences"),
+                                                   withDestinationURL: data.appendingPathComponent("Preferences"))
+        XCTAssertNil(UserKeyEquivalentStore.containerDomain(for: "org.example.Link", home: home))
+    }
+
+    func testMisplacedEntriesDontReplaceTheAppsOwn() {
+        let merged = UserKeyEquivalentStore.merging(misplaced: ["Open": "@o", "Close": "@w"], into: ["Open": "@$o"])
+        XCTAssertEqual(merged as? [String: String], ["Open": "@$o", "Close": "@w"])
+    }
+
     func testUpdatingAppShortcutsPreservesOtherEntries() {
         let added = UserKeyEquivalentStore.updating(["Other": 42], key: "Open", value: "@o")
         XCTAssertEqual(added?["Open"] as? String, "@o")

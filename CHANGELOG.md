@@ -30,6 +30,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 - Quiz rounds default to 15 answerable questions and offer an All option. The quiz takes the keyboard when it opens, answers such as ⌘Q no longer quit KeyMinder, ignored menus are left out, and blocked apps show access guidance.
 - The access guide explains how to add a blocked app and clarifies the difference between access to all apps and to selected apps.
 - System shortcuts and menu wrapping are out of Experimental. The About feedback label and suggested export filenames are localized.
+- Shortcuts changed for sandboxed apps such as Safari or TextEdit now take effect. Ones saved with KeyMinder 1.1 are moved to the right place when you open the popup in that app, and work after its next start.
 - Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list
 - Sparkle uses the bundled update feed and verifies update archives before extracting them.
 - The Homebrew cask quits KeyMinder before uninstalling and removes its support files when you use `--zap`.

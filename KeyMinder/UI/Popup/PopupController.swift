@@ -718,10 +718,11 @@ final class PopupController {
             }
             return NativeShortcutEditor(needsFullDiskAccess: true, customizedKeys: [],
                                         record: explain, restoreDefault: explain)
-        case .writable:
+        case .writable(let domain):
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain)
             return NativeShortcutEditor(
                 needsFullDiskAccess: false,
-                customizedKeys: Set(UserKeyEquivalentStore.equivalents(for: bundleID).keys),
+                customizedKeys: Set(UserKeyEquivalentStore.equivalents(in: domain).keys),
                 record: { [weak self] shortcut in self?.startRecording(shortcut) },
                 restoreDefault: { [weak self] shortcut in self?.save(nil, for: shortcut) }
             )
@@ -753,8 +754,8 @@ final class PopupController {
             model.recording = nil
         case .clear:
             if let key = UserKeyEquivalent.menuPathKey(for: shortcut),
-               let bundleID = model.app.bundleIdentifier,
-               UserKeyEquivalentStore.value(for: key, bundleID: bundleID) != nil {
+               let bundleID = model.app.bundleIdentifier, let pid = model.app.pid,
+               UserKeyEquivalentStore.value(for: key, bundleID: bundleID, pid: pid) != nil {
                 save(nil, for: shortcut)
             } else {
                 model.recording = nil
