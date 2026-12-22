@@ -608,7 +608,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسمح لـ KeyMinder بالتحكم في %@ عندما يسأل macOS، أو امنح KeyMinder وصولاً كاملاً في الخصوصية والأمن ← System & App Protection Override. ستتحدّث النافذة المنبثقة تلقائيًا."
+            "value" : "اسمح لـ KeyMinder بالتحكم في %@ عندما يسأل macOS، أو امنح KeyMinder وصولاً كاملاً في الخصوصية والأمن ← \"تجاوز حماية النظام والتطبيقات\". ستتحدّث النافذة المنبثقة تلقائيًا."
           }
         },
         "bn" : {
@@ -620,7 +620,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tillad KeyMinder at styre %@, når macOS spørger, eller giv KeyMinder fuld adgang i Anonymitet & sikkerhed → System & App Protection Override. Pop op-vinduet opdateres automatisk."
+            "value" : "Tillad KeyMinder at styre %@, når macOS spørger, eller giv KeyMinder fuld adgang i Anonymitet & sikkerhed → “Tilsidesættelse af system- og appbeskyttelse”. Pop op-vinduet opdateres automatisk."
           }
         },
         "de" : {
@@ -632,121 +632,121 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que KeyMinder controle %@ cuando macOS lo pregunte, o dale a KeyMinder acceso completo en Privacidad y seguridad → System & App Protection Override. La ventana emergente se actualizará automáticamente."
+            "value" : "Permite que KeyMinder controle %@ cuando macOS lo pregunte, o dale a KeyMinder acceso completo en Privacidad y seguridad → “Anulación de las protecciones del sistema y las apps”. La ventana emergente se actualizará automáticamente."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salli KeyMinderin hallita appia %@, kun macOS kysyy, tai anna KeyMinderille täysi pääsy kohdassa Tietosuoja ja suojaus → System & App Protection Override. Ponnahdusikkuna päivittyy automaattisesti."
+            "value" : "Salli KeyMinderin hallita appia %@, kun macOS kysyy, tai anna KeyMinderille täysi pääsy kohdassa Tietosuoja ja suojaus → ”Järjestelmä- ja appisuojauksen ohitus”. Ponnahdusikkuna päivittyy automaattisesti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez KeyMinder à contrôler %@ lorsque macOS le demande, ou accordez à KeyMinder un accès complet dans Confidentialité et sécurité → System & App Protection Override. Le popup se mettra à jour automatiquement."
+            "value" : "Autorisez KeyMinder à contrôler %@ lorsque macOS le demande, ou accordez à KeyMinder un accès complet dans Confidentialité et sécurité → « Ignorer les protections du système et des apps ». Le popup se mettra à jour automatiquement."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אפשר ל‑KeyMinder לשלוט ב‑%@ כאשר macOS שואל, או תן ל‑KeyMinder גישה מלאה ב’פרטיות ואבטחה’ ← System & App Protection Override. החלון הקופץ יתעדכן אוטומטית."
+            "value" : "אפשר ל‑KeyMinder לשלוט ב‑%@ כאשר macOS שואל, או תן ל‑KeyMinder גישה מלאה ב’פרטיות ואבטחה’ ← ״עקיפת הגנות המערכת והיישומים״. החלון הקופץ יתעדכן אוטומטית."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जब macOS पूछे, तो KeyMinder को %@ नियंत्रित करने दें, या गोपनीयता और सुरक्षा → System & App Protection Override में KeyMinder को पूरी ऐक्सेस दें। पॉपअप अपने आप अपडेट हो जाएगा।"
+            "value" : "जब macOS पूछे, तो KeyMinder को %@ नियंत्रित करने दें, या गोपनीयता और सुरक्षा → “सिस्टम और ऐप सुरक्षा ओवरराइड” में KeyMinder को पूरी ऐक्सेस दें। पॉपअप अपने आप अपडेट हो जाएगा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izinkan KeyMinder mengontrol %@ saat macOS bertanya, atau berikan KeyMinder akses penuh di Privasi & Keamanan → System & App Protection Override. Popup akan diperbarui secara otomatis."
+            "value" : "Izinkan KeyMinder mengontrol %@ saat macOS bertanya, atau berikan KeyMinder akses penuh di Privasi & Keamanan → “Pengabaian Perlindungan Sistem & App”. Popup akan diperbarui secara otomatis."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consenti a KeyMinder di controllare %@ quando macOS lo chiede, oppure concedi a KeyMinder l'accesso completo in Privacy e sicurezza → System & App Protection Override. Il popup si aggiornerà automaticamente."
+            "value" : "Consenti a KeyMinder di controllare %@ quando macOS lo chiede, oppure concedi a KeyMinder l'accesso completo in Privacy e sicurezza → “Ignora protezioni di sistema e app”. Il popup si aggiornerà automaticamente."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOSに確認されたらKeyMinderによる%@の制御を許可するか、「プライバシーとセキュリティ」→「System & App Protection Override」でKeyMinderにフルアクセスを与えてください。ポップアップは自動的に更新されます。"
+            "value" : "macOSに確認されたらKeyMinderによる%@の制御を許可するか、「プライバシーとセキュリティ」→「システムとアプリの保護の上書き」でKeyMinderにフルアクセスを与えてください。ポップアップは自動的に更新されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS가 물어보면 KeyMinder가 %@을(를) 제어하도록 허용하거나, 개인정보 보호 및 보안 → System & App Protection Override에서 KeyMinder에 전체 접근 권한을 부여하세요. 팝업이 자동으로 업데이트됩니다."
+            "value" : "macOS가 물어보면 KeyMinder가 %@을(를) 제어하도록 허용하거나, 개인정보 보호 및 보안 → ‘시스템 및 앱 보호 기능 오버라이드’에서 KeyMinder에 전체 접근 권한을 부여하세요. 팝업이 자동으로 업데이트됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tillat KeyMinder å styre %@ når macOS spør, eller gi KeyMinder full tilgang i Personvern og sikkerhet → System & App Protection Override. Popup-vinduet oppdateres automatisk."
+            "value" : "Tillat KeyMinder å styre %@ når macOS spør, eller gi KeyMinder full tilgang i Personvern og sikkerhet → «Overstyring av system- og appbeskyttelse». Popup-vinduet oppdateres automatisk."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sta KeyMinder toe %@ te bedienen wanneer macOS erom vraagt, of geef KeyMinder volledige toegang via Privacy en beveiliging → System & App Protection Override. Het pop-upvenster wordt automatisch bijgewerkt."
+            "value" : "Sta KeyMinder toe %@ te bedienen wanneer macOS erom vraagt, of geef KeyMinder volledige toegang via Privacy en beveiliging → ‘Opheffing systeem- en appbeveiliging’. Het pop-upvenster wordt automatisch bijgewerkt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozwól KeyMinder sterować aplikacją %@, gdy macOS zapyta, albo przyznaj KeyMinder pełny dostęp w sekcji Prywatność i ochrona → System & App Protection Override. Okno podręczne zaktualizuje się automatycznie."
+            "value" : "Pozwól KeyMinder sterować aplikacją %@, gdy macOS zapyta, albo przyznaj KeyMinder pełny dostęp w sekcji Prywatność i ochrona → „Obejście ochrony systemowej i aplikacji”. Okno podręczne zaktualizuje się automatycznie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita que o KeyMinder controle %@ quando o macOS perguntar, ou dê ao KeyMinder acesso total em Privacidade e segurança → System & App Protection Override. O popup será atualizado automaticamente."
+            "value" : "Permita que o KeyMinder controle %@ quando o macOS perguntar, ou dê ao KeyMinder acesso total em Privacidade e segurança → “Ignorar Proteção do Sistema e dos Apps”. O popup será atualizado automaticamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешите KeyMinder управлять %@, когда macOS спросит, или предоставьте KeyMinder полный доступ в разделе «Конфиденциальность и безопасность» → System & App Protection Override. Всплывающее окно обновится автоматически."
+            "value" : "Разрешите KeyMinder управлять %@, когда macOS спросит, или предоставьте KeyMinder полный доступ в разделе «Конфиденциальность и безопасность» → «Обход защиты системы и приложений». Всплывающее окно обновится автоматически."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tillåt KeyMinder att styra %@ när macOS frågar, eller ge KeyMinder full åtkomst i Integritet och säkerhet → System & App Protection Override. Popupfönstret uppdateras automatiskt."
+            "value" : "Tillåt KeyMinder att styra %@ när macOS frågar, eller ge KeyMinder full åtkomst i Integritet och säkerhet → ”Förbigå skydd för system och appar”. Popupfönstret uppdateras automatiskt."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อนุญาตให้ KeyMinder ควบคุม %@ เมื่อ macOS ถาม หรือให้สิทธิ์เข้าถึงทั้งหมดแก่ KeyMinder ใน ความเป็นส่วนตัวและความปลอดภัย → System & App Protection Override ป๊อปอัปจะอัปเดตโดยอัตโนมัติ"
+            "value" : "อนุญาตให้ KeyMinder ควบคุม %@ เมื่อ macOS ถาม หรือให้สิทธิ์เข้าถึงทั้งหมดแก่ KeyMinder ใน ความเป็นส่วนตัวและความปลอดภัย → “การแทนที่การปกป้องของระบบและแอป” ป๊อปอัปจะอัปเดตโดยอัตโนมัติ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS sorduğunda KeyMinder'ın %@ uygulamasını denetlemesine izin verin veya Gizlilik ve Güvenlik → System & App Protection Override bölümünde KeyMinder'a tam erişim verin. Açılır pencere otomatik olarak güncellenir."
+            "value" : "macOS sorduğunda KeyMinder'ın %@ uygulamasını denetlemesine izin verin veya Gizlilik ve Güvenlik → “Sistem ve Uygulama Korumasını Geçersiz Kılma” bölümünde KeyMinder'a tam erişim verin. Açılır pencere otomatik olarak güncellenir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép KeyMinder điều khiển %@ khi macOS hỏi, hoặc cấp cho KeyMinder toàn quyền truy cập trong Quyền riêng tư & Bảo mật → System & App Protection Override. Cửa sổ bật lên sẽ tự động cập nhật."
+            "value" : "Cho phép KeyMinder điều khiển %@ khi macOS hỏi, hoặc cấp cho KeyMinder toàn quyền truy cập trong Quyền riêng tư & Bảo mật → “Ghi đè biện pháp bảo vệ hệ thống & ứng dụng”. Cửa sổ bật lên sẽ tự động cập nhật."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 macOS 询问时允许 KeyMinder 控制“%@”，或在“隐私与安全”→“System & App Protection Override”中为 KeyMinder 授予完全访问权限。弹出窗口将自动更新。"
+            "value" : "在 macOS 询问时允许 KeyMinder 控制“%@”，或在“隐私与安全”→“系统与App保护覆盖”中为 KeyMinder 授予完全访问权限。弹出窗口将自动更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 macOS 詢問時允許 KeyMinder 控制「%@」，或在「隱私權與安全性」→「System & App Protection Override」中給予 KeyMinder 完整取用權限。彈出視窗將會自動更新。"
+            "value" : "在 macOS 詢問時允許 KeyMinder 控制「%@」，或在「隱私權與安全性」→「覆蓋系統與App防護」中給予 KeyMinder 完整取用權限。彈出視窗將會自動更新。"
           }
         }
       }
@@ -2689,7 +2689,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ KeyMinder قوائم التطبيق النشط لعرض اختصارات لوحة المفاتيح الخاصة به. في الخصوصية والأمن ← System & App Protection Override، أضف KeyMinder باستخدام + واختر Override System Protections. ستتحدّث النافذة المنبثقة تلقائيًا."
+            "value" : "يقرأ KeyMinder قوائم التطبيق النشط لعرض اختصارات لوحة المفاتيح الخاصة به. في الخصوصية والأمن ← \"تجاوز حماية النظام والتطبيقات\"، أضف KeyMinder باستخدام + واختر \"تجاوز حمايات النظام\". ستتحدّث النافذة المنبثقة تلقائيًا."
           }
         },
         "bn" : {
@@ -2701,7 +2701,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder læser den aktive apps menuer for at vise dens tastaturgenveje. I Anonymitet & sikkerhed → System & App Protection Override skal du tilføje KeyMinder med + og vælge Override System Protections. Pop op-vinduet opdateres automatisk."
+            "value" : "KeyMinder læser den aktive apps menuer for at vise dens tastaturgenveje. I Anonymitet & sikkerhed → “Tilsidesættelse af system- og appbeskyttelse” skal du tilføje KeyMinder med + og vælge “Tilsidesæt systembeskyttelser”. Pop op-vinduet opdateres automatisk."
           }
         },
         "de" : {
@@ -2713,121 +2713,121 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder lee los menús de la app activa para mostrar sus atajos de teclado. En Privacidad y seguridad → System & App Protection Override, añade KeyMinder con + y elige Override System Protections. La ventana emergente se actualizará automáticamente."
+            "value" : "KeyMinder lee los menús de la app activa para mostrar sus atajos de teclado. En Privacidad y seguridad → “Anulación de las protecciones del sistema y las apps”, añade KeyMinder con + y elige “Anular protecciones del sistema”. La ventana emergente se actualizará automáticamente."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder lukee aktiivisen apin valikot näyttääkseen sen näppäinoikotiet. Lisää KeyMinder kohdassa Tietosuoja ja suojaus → System & App Protection Override painikkeella + ja valitse Override System Protections. Ponnahdusikkuna päivittyy automaattisesti."
+            "value" : "KeyMinder lukee aktiivisen apin valikot näyttääkseen sen näppäinoikotiet. Lisää KeyMinder kohdassa Tietosuoja ja suojaus → ”Järjestelmä- ja appisuojauksen ohitus” painikkeella + ja valitse ”Ohita järjestelmäsuojaukset”. Ponnahdusikkuna päivittyy automaattisesti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder lit les menus de l'app active pour afficher ses raccourcis clavier. Dans Confidentialité et sécurité → System & App Protection Override, ajoutez KeyMinder avec + et choisissez Override System Protections. Le popup se mettra à jour automatiquement."
+            "value" : "KeyMinder lit les menus de l'app active pour afficher ses raccourcis clavier. Dans Confidentialité et sécurité → « Ignorer les protections du système et des apps », ajoutez KeyMinder avec + et choisissez « Ignorer les protections système ». Le popup se mettra à jour automatiquement."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder קורא את התפריטים של היישום הפעיל כדי להציג את קיצורי המקלדת שלו. ב’פרטיות ואבטחה’ ← System & App Protection Override, הוסף את KeyMinder עם + ובחר Override System Protections. החלון הקופץ יתעדכן אוטומטית."
+            "value" : "KeyMinder קורא את התפריטים של היישום הפעיל כדי להציג את קיצורי המקלדת שלו. ב’פרטיות ואבטחה’ ← ״עקיפת הגנות המערכת והיישומים״, הוסף את KeyMinder עם + ובחר ״עקיפת הגנות המערכת״. החלון הקופץ יתעדכן אוטומטית."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder सक्रिय ऐप के मेनू पढ़कर उसके कीबोर्ड शॉर्टकट दिखाता है। गोपनीयता और सुरक्षा → System & App Protection Override में + से KeyMinder जोड़ें और Override System Protections चुनें। पॉपअप अपने आप अपडेट हो जाएगा।"
+            "value" : "KeyMinder सक्रिय ऐप के मेनू पढ़कर उसके कीबोर्ड शॉर्टकट दिखाता है। गोपनीयता और सुरक्षा → “सिस्टम और ऐप सुरक्षा ओवरराइड” में + से KeyMinder जोड़ें और “सिस्टम सुरक्षाएँ ओवरराइड करें” चुनें। पॉपअप अपने आप अपडेट हो जाएगा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder membaca menu app yang aktif untuk menampilkan pintasan papan ketiknya. Di Privasi & Keamanan → System & App Protection Override, tambahkan KeyMinder dengan + dan pilih Override System Protections. Popup akan diperbarui secara otomatis."
+            "value" : "KeyMinder membaca menu app yang aktif untuk menampilkan pintasan papan ketiknya. Di Privasi & Keamanan → “Pengabaian Perlindungan Sistem & App”, tambahkan KeyMinder dengan + dan pilih “Abaikan Perlindungan Sistem”. Popup akan diperbarui secara otomatis."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder legge i menu dell'app attiva per mostrarne le abbreviazioni da tastiera. In Privacy e sicurezza → System & App Protection Override, aggiungi KeyMinder con + e scegli Override System Protections. Il popup si aggiornerà automaticamente."
+            "value" : "KeyMinder legge i menu dell'app attiva per mostrarne le abbreviazioni da tastiera. In Privacy e sicurezza → “Ignora protezioni di sistema e app”, aggiungi KeyMinder con + e scegli “Ignora protezioni di sistema”. Il popup si aggiornerà automaticamente."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinderはアクティブなアプリのメニューを読み取り、キーボードショートカットを表示します。「プライバシーとセキュリティ」→「System & App Protection Override」で＋をクリックしてKeyMinderを追加し、「Override System Protections」を選択してください。ポップアップは自動的に更新されます。"
+            "value" : "KeyMinderはアクティブなアプリのメニューを読み取り、キーボードショートカットを表示します。「プライバシーとセキュリティ」→「システムとアプリの保護の上書き」で＋をクリックしてKeyMinderを追加し、「システム保護を上書き」を選択してください。ポップアップは自動的に更新されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder는 활성 앱의 메뉴를 읽어 키보드 단축키를 표시합니다. 개인정보 보호 및 보안 → System & App Protection Override에서 +로 KeyMinder를 추가하고 Override System Protections을(를) 선택하세요. 팝업이 자동으로 업데이트됩니다."
+            "value" : "KeyMinder는 활성 앱의 메뉴를 읽어 키보드 단축키를 표시합니다. 개인정보 보호 및 보안 → ‘시스템 및 앱 보호 기능 오버라이드’에서 +로 KeyMinder를 추가하고 ‘시스템 보호 기능 오버라이드’을(를) 선택하세요. 팝업이 자동으로 업데이트됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder leser menyene til den aktive appen for å vise hurtigtastene. I Personvern og sikkerhet → System & App Protection Override legger du til KeyMinder med + og velger Override System Protections. Popup-vinduet oppdateres automatisk."
+            "value" : "KeyMinder leser menyene til den aktive appen for å vise hurtigtastene. I Personvern og sikkerhet → «Overstyring av system- og appbeskyttelse» legger du til KeyMinder med + og velger «Overstyr systembeskyttelse». Popup-vinduet oppdateres automatisk."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder leest de menu's van de actieve app om de toetscombinaties te tonen. Voeg KeyMinder in Privacy en beveiliging → System & App Protection Override toe met + en kies Override System Protections. Het pop-upvenster wordt automatisch bijgewerkt."
+            "value" : "KeyMinder leest de menu's van de actieve app om de toetscombinaties te tonen. Voeg KeyMinder in Privacy en beveiliging → ‘Opheffing systeem- en appbeveiliging’ toe met + en kies ‘Opheffing systeembeveiligingen’. Het pop-upvenster wordt automatisch bijgewerkt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder odczytuje menu aktywnej aplikacji, aby pokazać jej skróty klawiszowe. W sekcji Prywatność i ochrona → System & App Protection Override dodaj KeyMinder przyciskiem + i wybierz Override System Protections. Okno podręczne zaktualizuje się automatycznie."
+            "value" : "KeyMinder odczytuje menu aktywnej aplikacji, aby pokazać jej skróty klawiszowe. W sekcji Prywatność i ochrona → „Obejście ochrony systemowej i aplikacji” dodaj KeyMinder przyciskiem + i wybierz „Obejście ochrony systemowej”. Okno podręczne zaktualizuje się automatycznie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O KeyMinder lê os menus da app ativa para mostrar os respetivos atalhos de teclado. Em Privacidade e segurança → System & App Protection Override, adicione o KeyMinder com + e escolha Override System Protections. O popup será atualizado automaticamente."
+            "value" : "O KeyMinder lê os menus da app ativa para mostrar os respetivos atalhos de teclado. Em Privacidade e segurança → “Ignorar Proteção do Sistema e dos Apps”, adicione o KeyMinder com + e escolha “Ignorar Proteções do Sistema”. O popup será atualizado automaticamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder считывает меню активного приложения, чтобы показать его сочетания клавиш. В разделе «Конфиденциальность и безопасность» → System & App Protection Override добавьте KeyMinder кнопкой + и выберите Override System Protections. Всплывающее окно обновится автоматически."
+            "value" : "KeyMinder считывает меню активного приложения, чтобы показать его сочетания клавиш. В разделе «Конфиденциальность и безопасность» → «Обход защиты системы и приложений» добавьте KeyMinder кнопкой + и выберите «Обойти защиту системы». Всплывающее окно обновится автоматически."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder läser den aktiva appens menyer för att visa dess kortkommandon. I Integritet och säkerhet → System & App Protection Override lägger du till KeyMinder med + och väljer Override System Protections. Popupfönstret uppdateras automatiskt."
+            "value" : "KeyMinder läser den aktiva appens menyer för att visa dess kortkommandon. I Integritet och säkerhet → ”Förbigå skydd för system och appar” lägger du till KeyMinder med + och väljer ”Förbigå systemskydd”. Popupfönstret uppdateras automatiskt."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder อ่านเมนูของแอปที่ใช้งานอยู่เพื่อแสดงปุ่มลัดแป้นพิมพ์ ใน ความเป็นส่วนตัวและความปลอดภัย → System & App Protection Override ให้เพิ่ม KeyMinder ด้วยปุ่ม + แล้วเลือก Override System Protections ป๊อปอัปจะอัปเดตโดยอัตโนมัติ"
+            "value" : "KeyMinder อ่านเมนูของแอปที่ใช้งานอยู่เพื่อแสดงปุ่มลัดแป้นพิมพ์ ใน ความเป็นส่วนตัวและความปลอดภัย → “การแทนที่การปกป้องของระบบและแอป” ให้เพิ่ม KeyMinder ด้วยปุ่ม + แล้วเลือก “แทนที่การปกป้องของระบบ” ป๊อปอัปจะอัปเดตโดยอัตโนมัติ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder, klavye kestirmelerini göstermek için etkin uygulamanın menülerini okur. Gizlilik ve Güvenlik → System & App Protection Override bölümünde + ile KeyMinder'ı ekleyin ve Override System Protections seçeneğini belirleyin. Açılır pencere otomatik olarak güncellenir."
+            "value" : "KeyMinder, klavye kestirmelerini göstermek için etkin uygulamanın menülerini okur. Gizlilik ve Güvenlik → “Sistem ve Uygulama Korumasını Geçersiz Kılma” bölümünde + ile KeyMinder'ı ekleyin ve “Sistem Korumalarını Geçersiz Kıl” seçeneğini belirleyin. Açılır pencere otomatik olarak güncellenir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder đọc menu của ứng dụng đang hoạt động để hiển thị các phím tắt. Trong Quyền riêng tư & Bảo mật → System & App Protection Override, hãy thêm KeyMinder bằng nút + và chọn Override System Protections. Cửa sổ bật lên sẽ tự động cập nhật."
+            "value" : "KeyMinder đọc menu của ứng dụng đang hoạt động để hiển thị các phím tắt. Trong Quyền riêng tư & Bảo mật → “Ghi đè biện pháp bảo vệ hệ thống & ứng dụng”, hãy thêm KeyMinder bằng nút + và chọn “Ghi đè biện pháp bảo vệ hệ thống”. Cửa sổ bật lên sẽ tự động cập nhật."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder 读取当前应用的菜单以显示其键盘快捷键。在“隐私与安全”→“System & App Protection Override”中点按 + 添加 KeyMinder，然后选择“Override System Protections”。弹出窗口将自动更新。"
+            "value" : "KeyMinder 读取当前应用的菜单以显示其键盘快捷键。在“隐私与安全”→“系统与App保护覆盖”中点按 + 添加 KeyMinder，然后选择“覆盖系统保护”。弹出窗口将自动更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder 會讀取目前 App 的選單來顯示其鍵盤快速鍵。在「隱私權與安全性」→「System & App Protection Override」中按一下 + 加入 KeyMinder，然後選擇「Override System Protections」。彈出視窗將會自動更新。"
+            "value" : "KeyMinder 會讀取目前 App 的選單來顯示其鍵盤快速鍵。在「隱私權與安全性」→「覆蓋系統與App防護」中按一下 + 加入 KeyMinder，然後選擇「覆蓋系統防護」。彈出視窗將會自動更新。"
           }
         }
       }
@@ -2838,7 +2838,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ KeyMinder قوائم التطبيقات الأخرى. في System & App Protection Override، انقر على +، وأضف KeyMinder واختر Override System Protections. لا تغادر بياناتك جهاز Mac أبدًا."
+            "value" : "يقرأ KeyMinder قوائم التطبيقات الأخرى. في \"تجاوز حماية النظام والتطبيقات\"، انقر على +، وأضف KeyMinder واختر \"تجاوز حمايات النظام\". لا تغادر بياناتك جهاز Mac أبدًا."
           }
         },
         "bn" : {
@@ -2850,7 +2850,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder læser andre apps' menuer. I System & App Protection Override skal du klikke på +, tilføje KeyMinder og vælge Override System Protections. Dine data forlader aldrig din Mac."
+            "value" : "KeyMinder læser andre apps' menuer. I “Tilsidesættelse af system- og appbeskyttelse” skal du klikke på +, tilføje KeyMinder og vælge “Tilsidesæt systembeskyttelser”. Dine data forlader aldrig din Mac."
           }
         },
         "de" : {
@@ -2862,121 +2862,121 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder lee los menús de otras apps. En System & App Protection Override, haz clic en +, añade KeyMinder y elige Override System Protections. Tus datos nunca salen de tu Mac."
+            "value" : "KeyMinder lee los menús de otras apps. En “Anulación de las protecciones del sistema y las apps”, haz clic en +, añade KeyMinder y elige “Anular protecciones del sistema”. Tus datos nunca salen de tu Mac."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder lukee muiden appien valikoita. Klikkaa kohdassa System & App Protection Override +, lisää KeyMinder ja valitse Override System Protections. Tietosi eivät koskaan poistu Macistasi."
+            "value" : "KeyMinder lukee muiden appien valikoita. Klikkaa kohdassa ”Järjestelmä- ja appisuojauksen ohitus” +, lisää KeyMinder ja valitse ”Ohita järjestelmäsuojaukset”. Tietosi eivät koskaan poistu Macistasi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder lit les menus des autres apps. Dans System & App Protection Override, cliquez sur +, ajoutez KeyMinder et choisissez Override System Protections. Vos données ne quittent jamais votre Mac."
+            "value" : "KeyMinder lit les menus des autres apps. Dans « Ignorer les protections du système et des apps », cliquez sur +, ajoutez KeyMinder et choisissez « Ignorer les protections système ». Vos données ne quittent jamais votre Mac."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder קורא את התפריטים של יישומים אחרים. ב‑System & App Protection Override, לחץ על +, הוסף את KeyMinder ובחר Override System Protections. הנתונים שלך אף פעם לא עוזבים את ה‑Mac שלך."
+            "value" : "KeyMinder קורא את התפריטים של יישומים אחרים. ב‑״עקיפת הגנות המערכת והיישומים״, לחץ על +, הוסף את KeyMinder ובחר ״עקיפת הגנות המערכת״. הנתונים שלך אף פעם לא עוזבים את ה‑Mac שלך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder दूसरी ऐप्स के मेनू पढ़ता है। System & App Protection Override में + पर क्लिक करें, KeyMinder जोड़ें और Override System Protections चुनें। आपका डेटा कभी आपके Mac से बाहर नहीं जाता।"
+            "value" : "KeyMinder दूसरी ऐप्स के मेनू पढ़ता है। “सिस्टम और ऐप सुरक्षा ओवरराइड” में + पर क्लिक करें, KeyMinder जोड़ें और “सिस्टम सुरक्षाएँ ओवरराइड करें” चुनें। आपका डेटा कभी आपके Mac से बाहर नहीं जाता।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder membaca menu app lain. Di System & App Protection Override, klik +, tambahkan KeyMinder, lalu pilih Override System Protections. Data Anda tidak pernah meninggalkan Mac Anda."
+            "value" : "KeyMinder membaca menu app lain. Di “Pengabaian Perlindungan Sistem & App”, klik +, tambahkan KeyMinder, lalu pilih “Abaikan Perlindungan Sistem”. Data Anda tidak pernah meninggalkan Mac Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder legge i menu delle altre app. In System & App Protection Override, fai clic su +, aggiungi KeyMinder e scegli Override System Protections. I tuoi dati non lasciano mai il tuo Mac."
+            "value" : "KeyMinder legge i menu delle altre app. In “Ignora protezioni di sistema e app”, fai clic su +, aggiungi KeyMinder e scegli “Ignora protezioni di sistema”. I tuoi dati non lasciano mai il tuo Mac."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinderはほかのアプリのメニューを読み取ります。「System & App Protection Override」で＋をクリックしてKeyMinderを追加し、「Override System Protections」を選択してください。データがMacの外に出ることはありません。"
+            "value" : "KeyMinderはほかのアプリのメニューを読み取ります。「システムとアプリの保護の上書き」で＋をクリックしてKeyMinderを追加し、「システム保護を上書き」を選択してください。データがMacの外に出ることはありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder는 다른 앱의 메뉴를 읽습니다. System & App Protection Override에서 +를 클릭하여 KeyMinder를 추가하고 Override System Protections을(를) 선택하세요. 데이터는 절대 Mac을 벗어나지 않습니다."
+            "value" : "KeyMinder는 다른 앱의 메뉴를 읽습니다. ‘시스템 및 앱 보호 기능 오버라이드’에서 +를 클릭하여 KeyMinder를 추가하고 ‘시스템 보호 기능 오버라이드’을(를) 선택하세요. 데이터는 절대 Mac을 벗어나지 않습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder leser menyene til andre apper. I System & App Protection Override klikker du på +, legger til KeyMinder og velger Override System Protections. Dataene dine forlater aldri Macen."
+            "value" : "KeyMinder leser menyene til andre apper. I «Overstyring av system- og appbeskyttelse» klikker du på +, legger til KeyMinder og velger «Overstyr systembeskyttelse». Dataene dine forlater aldri Macen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder leest de menu's van andere apps. Klik in System & App Protection Override op +, voeg KeyMinder toe en kies Override System Protections. Jouw gegevens verlaten nooit je Mac."
+            "value" : "KeyMinder leest de menu's van andere apps. Klik in ‘Opheffing systeem- en appbeveiliging’ op +, voeg KeyMinder toe en kies ‘Opheffing systeembeveiligingen’. Jouw gegevens verlaten nooit je Mac."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder odczytuje menu innych aplikacji. W sekcji System & App Protection Override kliknij +, dodaj KeyMinder i wybierz Override System Protections. Twoje dane nigdy nie opuszczają Twojego Maca."
+            "value" : "KeyMinder odczytuje menu innych aplikacji. W sekcji „Obejście ochrony systemowej i aplikacji” kliknij +, dodaj KeyMinder i wybierz „Obejście ochrony systemowej”. Twoje dane nigdy nie opuszczają Twojego Maca."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O KeyMinder lê os menus de outras apps. Em System & App Protection Override, clique em +, adicione o KeyMinder e escolha Override System Protections. Os seus dados nunca saem do seu Mac."
+            "value" : "O KeyMinder lê os menus de outras apps. Em “Ignorar Proteção do Sistema e dos Apps”, clique em +, adicione o KeyMinder e escolha “Ignorar Proteções do Sistema”. Os seus dados nunca saem do seu Mac."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder считывает меню других приложений. В разделе System & App Protection Override нажмите +, добавьте KeyMinder и выберите Override System Protections. Ваши данные никогда не покидают ваш Mac."
+            "value" : "KeyMinder считывает меню других приложений. В разделе «Обход защиты системы и приложений» нажмите +, добавьте KeyMinder и выберите «Обойти защиту системы». Ваши данные никогда не покидают ваш Mac."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder läser andra appars menyer. I System & App Protection Override klickar du på +, lägger till KeyMinder och väljer Override System Protections. Dina data lämnar aldrig din Mac."
+            "value" : "KeyMinder läser andra appars menyer. I ”Förbigå skydd för system och appar” klickar du på +, lägger till KeyMinder och väljer ”Förbigå systemskydd”. Dina data lämnar aldrig din Mac."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder อ่านเมนูของแอปอื่นๆ ใน System & App Protection Override ให้คลิก + เพิ่ม KeyMinder แล้วเลือก Override System Protections ข้อมูลของคุณจะไม่ออกจาก Mac ของคุณ"
+            "value" : "KeyMinder อ่านเมนูของแอปอื่นๆ ใน “การแทนที่การปกป้องของระบบและแอป” ให้คลิก + เพิ่ม KeyMinder แล้วเลือก “แทนที่การปกป้องของระบบ” ข้อมูลของคุณจะไม่ออกจาก Mac ของคุณ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder diğer uygulamaların menülerini okur. System & App Protection Override bölümünde + düğmesine tıklayın, KeyMinder'ı ekleyin ve Override System Protections seçeneğini belirleyin. Verileriniz hiçbir zaman Mac'inizden çıkmaz."
+            "value" : "KeyMinder diğer uygulamaların menülerini okur. “Sistem ve Uygulama Korumasını Geçersiz Kılma” bölümünde + düğmesine tıklayın, KeyMinder'ı ekleyin ve “Sistem Korumalarını Geçersiz Kıl” seçeneğini belirleyin. Verileriniz hiçbir zaman Mac'inizden çıkmaz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder đọc menu của các ứng dụng khác. Trong System & App Protection Override, bấm +, thêm KeyMinder và chọn Override System Protections. Dữ liệu của bạn không bao giờ rời khỏi máy Mac."
+            "value" : "KeyMinder đọc menu của các ứng dụng khác. Trong “Ghi đè biện pháp bảo vệ hệ thống & ứng dụng”, bấm +, thêm KeyMinder và chọn “Ghi đè biện pháp bảo vệ hệ thống”. Dữ liệu của bạn không bao giờ rời khỏi máy Mac."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder 会读取其他应用的菜单。在“System & App Protection Override”中点按 +，添加 KeyMinder，然后选择“Override System Protections”。您的数据永远不会离开您的 Mac。"
+            "value" : "KeyMinder 会读取其他应用的菜单。在“系统与App保护覆盖”中点按 +，添加 KeyMinder，然后选择“覆盖系统保护”。您的数据永远不会离开您的 Mac。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder 會讀取其他 App 的選單。在「System & App Protection Override」中按一下 +，加入 KeyMinder，然後選擇「Override System Protections」。你的資料絕不會離開你的 Mac。"
+            "value" : "KeyMinder 會讀取其他 App 的選單。在「覆蓋系統與App防護」中按一下 +，加入 KeyMinder，然後選擇「覆蓋系統防護」。你的資料絕不會離開你的 Mac。"
           }
         }
       }
