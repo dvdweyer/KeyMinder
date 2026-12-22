@@ -123,8 +123,7 @@ enum PopupContent {
 /// A shortcut matches a query if the query appears in either the command title
 /// or the formatted key string (e.g. "⌘N"). Matching is case- and
 /// diacritic-insensitive and locale-aware (`localizedStandardContains`).
-/// The popup keeps every shortcut on screen and only *dims* the non-matches, so
-/// these helpers report match state rather than filtering the data.
+/// The popup uses these predicates to decide which rows to show.
 extension Shortcut {
     func matches(_ query: String) -> Bool {
         if isSeparator { return false }

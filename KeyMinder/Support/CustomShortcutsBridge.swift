@@ -7,8 +7,8 @@ import os
 ///
 /// Protocol: write an edit-request JSON file into CustomShortcuts'
 /// `EditRequests` folder, then activate CustomShortcuts, which picks the
-/// request up and preselects the item. KeyMinder never writes into other
-/// apps' preferences itself.
+/// request up and preselects the item. Native editing through
+/// `UserKeyEquivalentStore` writes to the app's preferences directly.
 enum CustomShortcutsBridge {
     static let bundleIdentifier = "com.houdah.CustomShortcuts"
     static let fileExtension = "customShortcuts"

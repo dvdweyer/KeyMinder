@@ -96,8 +96,7 @@ final class PopupFilterModel {
         selectedIndex = ((selectedIndex ?? count) - 1 + count) % count
     }
 
-    /// When true the popup fits all shortcuts without scrolling, so filtering
-    /// dims non-matching rows rather than hiding them (layout stays stable).
+    /// Whether the initial, unfiltered grid fits without scrolling.
     var fitsWithoutScrolling: Bool
 
     private let cachedConflicts: [String: [ShortcutConflictEntry]]
@@ -702,8 +701,7 @@ struct PopupMessageView: View {
 
 /// One menu's section card: a header bar, then shortcut rows optionally broken
 /// up by sub-group labels for items that came from a submenu.
-/// In normal mode the card is absent when no rows match. In dim mode every keyed
-/// row is always rendered; non-matching rows are dimmed and non-interactive.
+/// A card is absent when its groups contain no visible rows.
 struct MenuSectionView: View {
     let section: MenuSection
     let model: PopupFilterModel
@@ -808,9 +806,7 @@ private struct SubGroupHeader: View {
 
 /// A single row: right-aligned key glyphs followed by the command name.
 ///
-/// In normal mode every rendered row is a filter match, so it is always
-/// interactive. In dim mode non-matching rows are rendered with `dimmed: true`,
-/// which fades the text and disables hover, tap, and Tab selection.
+/// Deactivated system shortcuts are shown dimmed when enabled in Settings.
 ///
 /// Rows with an AX element are clickable: tapping them fires `onActivate` so
 /// `PopupController` can dismiss the popup and execute the shortcut.
@@ -819,7 +815,7 @@ struct ShortcutRow: View {
     /// App identifier used to check and toggle favourite status.
     var appID: String = ""
     var selected: Bool = false
-    /// True when the row is shown but does not match the active filter (dim mode).
+    /// Fades the row and disables pointer activation.
     var dimmed: Bool = false
     /// Set when this key binding is shared with other commands: says which ones.
     var conflictHelp: String? = nil

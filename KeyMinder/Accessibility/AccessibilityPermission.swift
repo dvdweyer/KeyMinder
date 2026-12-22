@@ -9,7 +9,7 @@ enum AccessibilityPermission {
 
     /// macOS 27.3 moved the right to read and control other apps out of Accessibility
     /// into "System & App Protection Override". The user adds KeyMinder there with +
-    /// and chooses full access or a per-app list ("Ask First" / "At Any Time").
+    /// and chooses full access or a per-app list ("Ask First" / "Always").
     static let usesAppProtectionOverride = ProcessInfo.processInfo.isOperatingSystemAtLeast(
         OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0))
 

@@ -308,7 +308,7 @@ final class PopupController {
     /// screen — overflow falls to the grid's own ScrollView.
     ///
     /// The panel is sized once here. In normal mode the layout is fixed for the
-    /// life of the popup — rows dim but never move. In all-entries mode the
+    /// life of the popup. Filtering hides rows within that layout. In all-entries mode the
     /// panel is still sized for shortcuts only; no-shortcut items join the
     /// ScrollView when the filter query reaches two characters.
     private func measuredContent(_ content: PopupContent, app: AppShortcuts,
@@ -378,8 +378,6 @@ final class PopupController {
         let naturalHeight = measurer.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
         let height = min(naturalHeight, maxPanelHeight)
 
-        // When all content fits without scrolling, filtering dims non-matching rows
-        // rather than collapsing the layout, keeping column heights stable.
         model.fitsWithoutScrolling = naturalHeight <= maxPanelHeight
         // Don't restore the saved query when "show when filtering" is active:
         // ignored items should only be revealed by typing in the current session,
