@@ -364,6 +364,9 @@ private struct WelcomeTriggerStep: View {
 
             tryItNowBox
         }
+        .onReceive(NotificationCenter.default.publisher(for: .popupTriggerDidFire)) { _ in
+            tried = true
+        }
         // Cancel the auto-reset timer if the user leaves this step early.
         .task(id: tried) {
             guard tried else { return }
@@ -400,7 +403,6 @@ private struct WelcomeTriggerStep: View {
             if !tried {
                 Button("Try") {
                     if model.isRecording { model.stopRecording() }
-                    tried = true
                     onTryItNow()
                 }
                 .buttonStyle(.bordered)
@@ -588,4 +590,8 @@ extension UserDefaults {
             else { removeObject(forKey: Self.onboardingResumeStepKey) }
         }
     }
+}
+
+extension Notification.Name {
+    static let popupTriggerDidFire = Notification.Name("org.afaik.KeyMinder.popupTriggerDidFire")
 }

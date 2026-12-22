@@ -252,7 +252,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Global hotkey
 
     private func setupHotkey() {
-        HotkeyManager.shared.onActivate = { [weak self] in self?.togglePopup() }
+        HotkeyManager.shared.onActivate = { [weak self] in self?.popupTriggerDidFire() }
 
         // First-launch seeding: apply ⌥⌘K as the default hotkey the very first
         // time the app runs, but only when the user has not already configured
@@ -279,7 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DoubleTapTrigger.shared.onActivate = { [weak self] in
             // Modifiers pressed while recording belong to the new shortcut.
             guard let self, !(self.popup.isVisible && self.popup.isRecordingShortcut) else { return }
-            self.togglePopup()
+            self.popupTriggerDidFire()
         }
         if UserDefaults.standard.doubleTapEnabled {
             DoubleTapTrigger.shared.start(modifier: UserDefaults.standard.doubleTapModifier)
@@ -352,6 +352,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             togglePopup()
         }
+    }
+
+    private func popupTriggerDidFire() {
+        NotificationCenter.default.post(name: .popupTriggerDidFire, object: nil)
+        togglePopup()
     }
 
     private func togglePopup() {
