@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "In apps with many menu entries, such as browser history, the popup may take **several seconds** to appear." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Apps mit vielen Menüeinträgen, etwa einem Browserverlauf, kann es **mehrere Sekunden** dauern, bis das Fenster erscheint."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In apps with many menu entries, such as browser history, the popup may take **several seconds** to appear."
+          }
+        }
+      }
+    },
     "Feedback:" : {
       "localizations" : {
         "de" : {

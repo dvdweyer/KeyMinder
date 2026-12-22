@@ -763,11 +763,10 @@ private struct PopupSettingsBody: View {
                     .foregroundStyle(.secondary)
 
                 HStack(alignment: .top, spacing: 6) {
-                    Text("⚠️")
+                    Image(systemName: "exclamationmark.triangle")
                         .font(.caption)
-                    (Text("In apps with many menu entries (e.g., browser history), the popup may take ")
-                        + Text("several seconds").bold()
-                        + Text(" to appear."))
+                        .accessibilityHidden(true)
+                    Text("In apps with many menu entries, such as browser history, the popup may take **several seconds** to appear.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
