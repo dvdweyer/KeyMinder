@@ -66,7 +66,7 @@ enum SettingsPorter {
         ("showConflictIndicator", .boolean),
         ("popupDisplayMode", .integer { PopupDisplayMode(rawValue: $0) != nil }),
         // Updates
-        ("SUEnableAutomaticChecks", .boolean), ("receiveBetaUpdates", .boolean),
+        ("receiveBetaUpdates", .boolean),
         ("receiveAlphaUpdates", .boolean),
         // Ignore list
         ("ignoreList", .ignoreList), ("ignoreListEnabled", .boolean),

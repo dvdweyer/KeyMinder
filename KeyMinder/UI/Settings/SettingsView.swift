@@ -424,6 +424,7 @@ final class SettingsModel {
         removeMonitor()
         isRefreshing = true
         loadSyncedValues()
+        automaticUpdatesEnabled = defaults.automaticUpdatesEnabled
         hotkey = defaults.globalHotkey
         launchAtLogin = LoginItemManager.shared.isEnabled
         debugLoggingEnabled = defaults.debugLoggingEnabled
@@ -466,7 +467,6 @@ final class SettingsModel {
         wrapLongSections = UserDefaults.standard.wrapLongSections
         alwaysShowFavourites = UserDefaults.standard.alwaysShowFavourites
         showConflictIndicator = UserDefaults.standard.showConflictIndicator
-        automaticUpdatesEnabled = UserDefaults.standard.automaticUpdatesEnabled
     }
 
     // MARK: Actions
@@ -687,6 +687,7 @@ private struct GeneralSettingsBody: View {
         panel.allowedContentTypes = [UTType(filenameExtension: "keymindersettings") ?? .data]
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        let priorChannels = (model.receiveBetaUpdates, model.receiveAlphaUpdates)
         do {
             try SettingsPorter.apply(Data(contentsOf: url))
         } catch {
@@ -708,7 +709,12 @@ private struct GeneralSettingsBody: View {
         NotificationCenter.default.post(name: .receiveAlphaUpdatesChanged, object: nil)
         let alert = NSAlert()
         alert.messageText = String(localized: "Settings Imported")
-        alert.informativeText = String(localized: "Relaunch KeyMinder to apply all changes.")
+        let relaunch = String(localized: "Relaunch KeyMinder to apply all changes.")
+        if priorChannels != (model.receiveBetaUpdates, model.receiveAlphaUpdates) {
+            alert.informativeText = String(localized: "Your beta or alpha update preferences changed.") + "\n\n" + relaunch
+        } else {
+            alert.informativeText = relaunch
+        }
         alert.addButton(withTitle: String(localized: "Relaunch Now"))
         alert.addButton(withTitle: String(localized: "Later"))
         if alert.runModal() == .alertFirstButtonReturn {

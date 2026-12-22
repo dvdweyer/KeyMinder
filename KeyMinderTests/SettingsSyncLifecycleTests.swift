@@ -133,6 +133,19 @@ final class SettingsSyncLifecycleTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: key))
     }
 
+    func testLegacyAutomaticUpdatePreferenceStaysLocal() {
+        let (sync, kvs) = makeSync()
+        let key = "SUEnableAutomaticChecks"
+        defaults.set(false, forKey: key)
+        defaults.set([key: false], forKey: "__lastSyncedValues")
+        kvs.set(true, forKey: key)
+        kvs.set(Date().timeIntervalSince1970, forKey: "__ts_\(key)")
+        sync.start()
+        defer { sync.stop() }
+        XCTAssertFalse(defaults.bool(forKey: key))
+        XCTAssertEqual(kvs.object(forKey: key) as? Bool, true)
+    }
+
     func testConfirmICloudWithRemoteAdoptsTheRemoteValue() {
         let (sync, kvs) = makeSync()
         defaults.set(false, forKey: "showSystemShortcuts")

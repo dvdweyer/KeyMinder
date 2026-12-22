@@ -175,7 +175,7 @@ final class SettingsPorterTests: XCTestCase {
     // MARK: - Keys list invariants
 
     func testKeys_hasExpectedCount() {
-        XCTAssertEqual(SettingsPorter.keys.count, 27)
+        XCTAssertEqual(SettingsPorter.keys.count, 26)
     }
 
     func testKeys_hasNoDuplicates() {
@@ -187,5 +187,16 @@ final class SettingsPorterTests: XCTestCase {
         XCTAssertTrue(SettingsPorter.keys.contains("debugLoggingEnabled"))
         XCTAssertTrue(SettingsPorter.keys.contains("pinnedShortcuts"))
         XCTAssertTrue(SettingsPorter.keys.contains("popupDisplayMode"))
+    }
+
+    func testUpdatingSettingsKeepsAutomaticUpdateChecksLocal() throws {
+        let key = "SUEnableAutomaticChecks"
+        defaults.set(false, forKey: key)
+        let data = try SettingsPorter.export(defaults: defaults)
+        let plist = try PropertyListSerialization.propertyList(from: data, format: nil)
+        XCTAssertNil((plist as? [String: Any])?[key])
+
+        try SettingsPorter.apply(backup([key: true]), defaults: defaults)
+        XCTAssertFalse(defaults.bool(forKey: key))
     }
 }

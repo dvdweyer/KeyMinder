@@ -59,7 +59,7 @@ final class SettingsSync {
     /// Keys written to and read from NSUbiquitousKeyValueStore.
     /// Excludes Mac-local keys: globalHotkey, didSetDefaultHotkey, doubleTapEnabled,
     /// doubleTapModifier, menuBarIconStyle, appIconVariant, matchAppIconToTrigger,
-    /// receiveBetaUpdates, receiveAlphaUpdates (opting one Mac into prereleases must
+    /// SUEnableAutomaticChecks, receiveBetaUpdates, receiveAlphaUpdates (opting one Mac into prereleases must
     /// not opt the others in), debugLoggingEnabled, and launchAtLogin (SMAppService —
     /// not a UserDefaults key at all).
     nonisolated static let syncedKeys: [String] = [
@@ -70,7 +70,6 @@ final class SettingsSync {
         "showSystemShortcuts", "showDeactivatedSystemShortcuts",
         "showThirdPartyShortcuts", "wrapLongSections",
         "alwaysShowFavourites", "showConflictIndicator",
-        "SUEnableAutomaticChecks",
     ]
 
     private static let localTimestampsKey = "__localSyncTimestamps"
@@ -109,6 +108,7 @@ final class SettingsSync {
         // clearICloudData) there is no record of what was last synced, so treat the
         // current values as synced rather than pushing them all as fresh edits.
         snapshot = (defaults.dictionary(forKey: Self.lastSyncedKey) as? [String: NSObject])
+            .map { $0.filter { Self.syncedKeys.contains($0.key) } }
             ?? currentSyncedValues()
         // One-time non-destructive publish: seed KVS keys that don't exist yet from
         // local values. Never overwrites an existing KVS value, so a sparse Mac can't
@@ -190,7 +190,7 @@ final class SettingsSync {
     func clearICloudData() {
         Logger.settings.log("SettingsSync.clearICloudData() wiping \(Self.syncedKeys.count, privacy: .public) KVS keys")
         stop()
-        for key in Self.syncedKeys {
+        for key in Self.syncedKeys + ["SUEnableAutomaticChecks"] {
             kvs.removeObject(forKey: key)
             kvs.removeObject(forKey: Self.tsKey(key))
         }
