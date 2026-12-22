@@ -532,7 +532,7 @@ final class PopupController {
                     return event
                 }
                 if keyModifiers.isEmpty, editor?.hasMarkedText() != true,
-                   let model = self.filterModel, model.disambiguation == nil,
+                   let model = self.filterModel, model.allowsPlainKeyCommands,
                    let shortcut = model.selectedShortcut {
                     switch event.charactersIgnoringModifiers?.lowercased() {
                     case "f": model.toggleFavourite(shortcut); return nil

@@ -83,6 +83,10 @@ final class PopupFilterModel {
         return idx < visibleShortcuts.count ? visibleShortcuts[idx] : nil
     }
 
+    var allowsPlainKeyCommands: Bool {
+        query.isEmpty && selectedShortcut != nil && disambiguation == nil && recording == nil
+    }
+
     var returnShortcut: Shortcut? {
         if let selectedShortcut { return selectedShortcut }
         guard hasQuery else { return nil }
@@ -563,7 +567,7 @@ private struct FilterableShortcutsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(copied ? "Exported" : "Export shortcuts")
-        .help(model.selectedShortcut == nil ? "Export shortcuts" : "Export shortcuts (E)")
+        .help(model.allowsPlainKeyCommands ? "Export shortcuts (E)" : "Export shortcuts")
     }
 
     private func exportShortcuts() {
@@ -621,7 +625,7 @@ private struct FilterableShortcutsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
-        .help(model.selectedShortcut == nil ? "Settings" : "Settings (S)")
+        .help(model.allowsPlainKeyCommands ? "Settings (S)" : "Settings")
     }
 
     private var modifierButtons: some View {
@@ -774,6 +778,7 @@ struct MenuSectionView: View {
                                 ShortcutRow(shortcut: shortcut,
                                             appID: appID,
                                             selected: selectedShortcutID == shortcut.id,
+                                            showsFavouriteKey: selectedShortcutID == shortcut.id && model.allowsPlainKeyCommands,
                                             dimmed: model.isDimmed(shortcut),
                                             conflictHelp: conflicts[shortcut.keys].flatMap {
                                                 Shortcut.conflictHelp(for: shortcut.id, among: $0)
@@ -826,6 +831,7 @@ struct ShortcutRow: View {
     /// App identifier used to check and toggle favourite status.
     var appID: String = ""
     var selected: Bool = false
+    var showsFavouriteKey = false
     /// Fades the row and disables pointer activation.
     var dimmed: Bool = false
     /// Set when this key binding is shared with other commands: says which ones.
@@ -859,6 +865,12 @@ struct ShortcutRow: View {
         !appID.isEmpty && FavouritesStore.shared.isFavourite(shortcut, appID: appID)
     }
     private var showStar: Bool { !dimmed && !appID.isEmpty && (hovered || isFavourite) }
+    private var favouriteHelp: LocalizedStringKey {
+        if showsFavouriteKey {
+            return isFavourite ? "Remove from favourites (F)" : "Add to favourites (F)"
+        }
+        return isFavourite ? "Remove from favourites" : "Add to favourites"
+    }
     private var canFavourite: Bool { !dimmed && !appID.isEmpty }
 
     private func copyShortcut() {
@@ -920,7 +932,7 @@ struct ShortcutRow: View {
             .opacity(showStar ? 1 : 0)
             .allowsHitTesting(showStar)
             .accessibilityHidden(true)
-            .help(isFavourite ? "Remove from favourites (F)" : "Add to favourites (F)")
+            .help(Text(favouriteHelp))
         }
         .frame(height: MenuLayout.rowHeight * scale)
         .background(

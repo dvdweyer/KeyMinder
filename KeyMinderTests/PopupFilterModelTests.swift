@@ -159,6 +159,23 @@ final class PopupFilterModelTests: XCTestCase {
         XCTAssertEqual(model.selectedShortcut?.title, "B")
     }
 
+    func testPlainKeyCommandsRequireASelection() {
+        let model = makeModel(sections: [makeSection("File", shortcuts: [makeShortcut(title: "Save", keys: "⌘S")])])
+        XCTAssertFalse(model.allowsPlainKeyCommands)
+        model.selectNext()
+        XCTAssertTrue(model.allowsPlainKeyCommands)
+    }
+
+    func testPlainKeyCommandsAreDisabledWhenTheFilterContainsText() {
+        let model = makeModel(sections: [makeSection("File", shortcuts: [makeShortcut(title: "Save", keys: "⌘S")])])
+        for query in ["sa", "  "] {
+            model.query = query
+            model.selectNext()
+            XCTAssertNotNil(model.selectedShortcut)
+            XCTAssertFalse(model.allowsPlainKeyCommands)
+        }
+    }
+
     // MARK: - displayableCount / matchCount
 
     func testDisplayableCount_excludesEmptyKeys_byDefault() {
