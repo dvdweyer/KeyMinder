@@ -1076,6 +1076,7 @@ private struct TipBannerView: View {
             }
             .buttonStyle(.plain)
             .help("Dismiss tip")
+            .accessibilityLabel("Dismiss tip")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
@@ -1123,6 +1124,7 @@ private struct NudgeBannerView: View {
             }
             .buttonStyle(.plain)
             .help("Dismiss")
+            .accessibilityLabel("Dismiss")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)

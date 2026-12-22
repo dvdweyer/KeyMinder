@@ -1098,6 +1098,7 @@ private struct IgnoredSettingsBody: View {
                             }
                             .buttonStyle(.plain)
                             .help("Remove all rules for this app")
+                            .accessibilityLabel("Remove all rules for \(store.appDisplayNames[bundleID] ?? bundleID)")
                         }
                         IgnoreRulesBox(titles: titles) { title in
                             if let idx = titles.firstIndex(of: title) {
@@ -1236,6 +1237,7 @@ private struct IgnoredAppsBox: View {
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(displayNames[bundleID] ?? bundleID)")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -1400,6 +1402,7 @@ private struct IgnoreRulesBox: View {
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(title)")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)

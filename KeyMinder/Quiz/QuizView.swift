@@ -164,6 +164,8 @@ private struct QuizHeaderView: View {
                 }
                 .buttonStyle(.plain)
                 .help(model.favouritesOnly ? "Showing favourites only" : "Quiz favourites only")
+                .accessibilityLabel("Quiz favourites only")
+                .accessibilityAddTraits(model.favouritesOnly ? .isSelected : [])
             }
             if case .done = model.phase {
                 Text("Complete")
