@@ -137,7 +137,7 @@ struct PermissionGuideView: View {
 
             if granted {
                 Label {
-                    Text("Access granted", tableName: "PermissionGuide")
+                    Text("Access granted for all or selected apps", tableName: "PermissionGuide")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                 }
