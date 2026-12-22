@@ -62,6 +62,7 @@ final class PopupFilterModel {
     var modifierFilter: Set<Character> { toggledModifiers.union(heldModifiers) }
 
     var selectedIndex: Int? = nil
+    var exportRequest = 0
 
     /// The row recording a new shortcut, if any. Set by `PopupController`.
     var recording: ShortcutRecording? = nil
@@ -423,6 +424,7 @@ private struct FilterableShortcutsView: View {
         // Task inherits @MainActor from the .onAppear closure, giving identical
         // deferral semantics to DispatchQueue.main.async without Dispatch.
         .onAppear { Task { searchFocused = true } }
+        .onChange(of: model.exportRequest) { _, _ in exportShortcuts() }
         .overlay {
             if let d = model.disambiguation {
                 DisambiguationOverlay(
@@ -527,7 +529,7 @@ private struct FilterableShortcutsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(copied ? "Exported" : "Export shortcuts")
-        .help("Export shortcuts")
+        .help(model.selectedShortcut == nil ? "Export shortcuts" : "Export shortcuts (E)")
     }
 
     private func exportShortcuts() {
@@ -585,7 +587,7 @@ private struct FilterableShortcutsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
-        .help("Settings")
+        .help(model.selectedShortcut == nil ? "Settings" : "Settings (S)")
     }
 
     private var modifierButtons: some View {
@@ -862,6 +864,7 @@ struct ShortcutRow: View {
             .opacity(showStar ? 1 : 0)
             .allowsHitTesting(showStar)
             .accessibilityHidden(true)
+            .help(isFavourite ? "Remove from favourites (F)" : "Add to favourites (F)")
         }
         .frame(height: MenuLayout.rowHeight)
         .background(

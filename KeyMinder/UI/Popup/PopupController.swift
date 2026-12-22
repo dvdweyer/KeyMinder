@@ -533,6 +533,16 @@ final class PopupController {
                     || (keyModifiers == [.command, .shift] && key == "z") {
                     return event
                 }
+                if keyModifiers.isEmpty, editor?.hasMarkedText() != true,
+                   let model = self.filterModel, model.disambiguation == nil,
+                   let shortcut = model.selectedShortcut {
+                    switch event.charactersIgnoringModifiers?.lowercased() {
+                    case "f": model.toggleFavourite(shortcut); return nil
+                    case "e": model.exportRequest += 1; return nil
+                    case "s": self.onOpenSettings(); return nil
+                    default: break
+                    }
+                }
                 switch event.keyCode {
                 case 53: // Esc
                     _ = self.handleEscape()
@@ -554,9 +564,6 @@ final class PopupController {
                         self.filterModel?.selectNext()
                     }
                     return nil
-                // case 2 where event.modifierFlags.contains(.command): // ⌘D — toggle favourite
-                //     Disabled: ⌘ activates the command-key modifier filter before D is read.
-                //     Planned replacement: long-press F (no modifier).
                 case 36, 76: // Return / numpad Enter
                     if let model = self.filterModel, let d = model.disambiguation {
                         let idx = model.disambiguationFocusedIndex
