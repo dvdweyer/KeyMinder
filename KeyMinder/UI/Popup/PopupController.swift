@@ -523,15 +523,23 @@ final class PopupController {
                 let keyModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
                 let isArrowNavigation = keyModifiers.isEmpty && [125, 126].contains(event.keyCode)
                 let isReturn = event.keyCode == 36 || event.keyCode == 76
-                if (isArrowNavigation || isReturn),
-                   (self.panel?.firstResponder as? NSTextView)?.hasMarkedText() == true {
+                let editor = self.panel?.firstResponder as? NSTextView
+                if (isArrowNavigation || isReturn), editor?.hasMarkedText() == true {
+                    return event
+                }
+                if editor?.isFieldEditor == true, self.filterModel?.hasQuery == true,
+                   let key = ShortcutFormatter.baseCharacter(of: event)?.lowercased(),
+                   (keyModifiers == .command && ["a", "c", "x", "v", "z"].contains(key))
+                    || (keyModifiers == [.command, .shift] && key == "z") {
                     return event
                 }
                 switch event.keyCode {
                 case 53: // Esc
                     _ = self.handleEscape()
                     return nil
-                case 48, 125 where isArrowNavigation, 126 where isArrowNavigation: // Tab, Down, Up
+                case 48, // Tab
+                     125 where isArrowNavigation, // Down
+                     126 where isArrowNavigation: // Up
                     let backwards = event.keyCode == 126 || event.modifierFlags.contains(.shift)
                     if let model = self.filterModel, let d = model.disambiguation {
                         let count = d.buttonCount
