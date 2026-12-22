@@ -41,6 +41,21 @@ final class PopupFilterModelTests: XCTestCase {
         XCTAssertEqual(model.visibleShortcuts.count, 2)
     }
 
+    func testSelectNext_skipsSeparators() {
+        let section = makeSection("File", shortcuts: [
+            .separator(),
+            makeShortcut(title: "Save", keys: "⌘S"),
+            .separator(),
+            makeShortcut(title: "Open", keys: "⌘O"),
+        ])
+        let model = makeModel(sections: [section])
+        XCTAssertFalse(model.visibleShortcuts.contains(where: \.isSeparator))
+        model.selectNext()
+        XCTAssertEqual(model.selectedShortcut?.title, "Save")
+        model.selectNext()
+        XCTAssertEqual(model.selectedShortcut?.title, "Open")
+    }
+
     func testVisibleShortcuts_excludesEmptyKeys_whenShowsAllItemsFalse() {
         let section = makeSection("File", shortcuts: [
             makeShortcut(title: "Save",      keys: "⌘S"),

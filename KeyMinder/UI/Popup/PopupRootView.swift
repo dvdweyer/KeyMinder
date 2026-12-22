@@ -133,7 +133,7 @@ final class PopupFilterModel {
         visibleShortcuts = columns.flatMap { column in
             column.flatMap { section in
                 section.groups.filter(groupPassesFilter).flatMap { group in
-                    group.shortcuts.filter { !$0.isDisabled && isShown($0) }
+                    group.shortcuts.filter { !$0.isSeparator && !$0.isDisabled && isShown($0) }
                 }
             }
         }
@@ -461,7 +461,11 @@ private struct FilterableShortcutsView: View {
         // Task inherits @MainActor from the .onAppear closure, giving identical
         // deferral semantics to DispatchQueue.main.async without Dispatch.
         .onAppear { Task { searchFocused = true } }
-        .onChange(of: model.exportRequest) { _, _ in exportShortcuts() }
+        .onChange(of: model.exportRequest) { _, _ in
+            // AppKit refuses runModal during the view update's transaction. A run loop block,
+            // not a Task: the main queue has to keep running under the dialog.
+            RunLoop.main.perform { MainActor.assumeIsolated { exportShortcuts() } }
+        }
         .overlay {
             if let d = model.disambiguation {
                 DisambiguationOverlay(
