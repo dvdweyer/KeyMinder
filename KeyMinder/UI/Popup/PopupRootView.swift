@@ -52,6 +52,12 @@ final class PopupFilterModel {
         }
     }
 
+    /// The held keys that act as a filter. ⇧ alone doesn't: it belongs to Shift-Tab and
+    /// capital letters, and a filter change would clear the selection Shift-Tab steps from.
+    static func heldFilter(for held: Set<Character>) -> Set<Character> {
+        held == ["⇧"] ? [] : held
+    }
+
     /// Union of toggled and held modifiers — the effective filter applied to shortcuts.
     var modifierFilter: Set<Character> { toggledModifiers.union(heldModifiers) }
 

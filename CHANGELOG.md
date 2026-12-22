@@ -6,6 +6,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 - **Automatic update checks** start when KeyMinder launches. Until now they began only after the right-click menu had been opened or an update channel changed, and not at all if the update setting had never been touched, although Settings showed it as on. Turning them off is still respected
 - **The popup shows current menus**: the first popup after switching to an app could show its menus as they were at the switch, however long ago that was. A menu scan is now reused for at most 20 seconds, and one that found nothing isn't reused at all
+- **Shift-Tab** steps back through the popup's rows, and typing a capital letter no longer makes the list flash: ⇧ held on its own isn't a filter any more. The ⇧ button, and ⇧ held together with ⌘, ⌥ or ⌃, filter as before
 - Sparkle, the updater, is now version 2.11.0, which includes security fixes
 
 ## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)

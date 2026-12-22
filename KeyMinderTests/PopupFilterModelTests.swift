@@ -305,6 +305,41 @@ final class PopupFilterModelTests: XCTestCase {
         XCTAssertEqual(model.visibleShortcuts.map(\.title), ["Save As"])
     }
 
+    func testHeldFilter_shiftAloneIsNoFilter() {
+        XCTAssertEqual(PopupFilterModel.heldFilter(for: ["⇧"]), [])
+        XCTAssertEqual(PopupFilterModel.heldFilter(for: []), [])
+        XCTAssertEqual(PopupFilterModel.heldFilter(for: ["⌘"]), ["⌘"])
+        XCTAssertEqual(PopupFilterModel.heldFilter(for: ["⇧", "⌘"]), ["⇧", "⌘"])
+    }
+
+    func testShiftTab_stepsBackWhileShiftIsHeld() {
+        let section = makeSection("File", shortcuts: [
+            makeShortcut(title: "New",  keys: "⌘N"),
+            makeShortcut(title: "Open", keys: "⌘O"),
+            makeShortcut(title: "Save", keys: "⌘S"),
+        ])
+        let model = makeModel(sections: [section])
+        model.selectNext()
+        model.selectNext()
+        model.selectNext()
+        model.heldModifiers = PopupFilterModel.heldFilter(for: ["⇧"])
+        model.selectPrevious()
+        XCTAssertEqual(model.selectedShortcut?.title, "Open")
+        XCTAssertEqual(model.visibleShortcuts.count, 3)
+        model.heldModifiers = PopupFilterModel.heldFilter(for: [])
+        XCTAssertEqual(model.selectedShortcut?.title, "Open")
+    }
+
+    func testShiftToggle_stillFiltersToShiftOnly() {
+        let section = makeSection("Edit", shortcuts: [
+            makeShortcut(title: "Next", keys: "⇧F3"),
+            makeShortcut(title: "Copy", keys: "⌘C"),
+        ])
+        let model = makeModel(sections: [section])
+        model.toggleModifier("⇧")
+        XCTAssertEqual(model.visibleShortcuts.map(\.title), ["Next"])
+    }
+
     func testHasToggledModifiers_falseWhenOnlyHeld() {
         let model = makeModel(sections: [])
         model.heldModifiers = ["⌘"]

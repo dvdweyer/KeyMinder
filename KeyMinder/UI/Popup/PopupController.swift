@@ -360,7 +360,7 @@ final class PopupController {
         if queryRestoreAllowed, let bid = app.bundleIdentifier, bid == lastFilterBundleID {
             model.query = lastFilterQuery
         }
-        model.heldModifiers = Self.extractModifiers(from: NSEvent.modifierFlags)
+        model.heldModifiers = Self.heldFilter(from: NSEvent.modifierFlags)
         filterModel = model
 
         let root = rootView(content, model: model, width: width,
@@ -804,17 +804,17 @@ final class PopupController {
             filterModel.recording = state
             return
         }
-        filterModel.heldModifiers = Self.extractModifiers(from: event.modifierFlags)
+        filterModel.heldModifiers = Self.heldFilter(from: event.modifierFlags)
     }
 
-    /// Returns the set of modifier glyphs currently held according to `flags`.
-    private static func extractModifiers(from flags: NSEvent.ModifierFlags) -> Set<Character> {
+    /// Returns the held modifier glyphs that act as a filter, according to `flags`.
+    private static func heldFilter(from flags: NSEvent.ModifierFlags) -> Set<Character> {
         var held: Set<Character> = []
         if flags.contains(.command) { held.insert("⌘") }
         if flags.contains(.option)  { held.insert("⌥") }
         if flags.contains(.shift)   { held.insert("⇧") }
         if flags.contains(.control) { held.insert("⌃") }
-        return held
+        return PopupFilterModel.heldFilter(for: held)
     }
 
     private func removeDismissalMonitors() {
