@@ -6,7 +6,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zugriff für alle oder ausgewählte Apps erlaubt"
+            "value" : "Zugriff für alle oder ausgewählte Apps erteilt"
           }
         },
         "en" : {
@@ -22,7 +22,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In macOS können Sie wählen, ob KeyMinder alle Apps lesen darf oder nur ausgewählte Apps. Der optionale iCloud-Abgleich kopiert Favoriten, Ausblendregeln und ausgewählte Einstellungen auf Ihre anderen Macs."
+            "value" : "In macOS können Sie wählen, ob KeyMinder alle Apps lesen darf oder nur ausgewählte Apps. Die optionale iCloud-Synchronisierung kopiert Favoriten, Ausblendregeln und ausgewählte Einstellungen auf Ihre anderen Macs."
           }
         },
         "en" : {

@@ -6,7 +6,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlaube KeyMinder unter „Systemeinstellungen → Allgemein → Anmeldeobjekte“, damit es beim Anmelden startet."
+            "value" : "Erlauben Sie KeyMinder unter „Systemeinstellungen → Allgemein → Anmeldeobjekte“ den Start bei der Anmeldung."
           }
         },
         "en" : {
@@ -86,7 +86,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder liest die Menüs anderer Apps. Klicke unter „Umgehen von Schutzfunktionen für System und Apps“ auf +, füge KeyMinder hinzu und wähle „Schutzfunktionen des Systems umgehen“."
+            "value" : "KeyMinder liest die Menüs anderer Apps. Klicken Sie unter „Umgehen von Schutzfunktionen für System und Apps“ auf +, fügen Sie KeyMinder hinzu und wählen Sie „Schutzfunktionen des Systems umgehen“."
           }
         },
         "en" : {
@@ -118,7 +118,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der optionale iCloud-Abgleich kopiert Favoriten, Ausblendregeln und ausgewählte Einstellungen auf deine anderen Macs."
+            "value" : "Die optionale iCloud-Synchronisierung kopiert Favoriten, Ausblendregeln und ausgewählte Einstellungen auf Ihre anderen Macs."
           }
         },
         "en" : {
@@ -134,7 +134,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Einstellungen für Beta- oder Alpha-Updates wurden geändert."
+            "value" : "Ihre Einstellungen für Beta- oder Alpha-Updates wurden geändert."
           }
         },
         "en" : {
@@ -198,7 +198,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle für %@"
+            "value" : "Tastenkürzel für %@"
           }
         },
         "en" : {
@@ -246,7 +246,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst KeyMinder unter „Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff“ entfernen."
+            "value" : "Sie können KeyMinder unter „Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff“ entfernen."
           }
         },
         "en" : {
@@ -262,7 +262,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle"
+            "value" : "Tastenkürzel"
           }
         },
         "en" : {
@@ -294,7 +294,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entfernt alle KeyMinder-Einstellungen aus iCloud. Das betrifft alle Macs mit deinem Apple Account. Wenn KeyMinder auf einem anderen Mac läuft, kann dieser seine Einstellungen sofort erneut hochladen. Der iCloud-Abgleich wird deaktiviert. Du kannst ihn unter „Erweitert“ wieder einschalten."
+            "value" : "Entfernt alle KeyMinder-Einstellungen aus iCloud. Das betrifft alle Macs in Ihrem Apple Account. Wenn KeyMinder auf einem anderen Mac läuft, kann dieser seine Einstellungen sofort erneut hochladen. Die iCloud-Synchronisierung wird deaktiviert. Sie können sie unter „Erweitert“ manuell wieder einschalten."
           }
         },
         "en" : {
@@ -326,7 +326,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehl kopieren"
+            "value" : "Tastenkürzel kopieren"
           }
         },
         "en" : {
@@ -726,7 +726,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle exportieren (E)"
+            "value" : "Tastenkürzel exportieren (E)"
           }
         },
         "en" : {
@@ -886,7 +886,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füge %@ unter „Datenschutz & Sicherheit → System- & App-Schutz aufheben“ zur Liste der für KeyMinder erlaubten Apps hinzu oder gewähre KeyMinder vollständigen Zugriff. Das Fenster wird automatisch aktualisiert."
+            "value" : "Fügen Sie %@ unter „Datenschutz & Sicherheit → Umgehen von Schutzfunktionen für System und Apps“ zur Liste der für KeyMinder erlaubten Apps hinzu oder gewähren Sie KeyMinder vollständigen Zugriff. Das Popup wird automatisch aktualisiert."
           }
         },
         "en" : {
@@ -902,7 +902,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle anzeigen  %@ (nicht verfügbar)"
+            "value" : "Tastenkürzel anzeigen  %@ (nicht verfügbar)"
           }
         },
         "en" : {
@@ -982,7 +982,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine passenden Kurzbefehle"
+            "value" : "Keine passenden Tastenkürzel"
           }
         },
         "en" : {
