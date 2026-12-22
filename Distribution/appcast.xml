@@ -7,6 +7,28 @@
         <!-- Items are populated by generate_appcast during the release pipeline. -->
         <item>
             <title>1.1</title>
+            <pubDate>Tue, 22 Dec 2026 16:35:06 +0100</pubDate>
+            <sparkle:version>655</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)</h3>
+<ul>
+<li><strong>macOS 27.3 onboarding</strong>: the setup assistant follows macOS 27.3&#x27;s new System &amp; App Protection Override flow. &quot;Show me how&quot; opens a step-by-step guide with screenshots for giving access to all apps or only selected ones (several at once), also available from the menu-bar icon&#x27;s right-click menu (&quot;Show Me How to Give Access…&quot;) and from the popup&#x27;s access screens; Next stays disabled until access is granted; the popup says when KeyMinder can&#x27;t read the current app</li>
+<li><strong>Edit shortcuts in the popup</strong> (experimental): turn on &quot;Edit shortcuts in the popup&quot; in Settings → Developer, then right-click a command and choose &quot;Set Shortcut…&quot; or &quot;Change Shortcut…&quot; and press the new keys. KeyMinder saves the shortcut in the app&#x27;s settings, as System Settings → Keyboard → App Shortcuts does, and offers to relaunch the app so it takes effect; &quot;Restore Default Shortcut&quot; removes it again. Sandboxed apps such as Safari, Mail or Notes also need Full Disk Access, which KeyMinder explains when it&#x27;s needed; Settings shows whether it is granted. Without it, or with the setting off, &quot;Change Shortcut in CustomShortcuts…&quot; stays available when CustomShortcuts is installed</li>
+<li><strong>Conflict indicator</strong> (experimental): the tooltip names the other commands that use the same keys, with their menu, and says when a system-wide shortcut takes precedence; ignored menu items, items the app has greyed out and &quot;All Applications&quot; App Shortcuts no longer count as conflicts</li>
+<li><strong>Hide from Dock and menu bar</strong>: with a global shortcut or the double-tap trigger set, Settings → General (or the last step of the welcome wizard) can hide KeyMinder&#x27;s menu-bar and Dock icons; the Dock icon goes once the Settings window closes. Settings stays reachable from the popup&#x27;s gear button, or by opening KeyMinder again from the Applications folder or Spotlight</li>
+<li><strong>Homebrew tap moved</strong> to <code>dvdweyer/tap</code>: install with <code>brew install --cask dvdweyer/tap/keyminder</code>. If you installed from <code>dvdweyer/keyminder</code>, <code>brew update</code> now lists KeyMinder as deleted; run <code>brew tap dvdweyer/tap</code>, <code>brew trust dvdweyer/tap/keyminder</code> and <code>brew reinstall keyminder</code> once to move it. The app keeps updating itself either way</li>
+<li>The guide&#x27;s screenshots and steps match macOS 27.3 as released: KeyMinder is picked from &quot;Recently Requested&quot; in the + menu, and &quot;Always&quot; replaces &quot;At Any Time&quot;; the setup assistant names the settings as macOS shows them in your language</li>
+<li>The welcome window opens in front of other apps, and its last step is no longer cut off</li>
+<li><strong>Version numbers</strong> have two parts now, with the build in parentheses: About and the update dialog show the version followed by the build number, as in &quot;1.1 (650)&quot;; an alpha or beta also names its channel</li>
+<li><strong>Portuguese</strong> comes in two variants, Brazilian and European; macOS picks the one that matches your system language</li>
+<li>Translations for all new strings in every supported language</li>
+</ul>
+]]></description>
+            <enclosure url="https://keyminder.app/KeyMinder_1.1.zip" length="4649997" type="application/octet-stream" sparkle:edSignature="UokNalt0RgFV36BtGyDJFm6bJRWLul4hWO5W/+XMgBb8QRi8HNiCAej+esVeZ2yQDHDbho5RI6W3xULrcGbPBw=="/>
+        </item>
+        <item>
+            <title>1.1</title>
             <pubDate>Tue, 22 Dec 2026 14:27:02 +0100</pubDate>
             <sparkle:version>648</sparkle:version>
             <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
@@ -26,6 +48,7 @@
 </ul>
 ]]></description>
             <enclosure url="https://keyminder.app/KeyMinder_1.1.zip" length="4660332" type="application/octet-stream" sparkle:edSignature="+6Mmn3DkEhU/FPyVuPnSpV9qOdafEaEW3xAk+gFX3swUVYqnnYMVI1NrntzUr4e6aFfHQC5pi3rJP4fsRDs4BQ=="/>
+            <sparkle:minimumAutoupdateVersion>655</sparkle:minimumAutoupdateVersion>
         </item>
         <item>
             <title>1.1</title>
