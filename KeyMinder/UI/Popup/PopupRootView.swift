@@ -482,7 +482,8 @@ private struct FilterableShortcutsView: View {
                                         onToggleFavourite: { model.toggleFavourite($0) })
                     }
                 }
-                .frame(width: MenuLayout.columnWidth, alignment: .top)
+                .frame(width: model.columns.count == 1 ? nil : MenuLayout.columnWidth, alignment: .top)
+                .frame(maxWidth: model.columns.count == 1 ? .infinity : nil, alignment: .top)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -497,9 +498,11 @@ private struct FilterableShortcutsView: View {
             }
             Text(model.app.appName)
                 .font(.headline)
+                .lineLimit(1)
             countText
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: true, vertical: false)
             Spacer(minLength: 12)
             settingsButton
             exportButton

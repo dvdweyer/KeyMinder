@@ -333,7 +333,7 @@ final class PopupController {
 
         let contentWidth = CGFloat(actual) * MenuLayout.columnWidth
             + CGFloat(actual - 1) * MenuLayout.columnSpacing
-        let width = contentWidth + 2 * Theme.contentPadding
+        let width = min(screen.width * 0.96, max(560, contentWidth + 2 * Theme.contentPadding))
 
         // Map layout sections back to full sections by UUID (stable, unique by
         // construction — each MenuSection.id is a let UUID generated at init).
