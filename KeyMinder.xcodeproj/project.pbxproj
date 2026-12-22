@@ -31,6 +31,7 @@
 		2B13A62E8D394E998C2609F9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Accessibility/CLAUDE.md,
 				Model/CLAUDE.md,
 				Quiz/CLAUDE.md,
 				Scraping/CLAUDE.md,
