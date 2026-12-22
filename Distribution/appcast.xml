@@ -7,12 +7,32 @@
         <!-- Items are populated by generate_appcast during the release pipeline. -->
         <item>
             <title>1.1</title>
+            <pubDate>Tue, 22 Dec 2026 14:15:42 +0100</pubDate>
+            <sparkle:channel>alpha</sparkle:channel>
+            <sparkle:version>646</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>1.1 (646)</h3>
+<ul>
+<li><strong>New:</strong> separate Brazilian and European Portuguese</li>
+<li><strong>Fixed:</strong> name the 27.3 Override pane and button as macOS does in every language</li>
+<li><strong>Fixed:</strong> welcome wizard opens in front of the active app</li>
+<li><strong>Fixed:</strong> permission guide and wizard for macOS 27.3 final</li>
+<li><strong>New:</strong> About names the channel of an alpha or beta, Version 1.1 (640, alpha)</li>
+<li><strong>New:</strong> show versions as X.Y (BUILD) in About and Sparkle on every channel</li>
+</ul>
+]]></description>
+            <enclosure url="https://keyminder.app/KeyMinder_1.1-646.zip" length="4660350" type="application/octet-stream" sparkle:edSignature="LvY+bmF0yFVL2DV60c8FOgELk1guKKQdnyjA0ujqB5YQBhEn6drAio6gpbmb+0GZg+msx84kEpCoYyVW/c1MAA=="/>
+        </item>
+        <item>
+            <title>1.1</title>
             <pubDate>Thu, 03 Dec 2026 18:01:25 +0900</pubDate>
             <sparkle:channel>alpha</sparkle:channel>
             <sparkle:version>637</sparkle:version>
             <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <enclosure url="https://keyminder.app/KeyMinder_1.1-637.zip" length="4649013" type="application/octet-stream" sparkle:edSignature="1OVcsGuliC+ZYVqezM57OA2QG7t7uSR1FcUC/Sg6qaIvsNongwYVrLdFOzXTYEHNHSupzQfnz2hDLQf1y3b1AA=="/>
+            <sparkle:minimumAutoupdateVersion>646</sparkle:minimumAutoupdateVersion>
         </item>
         <item>
             <title>1.0.234</title>
