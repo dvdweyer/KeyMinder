@@ -334,6 +334,10 @@ private struct WelcomeTriggerStep: View {
                     Text("Shortcut already in use")
                         .font(.caption)
                         .foregroundStyle(.red)
+                } else if model.recordingNeedsModifier {
+                    Text("Use ⌘, ⌃ or ⌥ with the key")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
 

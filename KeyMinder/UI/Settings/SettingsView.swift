@@ -105,6 +105,7 @@ final class SettingsModel {
     private(set) var hotkey:             GlobalHotkey? = UserDefaults.standard.globalHotkey
     private(set) var isRecording:        Bool = false
     private(set) var registrationFailed = HotkeyManager.shared.registrationFailed
+    private(set) var recordingNeedsModifier = false
 
     var launchAtLogin: Bool = LoginItemManager.shared.isEnabled {
         didSet {
@@ -364,6 +365,7 @@ final class SettingsModel {
     func refreshAfterImport() {
         let defaults = UserDefaults.standard
         isRecording = false
+        recordingNeedsModifier = false
         removeMonitor()
         isRefreshing = true
         loadSyncedValues()
@@ -418,6 +420,7 @@ final class SettingsModel {
         guard !isRecording else { return }
         isRecording = true
         registrationFailed = false
+        recordingNeedsModifier = false
         HotkeyManager.shared.unregister()
         DoubleTapTrigger.shared.stop()
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -429,6 +432,7 @@ final class SettingsModel {
 
     func stopRecording() {
         isRecording = false
+        recordingNeedsModifier = false
         removeMonitor()
         if let hk = hotkey, !HotkeyManager.shared.register(hk) { registrationFailed = true }
         applyDoubleTap()
@@ -458,6 +462,8 @@ final class SettingsModel {
                 registrationFailed = true
             }
             stopRecording()
+        } else {
+            recordingNeedsModifier = event.modifierFlags.intersection([.command, .option, .control]).isEmpty
         }
     }
 
@@ -601,6 +607,10 @@ private struct GeneralSettingsBody: View {
                 Text("Shortcut already in use")
                     .font(.caption)
                     .foregroundStyle(.red)
+            } else if model.recordingNeedsModifier {
+                Text("Use ⌘, ⌃ or ⌥ with the key")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Divider()
