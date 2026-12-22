@@ -930,9 +930,13 @@ private struct FullDiskAccessRow: View {
                     Image(systemName: granted ? "checkmark.circle.fill" : "lock.circle")
                         .foregroundStyle(granted ? Color.green : Color.secondary)
                         .accessibilityHidden(true)
-                    Text(label)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(label)
+                        if !granted, let hint = FullDiskAccess.folderChoiceHint { Text(hint) }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Button("Open Settings…") { FullDiskAccess.openSettings() }
                         .controlSize(.small)

@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "When macOS suggests choosing folders, click “Bypass System Protections” instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn macOS vorschlägt, Ordner auszuwählen, klicken Sie stattdessen auf „Schutzfunktionen des Systems umgehen“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When macOS suggests choosing folders, click “Bypass System Protections” instead."
+          }
+        }
+      }
+    },
     "Allow KeyMinder in System Settings → General → Login Items to launch it at login." : {
       "localizations" : {
         "de" : {

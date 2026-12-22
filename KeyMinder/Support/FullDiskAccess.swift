@@ -30,6 +30,14 @@ enum FullDiskAccess {
 
     static var isGranted: Bool { status == .granted }
 
+    /// macOS 27.3 first offers access to single folders, which isn't enough here.
+    static var folderChoiceHint: String? {
+        guard ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0)) else { return nil }
+        return String(localized: "When macOS suggests choosing folders, click “Bypass System Protections” instead.")
+    }
+
+    /// On macOS 27.3 this opens Privacy & Security; no link leads to the list itself.
     static func openSettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
             NSWorkspace.shared.open(url)
@@ -43,6 +51,7 @@ enum FullDiskAccess {
         let alert = NSAlert()
         alert.messageText = String(localized: "Allow Full Disk Access?")
         alert.informativeText = String(localized: "\(appName) is sandboxed, so its shortcuts are stored in a protected folder. To change them, add KeyMinder under Full Disk Access in System Settings › Privacy & Security, then quit and reopen KeyMinder when asked. KeyMinder only uses this access to write the shortcuts you set.")
+            + (folderChoiceHint.map { "\n\n" + $0 } ?? "")
         alert.addButton(withTitle: String(localized: "Open System Settings"))
         alert.addButton(withTitle: String(localized: "Cancel"))
         if alert.runModal() == .alertFirstButtonReturn { openSettings() }
