@@ -41,8 +41,8 @@ enum DoubleTapModifier: String, CaseIterable, Codable {
 /// Fires `onActivate` when the user quickly presses and releases the same modifier key twice,
 /// without any other key held at the same time.
 ///
-/// Uses `NSEvent.addGlobalMonitorForEvents` — the standard AppKit API for system-wide
-/// event monitoring. Runs on the main thread. Does not require CGEventTap and is not
+/// Uses `NSEvent` global monitors for events sent to other apps and local ones for events
+/// sent to KeyMinder's own windows. Runs on the main thread. Does not require CGEventTap and is not
 /// affected by `tapDisabledByUserInput` events.
 ///
 /// Requires the Accessibility permission that KeyMinder already holds for menu scraping.
@@ -56,6 +56,8 @@ final class DoubleTapTrigger {
 
     private var flagsMonitor:   Any?
     private var keyDownMonitor: Any?
+    private var localFlagsMonitor:   Any?
+    private var localKeyDownMonitor: Any?
 
     private var prevFlags: NSEvent.ModifierFlags = []
     private var tapState:  TapState = .idle
@@ -95,23 +97,30 @@ final class DoubleTapTrigger {
     func stop() {
         if let m = flagsMonitor   { NSEvent.removeMonitor(m); flagsMonitor   = nil }
         if let m = keyDownMonitor { NSEvent.removeMonitor(m); keyDownMonitor = nil }
+        if let m = localFlagsMonitor   { NSEvent.removeMonitor(m); localFlagsMonitor   = nil }
+        if let m = localKeyDownMonitor { NSEvent.removeMonitor(m); localKeyDownMonitor = nil }
         tapState = .idle
     }
 
     // MARK: - Monitor installation
 
     private func installMonitors() {
-        // NSEvent global monitors run on the main thread and are never disabled by the system.
+        // NSEvent monitors run on the main thread and are never disabled by the system.
+        // Global ones see events sent to other apps, local ones those sent to KeyMinder
+        // (popup, wizard, Settings), so each key press reaches exactly one of them.
         flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
             MainActor.assumeIsolated { self?.handleFlags(event.modifierFlags) }
         }
         keyDownMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] _ in
-            MainActor.assumeIsolated {
-                if UserDefaults.standard.debugLoggingEnabled {
-                    Logger.hotkey.debug("DoubleTapTrigger: keyDown reset (was \(self?.tapStateName ?? "?", privacy: .public))")
-                }
-                self?.tapState = .idle
-            }
+            MainActor.assumeIsolated { self?.handleKeyDown() }
+        }
+        localFlagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            MainActor.assumeIsolated { self?.handleFlags(event.modifierFlags) }
+            return event
+        }
+        localKeyDownMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            MainActor.assumeIsolated { self?.handleKeyDown() }
+            return event
         }
         if flagsMonitor == nil {
             Logger.hotkey.error("DoubleTapTrigger: flagsMonitor is nil — Accessibility not yet granted")
@@ -120,6 +129,16 @@ final class DoubleTapTrigger {
     }
 
     // MARK: - Event handling
+
+    /// Any other key between the taps means the modifier was used in a chord.
+    /// The popup calls this too: it consumes keys in its own local monitor, and AppKit
+    /// doesn't say whether other local monitors still see them. Never log or store the key.
+    func handleKeyDown() {
+        if UserDefaults.standard.debugLoggingEnabled {
+            Logger.hotkey.debug("DoubleTapTrigger: keyDown reset (was \(self.tapStateName, privacy: .public))")
+        }
+        tapState = .idle
+    }
 
     func handleFlags(_ flags: NSEvent.ModifierFlags) {
         let modMask: NSEvent.ModifierFlags = [.command, .option, .control, .shift]

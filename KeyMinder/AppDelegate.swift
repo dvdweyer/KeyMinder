@@ -260,7 +260,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Double-tap trigger
 
     private func setupDoubleTap() {
-        DoubleTapTrigger.shared.onActivate = { [weak self] in self?.togglePopup() }
+        DoubleTapTrigger.shared.onActivate = { [weak self] in
+            // Modifiers pressed while recording belong to the new shortcut.
+            guard let self, !(self.popup.isVisible && self.popup.isRecordingShortcut) else { return }
+            self.togglePopup()
+        }
         if UserDefaults.standard.doubleTapEnabled {
             DoubleTapTrigger.shared.start(modifier: UserDefaults.standard.doubleTapModifier)
         }

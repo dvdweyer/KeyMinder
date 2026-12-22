@@ -49,6 +49,9 @@ final class PopupController {
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
+    /// True while a row waits for the keys of its new shortcut.
+    var isRecordingShortcut: Bool { filterModel?.recording != nil }
+
     // MARK: - Animation state
 
     /// Monotonically-increasing generation token. Incremented on every show/hide
@@ -486,6 +489,7 @@ final class PopupController {
             matching: [.keyDown],
             handler: { [weak self] event in
                 guard let self else { return event }
+                DoubleTapTrigger.shared.handleKeyDown()
                 if self.filterModel?.recording != nil {
                     self.handleRecordingKey(event)
                     return nil

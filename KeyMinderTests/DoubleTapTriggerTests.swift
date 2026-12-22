@@ -4,7 +4,7 @@ import XCTest
 
 /// Tests for the DoubleTapTrigger state machine.
 ///
-/// NSEvent global monitors do not fire in unit tests, so each test drives
+/// NSEvent monitors do not fire in unit tests, so each test drives
 /// the state machine directly via `handleFlags(_:)` (internal visibility).
 /// `start(modifier:)` resets all state before each test; `stop()` cleans up after.
 @MainActor
@@ -35,7 +35,28 @@ final class DoubleTapTriggerTests: XCTestCase {
         XCTAssertTrue(fired)
     }
 
+    func testDoubleTap_repeated_firesEachTime() {
+        var count = 0
+        DoubleTapTrigger.shared.onActivate = { count += 1 }
+        for _ in 1...2 {
+            DoubleTapTrigger.shared.handleFlags([.command])
+            DoubleTapTrigger.shared.handleFlags([])
+            DoubleTapTrigger.shared.handleFlags([.command])
+            DoubleTapTrigger.shared.handleFlags([])
+        }
+        XCTAssertEqual(count, 2, "one double-tap opens the popup, the next one closes it")
+    }
+
     // MARK: - No-fire cases
+
+    func testKeyDown_betweenTaps_doesNotFire() {
+        // ⌘C, then ⌘ again for ⌘V
+        DoubleTapTrigger.shared.handleFlags([.command])
+        DoubleTapTrigger.shared.handleKeyDown()
+        DoubleTapTrigger.shared.handleFlags([])
+        DoubleTapTrigger.shared.handleFlags([.command])
+        XCTAssertFalse(fired)
+    }
 
     func testSingleTap_doesNotFire() {
         DoubleTapTrigger.shared.handleFlags([.command])
