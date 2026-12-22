@@ -94,6 +94,17 @@ final class QuizModelTests: XCTestCase {
 
     // MARK: - restart
 
+    func testRoundDefaultsToFifteenAndCanIncludeEveryQuestion() {
+        let model = makeModel(questionCount: 20)
+        XCTAssertEqual(model.total, 15)
+        XCTAssertEqual(Set(model.activeQuestions.map(\.title)).count, 15)
+        model.checkAnswer(model.current!.keys)
+        model.includesAllQuestions = true
+        XCTAssertEqual(model.total, 20)
+        XCTAssertEqual(model.score, 0)
+        XCTAssertEqual(model.currentIndex, 0)
+    }
+
     func testRestart_withoutBundleID_resetsFromDone() {
         let model = makeModel(questionCount: 2)   // makeModel passes bundleID: nil
         model.advance()
