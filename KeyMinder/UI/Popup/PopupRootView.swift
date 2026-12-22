@@ -117,36 +117,13 @@ final class PopupFilterModel {
     }
 
     private func updateVisibleShortcuts() {
-        let appID = app.bundleIdentifier ?? app.appName
-        var result: [Shortcut] = []
-        for column in columns {
-            for section in column {
-                for group in section.groups {
-                    // Skip ignored groups while idle; reveal them when a query is active.
-                    // Don't skip if alwaysShowFavourites is on and the group has a favorite.
-                    if let groupTitle = group.title,
-                       !hiddenPatterns.isEmpty,
-                       IgnoreListStore.isIgnored(title: groupTitle, patterns: hiddenPatterns),
-                       activeQuery.isEmpty {
-                        let hasFav = alwaysShowFavourites &&
-                            group.shortcuts.contains { FavouritesStore.shared.isFavourite($0, appID: appID) }
-                        if !hasFav { continue }
-                    }
-                    for shortcut in group.shortcuts {
-                        guard !shortcut.isDisabled && (!shortcut.keys.isEmpty || showsAllItems) else { continue }
-                        let isFav = alwaysShowFavourites && FavouritesStore.shared.isFavourite(shortcut, appID: appID)
-                        let passes = isFav || (
-                            shortcut.matches(activeQuery)
-                            && shortcut.matchesModifierFilter(modifierFilter)
-                            && (!showOnlyFavourites || FavouritesStore.shared.isFavourite(shortcut, appID: appID))
-                            && (hiddenPatterns.isEmpty || !activeQuery.isEmpty || !IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns))
-                        )
-                        if passes { result.append(shortcut) }
-                    }
+        visibleShortcuts = columns.flatMap { column in
+            column.flatMap { section in
+                section.groups.filter(groupPassesFilter).flatMap { group in
+                    group.shortcuts.filter { !$0.isDisabled && isShown($0) }
                 }
             }
         }
-        visibleShortcuts = result
     }
 
     func toggleFavourite(_ shortcut: Shortcut) {
@@ -191,55 +168,58 @@ final class PopupFilterModel {
             (!UserDefaults.standard.requireFilterForAllMenuItems || activeQuery.count >= 2)
     }
 
-    /// Count of items currently displayable (passing the keys/showsAllItems gate and
-    /// the favourites filter when active).
-    var displayableCount: Int {
-        let appID = app.bundleIdentifier ?? app.appName
-        return app.sections.reduce(0) { total, section in
-            total + section.groups.reduce(0) { gTotal, group in
-                if let title = group.title, !hiddenPatterns.isEmpty,
-                   IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) {
-                    return gTotal
-                }
-                return gTotal + group.shortcuts.filter {
-                    !$0.isSeparator &&
-                    (!$0.keys.isEmpty || showsAllItems) &&
-                    (!showOnlyFavourites || FavouritesStore.shared.isFavourite($0, appID: appID)) &&
-                    (hiddenPatterns.isEmpty || !IgnoreListStore.isIgnored(title: $0.title, patterns: hiddenPatterns))
-                }.count
+    var dimMode: Bool { fitsWithoutScrolling && !hasQuery && !hasModifierFilter }
+
+    private func isFavourite(_ shortcut: Shortcut) -> Bool {
+        FavouritesStore.shared.isFavourite(shortcut, appID: app.bundleIdentifier ?? app.appName)
+    }
+
+    private func matchesFilter(_ shortcut: Shortcut) -> Bool {
+        shortcut.matches(activeQuery) && shortcut.matchesModifierFilter(modifierFilter)
+    }
+
+    func groupPassesFilter(_ group: ShortcutGroup) -> Bool {
+        guard let title = group.title, IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) else {
+            return true
+        }
+        return (alwaysShowFavourites && group.shortcuts.contains(where: isFavourite))
+            || (hasQuery && group.shortcuts.contains { !$0.isSeparator && $0.matches(activeQuery) })
+    }
+
+    private func isDisplayable(_ shortcut: Shortcut) -> Bool {
+        guard !shortcut.isSeparator, !shortcut.keys.isEmpty || showsAllItems else { return false }
+        if shortcut.isDisabled { return UserDefaults.standard.showDeactivatedSystemShortcuts }
+        if alwaysShowFavourites && isFavourite(shortcut) { return true }
+        if showOnlyFavourites && !isFavourite(shortcut) { return false }
+        if IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns) {
+            return hasQuery && matchesFilter(shortcut)
+        }
+        return true
+    }
+
+    func isShown(_ shortcut: Shortcut) -> Bool {
+        if shortcut.isSeparator { return dimMode || (!hasQuery && !hasModifierFilter && !showOnlyFavourites) }
+        guard isDisplayable(shortcut) else { return false }
+        if shortcut.isDisabled { return shortcut.matches(activeQuery) }
+        return dimMode || (alwaysShowFavourites && isFavourite(shortcut)) || matchesFilter(shortcut)
+    }
+
+    func isDimmed(_ shortcut: Shortcut) -> Bool {
+        if shortcut.isDisabled { return true }
+        if alwaysShowFavourites && isFavourite(shortcut) { return false }
+        return dimMode && !matchesFilter(shortcut)
+    }
+
+    private func countRows(where include: (Shortcut) -> Bool) -> Int {
+        app.sections.reduce(0) { count, section in
+            count + section.groups.filter(groupPassesFilter).reduce(0) { count, group in
+                count + group.shortcuts.count { !$0.isSeparator && include($0) }
             }
         }
     }
 
-    /// Count of displayable items matching all active filters (text query + modifier filter
-    /// + favourites filter when active). Applies the same ignored-group exclusion as
-    /// `displayableCount` so the "X of Y" header counts are consistent.
-    var matchCount: Int {
-        let appID = app.bundleIdentifier ?? app.appName
-        return app.sections.reduce(0) { total, section in
-            total + section.groups.reduce(0) { gTotal, group in
-                if let title = group.title, !hiddenPatterns.isEmpty,
-                   IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) {
-                    let hasFav = alwaysShowFavourites &&
-                        group.shortcuts.contains { FavouritesStore.shared.isFavourite($0, appID: appID) }
-                    if !hasFav { return gTotal }
-                }
-                return gTotal + group.shortcuts.filter {
-                    !$0.isSeparator &&
-                    (!$0.keys.isEmpty || showsAllItems) &&
-                    (
-                        (alwaysShowFavourites && FavouritesStore.shared.isFavourite($0, appID: appID)) ||
-                        (
-                            $0.matches(activeQuery) &&
-                            $0.matchesModifierFilter(modifierFilter) &&
-                            (!showOnlyFavourites || FavouritesStore.shared.isFavourite($0, appID: appID)) &&
-                            (hiddenPatterns.isEmpty || !activeQuery.isEmpty || !IgnoreListStore.isIgnored(title: $0.title, patterns: hiddenPatterns))
-                        )
-                    )
-                }.count
-            }
-        }
-    }
+    var displayableCount: Int { countRows(where: isDisplayable) }
+    var matchCount: Int { countRows(where: isShown) }
 
     /// Shortcuts sharing a key string, by key string — forwarded to `MenuSectionView`
     /// to flag conflicted rows. Empty when the setting is off.
@@ -481,16 +461,9 @@ private struct FilterableShortcutsView: View {
             ForEach(Array(model.columns.enumerated()), id: \.offset) { _, column in
                 VStack(alignment: .leading, spacing: MenuLayout.sectionSpacing) {
                     ForEach(column) { section in
-                        MenuSectionView(section: section, query: model.activeQuery,
-                                        showsAllItems: model.showsAllItems,
-                                        modifierFilter: model.modifierFilter,
-                                        showOnlyFavourites: model.showOnlyFavourites,
+                        MenuSectionView(section: section, model: model,
                                         appID: model.app.bundleIdentifier ?? model.app.appName,
                                         conflicts: model.conflicts,
-                                        hiddenPatterns: model.hiddenPatterns,
-                                        showDeactivatedSystemShortcuts: UserDefaults.standard.showDeactivatedSystemShortcuts,
-                                        alwaysShowFavourites: model.alwaysShowFavourites,
-                                        dimMode: model.fitsWithoutScrolling && !model.hasQuery && !model.hasModifierFilter,
                                         selectedShortcutID: model.selectedShortcut?.id,
                                         onActivate: onActivate,
                                         onCustomize: onCustomize,
@@ -677,28 +650,9 @@ struct PopupMessageView: View {
 /// row is always rendered; non-matching rows are dimmed and non-interactive.
 struct MenuSectionView: View {
     let section: MenuSection
-    /// Active filter query; empty means no filter (all rows visible).
-    var query: String = ""
-    /// When true, items without keyboard shortcuts are rendered; when false
-    /// they are omitted from the layout entirely.
-    var showsAllItems: Bool = false
-    /// Exact modifier set to match; empty means no modifier filter.
-    var modifierFilter: Set<Character> = []
-    /// When true, only pinned shortcuts are shown.
-    var showOnlyFavourites: Bool = false
-    /// App identifier for favourites lookup. Empty string disables star buttons.
+    let model: PopupFilterModel
     var appID: String = ""
-    /// Shortcuts sharing a key string, by key string — used to flag conflicted rows.
     var conflicts: [String: [ShortcutConflictEntry]] = [:]
-    /// Ignore-list patterns for this app; empty when the ignore list is off or
-    /// "show when filtering" is disabled. Pre-computed by `PopupFilterModel`.
-    var hiddenPatterns: [String] = []
-    /// When true, disabled system shortcuts are shown greyed-out.
-    var showDeactivatedSystemShortcuts: Bool = false
-    /// When true, favorited shortcuts always appear regardless of active filters.
-    var alwaysShowFavourites: Bool = false
-    /// When true, non-matching rows are dimmed instead of hidden (stable layout).
-    var dimMode: Bool = false
     var selectedShortcutID: UUID? = nil
     var onActivate: (Shortcut) -> Void = { _ in }
     var onCustomize: ((Shortcut) -> Void)? = nil
@@ -706,62 +660,8 @@ struct MenuSectionView: View {
     var recording: ShortcutRecording? = nil
     var onToggleFavourite: (Shortcut) -> Void = { _ in }
 
-    private func passesGate(_ shortcut: Shortcut) -> Bool {
-        !shortcut.keys.isEmpty || showsAllItems
-    }
-
-    private func matchesFilter(_ shortcut: Shortcut) -> Bool {
-        shortcut.matches(query) && shortcut.matchesModifierFilter(modifierFilter)
-    }
-
-    private func isGroupIgnoredWhileIdle(_ group: ShortcutGroup) -> Bool {
-        guard let title = group.title, !hiddenPatterns.isEmpty else { return false }
-        guard IgnoreListStore.isIgnored(title: title, patterns: hiddenPatterns) else { return false }
-        if alwaysShowFavourites,
-           group.shortcuts.contains(where: { FavouritesStore.shared.isFavourite($0, appID: appID) }) {
-            return false
-        }
-        return query.isEmpty || !group.shortcuts.contains { !$0.isSeparator && $0.matches(query) }
-    }
-
-    private func isIgnoredWhileIdle(_ shortcut: Shortcut) -> Bool {
-        guard !hiddenPatterns.isEmpty else { return false }
-        guard IgnoreListStore.isIgnored(title: shortcut.title, patterns: hiddenPatterns) else { return false }
-        // Hidden when there is no query, or when the active query does not match —
-        // ignored items are revealed only by a query that specifically finds them.
-        return query.isEmpty || !matchesFilter(shortcut)
-    }
-
-    /// Whether a row should be rendered at all.
-    private func isShown(_ shortcut: Shortcut) -> Bool {
-        if shortcut.isSeparator {
-            // Separators are structural: shown in dim mode always, or when no filter is active.
-            return dimMode || (query.trimmingCharacters(in: .whitespaces).isEmpty
-                               && modifierFilter.isEmpty && !showOnlyFavourites)
-        }
-        guard passesGate(shortcut) else { return false }
-        if shortcut.isDisabled {
-            guard showDeactivatedSystemShortcuts else { return false }
-            // Disabled system shortcuts: shown with text filter only (no modifier/favourites filter).
-            return shortcut.matches(query)
-        }
-        if alwaysShowFavourites && FavouritesStore.shared.isFavourite(shortcut, appID: appID) { return true }
-        if isIgnoredWhileIdle(shortcut) { return false }
-        if showOnlyFavourites && !FavouritesStore.shared.isFavourite(shortcut, appID: appID) { return false }
-        return dimMode ? true : matchesFilter(shortcut)
-    }
-
-    /// Whether a row should be dimmed (dim mode only; always false in normal mode).
-    private func isDimmed(_ shortcut: Shortcut) -> Bool {
-        if shortcut.isSeparator { return false }
-        if shortcut.isDisabled { return true }
-        if alwaysShowFavourites && FavouritesStore.shared.isFavourite(shortcut, appID: appID) { return false }
-        return dimMode && !matchesFilter(shortcut)
-    }
-
     private func groupHasContent(_ group: ShortcutGroup) -> Bool {
-        if isGroupIgnoredWhileIdle(group) { return false }
-        return group.shortcuts.contains { !$0.isSeparator && isShown($0) }
+        model.groupPassesFilter(group) && group.shortcuts.contains { !$0.isSeparator && model.isShown($0) }
     }
 
     /// Removes leading, trailing, and consecutive separators from an already-filtered list.
@@ -803,7 +703,7 @@ struct MenuSectionView: View {
                         if let groupTitle = group.title {
                             SubGroupHeader(title: groupTitle)
                         }
-                        let items = cleanSeparators(group.shortcuts.filter { isShown($0) })
+                        let items = cleanSeparators(group.shortcuts.filter { model.isShown($0) })
                         ForEach(items) { shortcut in
                             if shortcut.isSeparator {
                                 Divider().padding(.horizontal, 8)
@@ -811,7 +711,7 @@ struct MenuSectionView: View {
                                 ShortcutRow(shortcut: shortcut,
                                             appID: appID,
                                             selected: selectedShortcutID == shortcut.id,
-                                            dimmed: isDimmed(shortcut),
+                                            dimmed: model.isDimmed(shortcut),
                                             conflictHelp: conflicts[shortcut.keys].flatMap {
                                                 Shortcut.conflictHelp(for: shortcut.id, among: $0)
                                             },
