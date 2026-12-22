@@ -57,6 +57,8 @@ final class PopupController {
     /// Monotonically-increasing generation token. Incremented on every show/hide
     /// call so that completion blocks from superseded animations are no-ops.
     private var animationGeneration = 0
+    private var checkingActivationForGeneration: Int?
+    private var unavailableNotice: Task<Void, Never>?
 
     // MARK: - Show / hide
 
@@ -195,7 +197,7 @@ final class PopupController {
     private static var sentinel: CGRect { CGRect(x: 0, y: 0, width: 1920, height: 1080) }
 
     /// Fades the panel out over ~0.10 s and orders it out on completion.
-    func hide() {
+    func hide(immediately: Bool = false) {
         // Remove monitors at the very start so a click-outside during the
         // fade doesn't re-trigger a second hide().
         removeDismissalMonitors()
@@ -203,11 +205,17 @@ final class PopupController {
         stopPermissionPoll()
         ignoredMenuShortcuts = []
         currentAppName = ""
+        unavailableNotice?.cancel()
 
         guard let panel else { return }
 
         animationGeneration += 1
         let generation = animationGeneration
+        if immediately {
+            panel.orderOut(nil)
+            self.panel = nil
+            return
+        }
 
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.10
@@ -759,9 +767,33 @@ final class PopupController {
 
     /// Dismisses the popup and fires the AX press action for `shortcut`.
     private func activate(_ shortcut: Shortcut) {
-        let pid = filterModel?.app.pid
-        hide()
-        if let pid { ShortcutActivator.activate(shortcut, expectedPID: pid) }
+        guard let model = filterModel, let pid = model.app.pid, shortcut.axElement != nil else { return }
+        let generation = animationGeneration
+        guard checkingActivationForGeneration != generation else { return }
+        checkingActivationForGeneration = generation
+
+        Task { [weak self] in
+            let enabled = await Task.detached(priority: .userInitiated) {
+                ShortcutActivator.canActivate(shortcut, expectedPID: pid)
+            }.value
+            guard let self, animationGeneration == generation else { return }
+            checkingActivationForGeneration = nil
+            guard enabled else {
+                model.unavailableShortcutID = shortcut.id
+                unavailableNotice?.cancel()
+                unavailableNotice = Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    guard !Task.isCancelled else { return }
+                    model.unavailableShortcutID = nil
+                }
+                return
+            }
+
+            hide(immediately: true)
+            Task.detached(priority: .userInitiated) {
+                ShortcutActivator.activate(shortcut, expectedPID: pid)
+            }
+        }
     }
 
     /// Shows the disambiguation overlay for `shortcuts` (from an ignored menu).

@@ -65,6 +65,7 @@ final class PopupFilterModel {
 
     /// The row recording a new shortcut, if any. Set by `PopupController`.
     var recording: ShortcutRecording? = nil
+    var unavailableShortcutID: UUID?
 
     /// Cached flat list of visible shortcuts in column-layout order (left to right,
     /// top to bottom within each column). Defines the Tab navigation sequence.
@@ -739,6 +740,7 @@ struct MenuSectionView: View {
                                             onCustomize: onCustomize,
                                             editor: editor,
                                             recording: recording?.shortcutID == shortcut.id ? recording : nil,
+                                            isUnavailable: model.unavailableShortcutID == shortcut.id,
                                             onToggleFavourite: { onToggleFavourite(shortcut) })
                             }
                         }
@@ -787,6 +789,7 @@ struct ShortcutRow: View {
     var editor: NativeShortcutEditor? = nil
     /// Set while this row records a new shortcut.
     var recording: ShortcutRecording? = nil
+    var isUnavailable = false
     var onToggleFavourite: () -> Void = {}
 
     @State private var hovered = false
@@ -827,6 +830,12 @@ struct ShortcutRow: View {
                     .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.orange)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .help(shortcut.title)
+            } else if isUnavailable {
+                Text("Not available right now")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
                     .help(shortcut.title)
             } else {
                 Text(shortcut.title)
@@ -882,6 +891,7 @@ struct ShortcutRow: View {
                 : "\(shortcut.title), \(spokenKeys(shortcut.keys))"
         )
         .accessibilityAddTraits(clickable ? .isButton : [])
+        .accessibilityHint(isUnavailable ? Text("Not available right now") : Text(""))
         .accessibilityAction(named: Text(isFavourite ? "Remove from favourites" : "Add to favourites")) {
             if !dimmed && !appID.isEmpty { onToggleFavourite() }
         }
