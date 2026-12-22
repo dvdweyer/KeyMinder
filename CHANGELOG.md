@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- An unavailable global shortcut is shown in Settings and the menu bar, and cannot leave both icons hidden
 - Shortcuts that use keys such as Ü, Ö, ß, and É appear in the popup
 - Unavailable commands keep the popup open. Running an available command leaves KeyMinder responsive.
 - Export dialogs and other KeyMinder windows receive their own keyboard input while the popup is open

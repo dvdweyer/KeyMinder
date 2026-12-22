@@ -104,7 +104,7 @@ final class SettingsModel {
 
     private(set) var hotkey:             GlobalHotkey? = UserDefaults.standard.globalHotkey
     private(set) var isRecording:        Bool = false
-    private(set) var registrationFailed: Bool = false
+    private(set) var registrationFailed = HotkeyManager.shared.registrationFailed
 
     var launchAtLogin: Bool = LoginItemManager.shared.isEnabled {
         didSet {
@@ -233,7 +233,9 @@ final class SettingsModel {
         }
     }
 
-    var hasPopupTrigger: Bool { hotkey != nil || doubleTapEnabled }
+    var hasPopupTrigger: Bool {
+        doubleTapEnabled || (hotkey != nil && !HotkeyManager.shared.registrationFailed)
+    }
 
     var showConflictIndicator: Bool = UserDefaults.standard.showConflictIndicator {
         didSet {
@@ -428,7 +430,7 @@ final class SettingsModel {
     func stopRecording() {
         isRecording = false
         removeMonitor()
-        if let hk = hotkey { HotkeyManager.shared.register(hk) }
+        if let hk = hotkey, !HotkeyManager.shared.register(hk) { registrationFailed = true }
         applyDoubleTap()
     }
 

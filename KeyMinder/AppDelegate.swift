@@ -664,7 +664,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // users learn the keyboard trigger without having to open Settings.
         let hotkeyTitle: String
         if let hk = UserDefaults.standard.globalHotkey {
-            hotkeyTitle = String(localized: "Show Shortcuts  \(hk.displayString)")
+            hotkeyTitle = HotkeyManager.shared.registrationFailed
+                ? String(localized: "Show Shortcuts  \(hk.displayString) (unavailable)")
+                : String(localized: "Show Shortcuts  \(hk.displayString)")
         } else {
             hotkeyTitle = String(localized: "Show Shortcuts  (unset)")
         }
