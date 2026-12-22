@@ -5,17 +5,34 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 ## [Unreleased]
 
 - Invalid or unsupported settings backups are rejected before they can change your current settings.
+- Imported hotkeys, triggers, and settings take effect immediately. Relaunch Now waits for the current instance to quit before reopening KeyMinder.
 - Popup settings offers small, default, and large text sizes
 - Settings has labelled tabs. Shortcut editing is in Shortcuts, popup appearance is in Popup, and iCloud settings are in Advanced.
+- The app menu’s Settings command and ⌘, open the settings window. Login-item controls reflect when macOS still requires approval.
+- Settings keeps the Full Disk Access status visible after shortcut editing is turned off and offers to open System Settings so you can remove the grant.
 - An unavailable global shortcut is shown in Settings and the menu bar, and cannot leave both icons hidden
+- The global hotkey recorder explains when a key needs a modifier. The welcome wizard confirms the trigger only after it fires and shows its menu-bar hint after the first popup closes.
 - Shortcuts that use keys such as Ü, Ö, ß, and É appear in the popup
+- Shortcut editing supports Apple’s Mac App Store apps, checks the target app’s identity, and uses the original menu path. Relaunching targets the copy whose menus were shown. The recorder displays special keys consistently and explains when App Shortcuts cannot use a key.
 - Unavailable commands keep the popup open. Running an available command leaves KeyMinder responsive.
+- The popup checks that menu commands belong to the app it read. Switching apps cancels a pending popup, and slow scans show a dismissible progress panel.
 - Export dialogs and other KeyMinder windows receive their own keyboard input while the popup is open
 - Up and Down select popup rows, and Return opens the first actionable result when a search has no selection
-- Modifier-clicks, scrolling, and long presses no longer count toward the double-tap trigger
+- The popup shows a clear-filter action when a filter has no matches, counts only eligible rows, and gives single-column layouts more room for the header. Standard editing shortcuts edit a non-empty filter.
+- Right-click a command to run it, copy its shortcut, add or remove a favourite, or hide the command in the current app or all apps.
+- With a row selected and the filter field empty, F toggles that row’s favourite, E opens Export, and S opens Settings.
+- VoiceOver announces the selected command, shortcut conflicts, and localized key names. Popup controls have clearer labels and tooltips, and shortcut glyphs keep their order in right-to-left layouts.
+- The popup and welcome wizard respect Reduce Motion. Submenu headings and active filter buttons have better contrast.
+- Modifier-clicks, active scrolling, and long presses no longer trigger false double-taps. Trackpad momentum leaves double-taps intact.
 - Enabling iCloud sync on a second Mac fills unset preferences from iCloud
+- iCloud sync starts after you resolve any conflict with existing local settings. Automatic update checks stay local to each Mac, including after a settings import.
 - Markdown exports format active shortcuts as lists and omit deactivated system shortcuts
+- Quiz rounds default to 15 answerable questions and offer an All option. Matching answers such as ⌘Q reach the quiz, and blocked apps show access guidance.
+- The access guide explains how to add a blocked app and clarifies the difference between access to all apps and to selected apps.
+- System shortcuts and menu wrapping are out of Experimental. The About feedback label and suggested export filenames are localized.
 - Editing an app shortcut preserves its other entries and keeps All Applications shortcuts in the global list
+- Sparkle uses the bundled update feed and verifies update archives before extracting them.
+- The Homebrew cask identifies KeyMinder as self-updating, quits it before uninstalling, and removes its support files when you use `--zap`.
 
 - **Automatic update checks** start when KeyMinder launches. Until now they began only after the right-click menu had been opened or an update channel changed, and not at all if the update setting had never been touched, although Settings showed it as on. Turning them off is still respected
 - **The popup shows current menus**: the first popup after switching to an app could show its menus as they were at the switch, however long ago that was. A menu scan is now reused for at most 20 seconds, and one that found nothing isn't reused at all
