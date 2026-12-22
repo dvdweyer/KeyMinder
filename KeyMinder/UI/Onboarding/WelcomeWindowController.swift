@@ -51,8 +51,12 @@ final class WelcomeWindowController: NSWindowController {
         )
         window?.contentView = NSHostingView(rootView: rootView)
         window?.center()
-        window?.makeKeyAndOrderFront(nil)
         NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
+        // An accessory app's activate() is only a request; after a Spotlight or
+        // Finder launch macOS may refuse it, which left the wizard behind the
+        // frontmost app. This brings the window up either way.
+        window?.orderFrontRegardless()
     }
 }
 
