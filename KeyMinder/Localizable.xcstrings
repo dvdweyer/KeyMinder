@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "No matching shortcuts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Kurzbefehle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching shortcuts"
+          }
+        }
+      }
+    },
+    "Clear Filter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Filter"
+          }
+        }
+      }
+    },
     "%@ is sandboxed, so its shortcuts are stored in a protected folder. To change them, add KeyMinder under Full Disk Access in System Settings › Privacy & Security, then quit and reopen KeyMinder when asked. KeyMinder only uses this access to write the shortcuts you set." : {
       "comment" : "Alert text. %@ is the app name. 'Full Disk Access' and 'Privacy & Security' are macOS System Settings names; use the macOS wording.",
       "localizations" : {

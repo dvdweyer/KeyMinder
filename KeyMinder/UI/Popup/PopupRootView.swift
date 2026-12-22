@@ -439,7 +439,17 @@ private struct FilterableShortcutsView: View {
 
     @ViewBuilder
     private var contentView: some View {
-        if scrolls {
+        if (model.hasQuery || model.hasToggledModifiers || model.showOnlyFavourites), model.matchCount == 0 {
+            HStack {
+                PopupMessageView(text: "No matching shortcuts", systemImage: "magnifyingglass", compact: true)
+                Button("Clear Filter") {
+                    model.query = ""
+                    model.clearToggledModifiers()
+                    model.showOnlyFavourites = false
+                    searchFocused = true
+                }
+            }
+        } else if scrolls {
             ScrollViewReader { proxy in
                 ScrollView(.vertical) { grid }
                     .scrollBounceBehavior(.basedOnSize)
@@ -629,18 +639,25 @@ private struct FilterableShortcutsView: View {
 struct PopupMessageView: View {
     let text: LocalizedStringKey
     let systemImage: String
+    var compact = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.system(size: 28))
+        if compact {
+            Label(text, systemImage: systemImage)
                 .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            Text(text)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(spacing: 10) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 28))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(text)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
