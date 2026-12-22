@@ -166,16 +166,16 @@ final class DoubleTapTrigger {
             Logger.hotkey.debug("DoubleTapTrigger: flags 0x\(String(flags.rawValue, radix: 16), privacy: .public) isDown=\(isDown, privacy: .public) wasDown=\(wasDown, privacy: .public) state=\(self.tapStateName, privacy: .public)")
         }
 
+        // Another modifier, held before, during or between the taps, makes this a chord.
+        guard curr.isSubset(of: bit) else {
+            if UserDefaults.standard.debugLoggingEnabled {
+                Logger.hotkey.debug("DoubleTapTrigger: chord — reset")
+            }
+            tapState = .idle; return
+        }
+
         if isDown, !wasDown {
             // ── Leading edge: modifier pressed ──
-            // Abort if any other modifier is also held (this is a chord, not a solo tap).
-            guard curr == [bit] else {
-                if UserDefaults.standard.debugLoggingEnabled {
-                    Logger.hotkey.debug("DoubleTapTrigger: chord — reset")
-                }
-                tapState = .idle; return
-            }
-
             switch tapState {
             case .idle:
                 tapState = .firstDown(at: time)
@@ -200,7 +200,7 @@ final class DoubleTapTrigger {
             // ── Trailing edge: modifier released ──
             switch tapState {
             case .firstDown(let pressedAt):
-                tapState = curr.isEmpty && time - pressedAt < Self.window ? .firstUp(at: time) : .idle
+                tapState = time - pressedAt < Self.window ? .firstUp(at: time) : .idle
             default:
                 tapState = .idle
             }

@@ -119,6 +119,18 @@ final class DoubleTapTriggerTests: XCTestCase {
         XCTAssertTrue(fired, "A clean double-tap after a chord should still fire")
     }
 
+    func testOtherModifierDuringOrBetweenTaps_doesNotFire() {
+        for middle: [NSEvent.ModifierFlags] in [
+            [[.command], [.command, .shift], [.command], []],
+            [[.command], [], [.shift], []],
+        ] {
+            DoubleTapTrigger.shared.start(modifier: .command)
+            for flags in middle { DoubleTapTrigger.shared.handleFlags(flags) }
+            DoubleTapTrigger.shared.handleFlags([.command])
+            XCTAssertFalse(fired)
+        }
+    }
+
     func testDoubleTap_afterWindowExpires_doesNotFire() {
         DoubleTapTrigger.shared.handleFlags([.command]) // → firstDown
         DoubleTapTrigger.shared.handleFlags([])          // → firstUp(at: now)

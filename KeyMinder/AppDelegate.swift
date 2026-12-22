@@ -149,6 +149,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popup.onHide = { [weak self] in self?.showWelcomeHintIfPending() }
         frontmostMonitor.onAppChanged = { [weak self] app in
             guard let self else { return }
+            // Access given in System Settings while no KeyMinder window was waiting for it.
+            if doubleTapAwaitsAccess, AccessibilityPermission.isTrusted { setupDoubleTap() }
             // System permission prompts can temporarily activate an accessory process.
             if app.activationPolicy == .regular,
                let pendingPID = pendingPopupPID, pendingPID != app.processIdentifier {
@@ -282,7 +284,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Double-tap trigger
 
+    /// Key monitors installed before Accessibility was granted never deliver keys.
+    private var doubleTapAwaitsAccess = false
+
     private func setupDoubleTap() {
+        doubleTapAwaitsAccess = !AccessibilityPermission.isTrusted
         DoubleTapTrigger.shared.onActivate = { [weak self] in
             // Modifiers pressed while recording belong to the new shortcut.
             guard let self, !(self.popup.isVisible && self.popup.isRecordingShortcut) else { return }
