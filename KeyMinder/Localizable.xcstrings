@@ -53560,6 +53560,23 @@
           }
         }
       }
+    },
+    "deactivated" : {
+      "comment" : "Spoken by VoiceOver after a system shortcut that is switched off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deaktiviert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deactivated"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

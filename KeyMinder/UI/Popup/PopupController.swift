@@ -569,10 +569,8 @@ final class PopupController {
                         let conflict = model.conflicts[shortcut.keys].flatMap {
                             Shortcut.conflictHelp(for: shortcut.id, among: $0)
                         }
-                        NSAccessibility.post(element: panel, notification: .announcementRequested, userInfo: [
-                            .announcement: shortcutAccessibilityLabel(shortcut, conflictHelp: conflict),
-                            .priority: NSAccessibilityPriorityLevel.medium.rawValue,
-                        ])
+                        announce(shortcutAccessibilityLabel(shortcut, conflictHelp: conflict),
+                                 in: panel, priority: .medium)
                     }
                     return nil
                 case .run:
@@ -724,21 +722,36 @@ final class PopupController {
                                         record: explain, restoreDefault: explain)
         case .writable(let domain):
             UserKeyEquivalentStore.moveMisplacedEntries(in: domain)
+            let customizedKeys = Set(UserKeyEquivalentStore.equivalents(in: domain).keys)
             return NativeShortcutEditor(
                 needsFullDiskAccess: false,
-                customizedKeys: Set(UserKeyEquivalentStore.equivalents(in: domain).keys),
-                record: { [weak self] shortcut in self?.startRecording(shortcut) },
+                customizedKeys: customizedKeys,
+                record: { [weak self] shortcut in
+                    let key = UserKeyEquivalent.menuPathKey(for: shortcut)
+                    self?.startRecording(shortcut, isCustomized: key.map(customizedKeys.contains) ?? false)
+                },
                 restoreDefault: { [weak self] shortcut in self?.save(nil, for: shortcut) }
             )
         }
     }
 
-    private func startRecording(_ shortcut: Shortcut) {
+    private func startRecording(_ shortcut: Shortcut, isCustomized: Bool) {
         guard let model = filterModel else { return }
         model.disambiguation = nil
-        model.recording = ShortcutRecording(shortcutID: shortcut.id)
+        model.recording = ShortcutRecording(shortcutID: shortcut.id, isCustomized: isCustomized)
         // Keys must reach the local monitor, not the frontmost app.
         panel?.makeKey()
+        showNote(.prompt)
+    }
+
+    /// Shows and speaks `note` on the recording row. Spoken even when it hasn't changed:
+    /// the key press was swallowed, and VoiceOver would otherwise stay silent.
+    private func showNote(_ note: ShortcutRecording.Note, pendingValue: String? = nil) {
+        guard let model = filterModel, var state = model.recording else { return }
+        state.note = note
+        state.pendingValue = pendingValue
+        model.recording = state
+        announce(state.spokenNote, in: panel)
     }
 
     private func recordingShortcut(_ model: PopupFilterModel) -> Shortcut? {
@@ -748,7 +761,7 @@ final class PopupController {
 
     /// Every key press while a row records lands here and is swallowed.
     private func handleRecordingKey(_ event: NSEvent) {
-        guard let model = filterModel, var state = model.recording,
+        guard let model = filterModel, let state = model.recording,
               let shortcut = recordingShortcut(model) else {
             filterModel?.recording = nil
             return
@@ -765,18 +778,12 @@ final class PopupController {
                 model.recording = nil
             }
         case .invalid:
-            state.note = .needsModifier
-            state.pendingValue = nil
-            model.recording = state
+            showNote(.needsModifier)
         case .unsupportedKey:
-            state.note = .unsupportedKey
-            state.pendingValue = nil
-            model.recording = state
+            showNote(.unsupportedKey)
         case .record(let value):
             guard let display = SystemShortcutsProvider.formatUserKeyEquivalent(value) else {
-                state.note = .unsupportedKey
-                state.pendingValue = nil
-                model.recording = state
+                showNote(.unsupportedKey)
                 return
             }
             if display == shortcut.keys {
@@ -784,9 +791,7 @@ final class PopupController {
                 return
             }
             if state.pendingValue != value, let other = conflict(for: display, excluding: shortcut, in: model) {
-                state.note = .conflict(keys: display, title: other.title)
-                state.pendingValue = value
-                model.recording = state
+                showNote(.conflict(keys: display, title: other.title), pendingValue: value)
                 return
             }
             save(value, for: shortcut)
@@ -805,11 +810,7 @@ final class PopupController {
         guard let model = filterModel, let bundleID = model.app.bundleIdentifier,
               let pid = model.app.pid, let key = UserKeyEquivalent.menuPathKey(for: shortcut) else { return }
         guard UserKeyEquivalentStore.set(value, for: key, bundleID: bundleID, pid: pid) else {
-            if var state = model.recording {
-                state.note = .failed
-                state.pendingValue = nil
-                model.recording = state
-            }
+            showNote(.failed)
             return
         }
         if let value, let newKeys = SystemShortcutsProvider.formatUserKeyEquivalent(value) {
@@ -837,6 +838,7 @@ final class PopupController {
             checkingActivationForGeneration = nil
             guard enabled else {
                 model.unavailableShortcutID = shortcut.id
+                announce(shortcut.title + ". " + String(localized: "Not available right now"), in: panel)
                 unavailableNotice?.cancel()
                 unavailableNotice = Task {
                     try? await Task.sleep(for: .seconds(2))

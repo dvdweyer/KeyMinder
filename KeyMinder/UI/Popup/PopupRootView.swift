@@ -493,7 +493,7 @@ private struct FilterableShortcutsView: View {
         }
         .onChange(of: model.lastHidden) { _, hidden in
             guard let hidden else { return }
-            AccessibilityNotification.Announcement(HiddenNoticeView.message(for: hidden)).post()
+            announce(HiddenNoticeView.message(for: hidden))
         }
         // Auto-focus the field so the user can type immediately. Deferred to the
         // next runloop iteration so the panel is key before focus is requested.
@@ -959,7 +959,7 @@ struct ShortcutRow: View {
             }
             .frame(width: Theme.keyColumnWidth * scale, alignment: .trailing)
             if let recording {
-                recordingNote(recording.note)
+                recordingNote(recording)
                     .font(.system(size: 11 * scale))
                     .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.orange)
                     .lineLimit(1)
@@ -1035,6 +1035,7 @@ struct ShortcutRow: View {
         // announcing the raw glyph string "⇧⌘N" and the title separately.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(shortcutAccessibilityLabel(shortcut, conflictHelp: conflictHelp))
+        .accessibilityValue(recording?.spokenNote ?? "")
         .accessibilityAddTraits(clickable ? .isButton : [])
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityHint(isUnavailable ? Text("Not available right now") : Text(""))
@@ -1052,35 +1053,23 @@ struct ShortcutRow: View {
             }
             if let nativeEditor {
                 Button(shortcut.keys.isEmpty ? "Set Shortcut…" : "Change Shortcut…") { nativeEditor.record(shortcut) }
+                if nativeEditor.isCustomized(shortcut) {
+                    Button("Restore Default Shortcut") { nativeEditor.restoreDefault(shortcut) }
+                }
             }
         }
-    }
-
-    private func prompt(_ text: LocalizedStringKey) -> some View {
-        ViewThatFits(in: .horizontal) {
-            Text(text)
-            Text("Press the shortcut…")
-        }
-        .help(Text(text))
     }
 
     @ViewBuilder
-    private func recordingNote(_ note: ShortcutRecording.Note) -> some View {
-        switch note {
-        case .prompt:
-            if nativeEditor?.isCustomized(shortcut) == true {
-                prompt("Type the new shortcut · ⌫ restores the default")
-            } else {
-                prompt("Type the new shortcut · Esc cancels")
+    private func recordingNote(_ recording: ShortcutRecording) -> some View {
+        if recording.note == .prompt {
+            ViewThatFits(in: .horizontal) {
+                Text(recording.noteText)
+                Text("Press the shortcut…")
             }
-        case .needsModifier:
-            Text("Use ⌘, ⌃ or ⌥ with the key")
-        case .unsupportedKey:
-            Text("This key can’t be used in an app shortcut")
-        case .conflict(let keys, let title):
-            Text("\(keys) is used by “\(title)” · press again to use it")
-        case .failed:
-            Text("The shortcut couldn’t be saved")
+            .help(recording.noteText)
+        } else {
+            Text(recording.noteText)
         }
     }
 }
@@ -1154,13 +1143,6 @@ func keysText(_ keys: String) -> Text {
         return text + Text(verbatim: String(ch))
     }
     return text + Text(verbatim: "\u{2069}")
-}
-
-// MARK: - VoiceOver key-string helper
-
-func shortcutAccessibilityLabel(_ shortcut: Shortcut, conflictHelp: String?) -> String {
-    let parts = [shortcut.title, spokenKeys(shortcut.keys), conflictHelp ?? ""]
-    return parts.filter { !$0.isEmpty }.joined(separator: ", ")
 }
 
 // MARK: - TipBannerView

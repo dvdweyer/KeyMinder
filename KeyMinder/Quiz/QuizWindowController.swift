@@ -49,6 +49,7 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
         NSApp.activate()
         current?.window?.makeKeyAndOrderFront(nil)
         current?.window?.orderFrontRegardless()
+        current?.announcePhase(of: model)
     }
 
     private init(model: QuizModel) {
@@ -65,7 +66,10 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
         super.init(window: window)
         window.delegate = self
         let hostingView = QuizHostingView(rootView:
-            QuizView(model: model, onDone: { [weak self] in self?.close() })
+            QuizView(model: model, onDone: { [weak self] in self?.close() },
+                     onAnnounce: { [weak self, weak model] in
+                         if let model { self?.announcePhase(of: model) }
+                     })
         )
         hostingView.onAnswerKeyEquivalent = { [weak self, weak model] event in
             // Any answer, not just the right one: a wrong ⌘Q must not quit KeyMinder.
@@ -79,6 +83,11 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    /// The next question has a lower priority, so that it doesn't cut off the result.
+    private func announcePhase(of model: QuizModel) {
+        announce(model.announcement, in: window, priority: model.phase == .asking ? .medium : .high)
+    }
 
     private func handle(event: NSEvent, model: QuizModel) -> NSEvent? {
         if event.keyCode == 53 { close(); return nil }  // Escape

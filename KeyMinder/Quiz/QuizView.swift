@@ -54,6 +54,25 @@ final class QuizModel {
         return answered - score
     }
 
+    /// What VoiceOver should say about the current phase: the question, the result or the score.
+    var announcement: String {
+        switch phase {
+        case .asking:
+            guard let current else { return "" }
+            return current.title + ", " + String(localized: "in \(current.menuTitle)")
+        case .correct:
+            return correctAnswer
+        case .wrong(let pressed):
+            return String(localized: "You pressed \(spokenKeys(pressed))") + ". " + correctAnswer
+        case .done:
+            return spokenText(String(localized: "\(score) correct · \(wrongCount) wrong"))
+        }
+    }
+
+    private var correctAnswer: String {
+        String(localized: "Correct: \(spokenKeys(current?.keys ?? ""))")
+    }
+
     init(sections: [MenuSection], appName: String, appIcon: NSImage?, bundleID: String?) {
         self.appName = appName
         self.appIcon = appIcon
@@ -123,6 +142,7 @@ final class QuizModel {
 struct QuizView: View {
     var model: QuizModel
     var onDone: () -> Void
+    var onAnnounce: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -135,6 +155,7 @@ struct QuizView: View {
             }
         }
         .frame(width: 480, height: 360)
+        .onChange(of: model.announcement) { onAnnounce() }
     }
 }
 

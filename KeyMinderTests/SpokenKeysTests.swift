@@ -137,4 +137,15 @@ final class SpokenKeysTests: XCTestCase {
     func testDigit() {
         XCTAssertEqual(englishSpokenKeys("⌘1"), "Command 1")
     }
+
+    // MARK: - Row label
+
+    func testRowLabelSaysDeactivated() {
+        let active = Shortcut(title: "Mission Control", keys: "⌃↑", isDisabled: false)
+        let deactivated = Shortcut(title: "Mission Control", keys: "⌃↑", isDisabled: true)
+        XCTAssertEqual(shortcutAccessibilityLabel(active, conflictHelp: "Also: Copy"),
+                       "Mission Control, Control Up Arrow, Also: Copy")
+        XCTAssertEqual(shortcutAccessibilityLabel(deactivated, conflictHelp: nil),
+                       "Mission Control, Control Up Arrow, deactivated")
+    }
 }

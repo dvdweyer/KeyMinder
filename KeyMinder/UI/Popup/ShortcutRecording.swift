@@ -13,11 +13,34 @@ struct ShortcutRecording: Equatable {
     }
 
     let shortcutID: UUID
+    /// The app already has its own entry for this command, so ⌫ restores the default.
+    var isCustomized = false
     /// Modifier glyphs held right now, shown in the key column.
     var preview: String = ""
     var note: Note = .prompt
     /// The value a conflict warning is waiting to have confirmed.
     var pendingValue: String? = nil
+
+    var noteText: String { text(keys: { $0 }) }
+
+    /// `noteText` for VoiceOver, with key names in place of glyphs.
+    var spokenNote: String { spokenText(text(keys: { spokenKeys($0) })) }
+
+    private func text(keys format: (String) -> String) -> String {
+        switch note {
+        case .prompt:
+            isCustomized ? String(localized: "Type the new shortcut · ⌫ restores the default")
+                : String(localized: "Type the new shortcut · Esc cancels")
+        case .needsModifier:
+            String(localized: "Use ⌘, ⌃ or ⌥ with the key")
+        case .unsupportedKey:
+            String(localized: "This key can’t be used in an app shortcut")
+        case .conflict(let keys, let title):
+            String(localized: "\(format(keys)) is used by “\(title)” · press again to use it")
+        case .failed:
+            String(localized: "The shortcut couldn’t be saved")
+        }
+    }
 }
 
 /// Native shortcut editing for the app shown in the popup. `nil` on the views when

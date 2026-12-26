@@ -129,4 +129,20 @@ final class QuizModelTests: XCTestCase {
         XCTAssertEqual(model.score, 0)
         XCTAssertEqual(model.total, 2)
     }
+
+    // MARK: - Announcements
+
+    func testAnnouncement_followsThePhases() {
+        let model = QuizModel(sections: [makeSection("Edit", shortcuts: [makeShortcut(title: "Copy", keys: "⌘C")])],
+                              appName: "TestApp", appIcon: nil, bundleID: nil)
+        XCTAssertEqual(model.announcement, "Copy, in Edit")
+        model.checkAnswer("⇧⌘C")
+        XCTAssertEqual(model.announcement, "You pressed Shift Command C. Correct: Command C")
+        model.advance()
+        XCTAssertEqual(model.announcement, "0 correct. 1 wrong")
+
+        model.restart()
+        model.checkAnswer("⌘C")
+        XCTAssertEqual(model.announcement, "Correct: Command C")
+    }
 }

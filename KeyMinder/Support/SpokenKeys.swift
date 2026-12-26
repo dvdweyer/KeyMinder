@@ -1,23 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
+private let spokenKeyNames: [Character: String] = [
+    // Modifiers
+    "⌘": "Command", "⇧": "Shift", "⌥": "Option", "⌃": "Control", "🌐": "Globe",
+    "🎤": "Dictation",
+    // Special keys
+    "↩": "Return",    "⎋": "Escape", "⌫": "Delete",     "⇥": "Tab",
+    "↑": "Up Arrow",  "↓": "Down Arrow",
+    "←": "Left Arrow", "→": "Right Arrow",
+    "⌦": "Forward Delete", "⌅": "Keypad Enter", "⇞": "Page Up", "⇟": "Page Down",
+    "↖": "Home", "↘": "End", "⌧": "Clear", "⇪": "Caps Lock", "⇤": "Back Tab",
+]
+
+/// What VoiceOver says for a popup row, so that it speaks "New, Shift Command N"
+/// instead of the raw glyphs.
+func shortcutAccessibilityLabel(_ shortcut: Shortcut, conflictHelp: String?) -> String {
+    let state = shortcut.isDisabled ? String(localized: "deactivated") : ""
+    let parts = [shortcut.title, spokenKeys(shortcut.keys), state, conflictHelp ?? ""]
+    return parts.filter { !$0.isEmpty }.joined(separator: ", ")
+}
+
+/// Makes a visible sentence speakable: key glyphs become names, " · " a sentence break.
+func spokenText(
+    _ text: String,
+    localize: (String) -> String = { String(localized: String.LocalizationValue($0)) }
+) -> String {
+    text.replacingOccurrences(of: " · ", with: ". ")
+        .reduce(into: "") { $0 += spokenKeyNames[$1].map(localize) ?? String($1) }
+}
+
 /// Turns shortcut glyphs into localized key names for VoiceOver.
 func spokenKeys(
     _ keys: String,
     localize: (String) -> String = { String(localized: String.LocalizationValue($0)) }
 ) -> String {
-    let map: [Character: String] = [
-        // Modifiers
-        "⌘": "Command", "⇧": "Shift", "⌥": "Option", "⌃": "Control", "🌐": "Globe",
-        "🎤": "Dictation",
-        // Special keys
-        "↩": "Return",    "⎋": "Escape", "⌫": "Delete",     "⇥": "Tab",
-        "↑": "Up Arrow",  "↓": "Down Arrow",
-        "←": "Left Arrow", "→": "Right Arrow",
-        "⌦": "Forward Delete", "⌅": "Keypad Enter", "⇞": "Page Up", "⇟": "Page Down",
-        "↖": "Home", "↘": "End", "⌧": "Clear", "⇪": "Caps Lock", "⇤": "Back Tab",
-    ]
-
     var tokens: [String] = []
     var remaining = keys[...]
 
@@ -31,7 +48,7 @@ func spokenKeys(
         }
         remaining = remaining.dropFirst()
 
-        if let spoken = map[ch] {
+        if let spoken = spokenKeyNames[ch] {
             tokens.append(localize(spoken))
         } else if ch == "F", remaining.first?.isNumber == true {
             // Fn key: "F" + one or two digit characters → keep as unit.
