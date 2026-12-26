@@ -524,7 +524,7 @@
   "downloadUrl": "https://keyminder.app/KeyMinder_1.1.dmg",
   "softwareVersion": "1.1",
   "datePublished": "2026-05-25",
-  "dateModified": "2026-12-22",
+  "dateModified": "2026-12-26",
   "featureList": "Show keyboard shortcuts for any macOS app, Grouped by menu, Search by command name, Filter by modifier key, Click to run command, Pin favourite shortcuts, Double-tap trigger, System shortcuts, Export shortcuts as Markdown, Free and open source",
   "screenshot": [
     {
@@ -665,7 +665,25 @@ brew reinstall keyminder</code>
   <div class="section">
     <h2 data-de="Neuigkeiten">What's new</h2>
     <!-- dev:changelog 1 -->
-<section class="dev-release"><h3>1.1 <span class="dev-title">macOS 27.3 onboarding and editing shortcuts in the popup</span> <span class="dev-date">2026-12-22</span></h3>
+<section class="dev-release"><h3>1.1 <span class="dev-title">macOS 27.3 onboarding and editing shortcuts in the popup</span> <span class="dev-date">2026-12-26</span></h3>
+<h4>New since build 745</h4>
+<ul>
+<li>← and → move the selection to the neighbouring column of the popup. While you edit the filter text, they still move the cursor.</li>
+<li>Space opens a list of actions for the selected command: run, favourite, copy, hide, change the shortcut, export and settings. It replaces the keys F, E and S, so that letters always go into the filter.</li>
+<li>Two new tips explain Return with the arrow keys, and Space with the right-click menu.</li>
+<li>While you record a shortcut in the popup, the instructions and warnings have a line of their own and are no longer cut off. The row keeps showing the command’s name.</li>
+<li>Notes, badges and quiz results are easier to read in Light Mode: the text uses the normal colour, and orange, green or red only marks it. Keys in the popup are darkened or lightened when the accent colour, such as yellow, would make them hard to read.</li>
+<li>VoiceOver speaks the notes while you record a shortcut, unavailable commands, and the questions and results in Quiz Mode. It says when a system shortcut is deactivated, and “Restore Default Shortcut” is among a command’s actions.</li>
+<li>Hiding a command in the popup hides only that command. Before, it also switched on the built-in rules for Minimize, Fill, Center and Move &amp; Resize. A notice confirms it, with Undo and a way to your ignored commands.</li>
+<li>Importing settings or receiving them through iCloud no longer turns ignore-list settings you never touched into “off” on your other Macs. A backup without an ignore list restores the default rules, and the defaults no longer replace imported ones.</li>
+<li>A favourite stays a favourite when you change its shortcut in the popup, and when you restore the default.</li>
+<li>While you type a filter, an outline marks the command that Return will run.</li>
+<li>App shortcuts with Return or Tab, such as ⌘↩ or ⌃⇥, work while the popup is open. Before, they ran the first match or moved the selection.</li>
+<li>With “Always show favourites” on, Return runs only a command that matches the filter, no longer a pinned one that doesn’t. The match count and the “No matching shortcuts” message leave such favourites out too.</li>
+<li>Shortcut editing refuses an app whose preferences file is a link, so an app can’t use KeyMinder’s Full Disk Access to get a copy of protected settings.</li>
+<li>A changed shortcut is read back after saving, and the popup says so if it wasn’t kept.</li>
+<li>Shortcuts saved in the wrong place by the first builds of 1.1 are moved once per app, and only valid ones. Shortcuts you have removed since don’t come back.</li>
+</ul>
 <h4>New since build 655</h4>
 <ul>
 <li>Invalid or unsupported settings backups are rejected before they can change your current settings.</li>

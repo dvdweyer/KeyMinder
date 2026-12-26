@@ -5,6 +5,11 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 ## [Unreleased]
 
 - Sparkle, the updater, is now version 2.11.1, which includes security fixes. It refuses updates that come as installer packages, which KeyMinder doesn’t use.
+
+## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-26)
+
+### New since build 745
+
 - ← and → move the selection to the neighbouring column of the popup. While you edit the filter text, they still move the cursor.
 - Space opens a list of actions for the selected command: run, favourite, copy, hide, change the shortcut, export and settings. It replaces the keys F, E and S, so that letters always go into the filter.
 - Two new tips explain Return with the arrow keys, and Space with the right-click menu.
@@ -20,8 +25,6 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 - Shortcut editing refuses an app whose preferences file is a link, so an app can’t use KeyMinder’s Full Disk Access to get a copy of protected settings.
 - A changed shortcut is read back after saving, and the popup says so if it wasn’t kept.
 - Shortcuts saved in the wrong place by the first builds of 1.1 are moved once per app, and only valid ones. Shortcuts you have removed since don’t come back.
-
-## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)
 
 ### New since build 655
 
