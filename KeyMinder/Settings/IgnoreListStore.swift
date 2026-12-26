@@ -6,21 +6,26 @@ import SwiftUI
 final class IgnoreListStore {
     static let shared = IgnoreListStore()
 
-    private static let defaultsKey       = "ignoreList"
-    private static let didSeedKey        = "didSeedIgnoreList"
-    private static let didSeedMenusKey   = "didSeedIgnoredMenus"
+    private static let defaultsKey          = "ignoreList"
+    private static let enabledKey           = "ignoreListEnabled"
+    private static let showWhenFilteringKey = "ignoreListShowWhenFiltering"
+
+    private let defaults: UserDefaults
+    /// Loading must not write: a setting that was never set would become an explicit
+    /// `false`, which `SettingsSync` uploads as a new edit.
+    @ObservationIgnored private var isLoading = false
 
     var isEnabled: Bool = false {
-        didSet { UserDefaults.standard.set(isEnabled, forKey: "ignoreListEnabled") }
+        didSet { if !isLoading { defaults.set(isEnabled, forKey: Self.enabledKey) } }
     }
     var showWhenFiltering: Bool = false {
-        didSet { UserDefaults.standard.set(showWhenFiltering, forKey: "ignoreListShowWhenFiltering") }
+        didSet { if !isLoading { defaults.set(showWhenFiltering, forKey: Self.showWhenFilteringKey) } }
     }
-    var globalTitles: [String]
-    var perApp: [String: [String]]
-    var appDisplayNames: [String: String]
-    var ignoredApps: [String: String]   // bundleID → displayName
-    var ignoredMenuTitles: [String]     // top-level menu names to skip entirely
+    var globalTitles: [String] = []
+    var perApp: [String: [String]] = [:]
+    var appDisplayNames: [String: String] = [:]
+    var ignoredApps: [String: String] = [:]   // bundleID → displayName
+    var ignoredMenuTitles: [String] = []      // top-level menu names to skip entirely
 
     var sortedAppIDs: [String] {
         perApp.keys.sorted { (appDisplayNames[$0] ?? $0) < (appDisplayNames[$1] ?? $1) }
@@ -30,42 +35,9 @@ final class IgnoreListStore {
         ignoredApps.keys.sorted { (ignoredApps[$0] ?? $0) < (ignoredApps[$1] ?? $1) }
     }
 
-    private init() {
-        isEnabled        = UserDefaults.standard.bool(forKey: "ignoreListEnabled")
-        showWhenFiltering = UserDefaults.standard.bool(forKey: "ignoreListShowWhenFiltering")
-
-        if let data = UserDefaults.standard.data(forKey: Self.defaultsKey),
-           let stored = try? JSONDecoder().decode(IgnoreData.self, from: data) {
-            globalTitles      = stored.globalTitles
-            perApp            = stored.perApp
-            appDisplayNames   = stored.appDisplayNames
-            ignoredApps       = stored.ignoredApps
-            ignoredMenuTitles = stored.ignoredMenuTitles
-        } else {
-            globalTitles      = []
-            perApp            = [:]
-            appDisplayNames   = [:]
-            ignoredApps       = [:]
-            ignoredMenuTitles = []
-        }
-
-        if !UserDefaults.standard.bool(forKey: Self.didSeedKey) {
-            // macOS window-management titles are localized per system language, and
-            // en-US ("Minimize"/"Center") and en-GB ("Minimise"/"Centre") spell these
-            // differently — LIKE[cd] matching doesn't equate the two, so both spellings
-            // are seeded to avoid one dead rule on every English variant. This is
-            // English-only by design; other locales simply get no default
-            // window-management rules (users can add their own).
-            globalTitles = ["Minimize", "Minimise", "Fill", "Center", "Centre", "Move & Resize"]
-            UserDefaults.standard.set(true, forKey: Self.didSeedKey)
-            save()
-        }
-
-        if !UserDefaults.standard.bool(forKey: Self.didSeedMenusKey) {
-            ignoredMenuTitles = ["Apple"]
-            UserDefaults.standard.set(true, forKey: Self.didSeedMenusKey)
-            save()
-        }
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        reload()
     }
 
     /// Returns the patterns (exact titles or `*`/`?` wildcard globs) to suppress
@@ -163,17 +135,21 @@ final class IgnoreListStore {
         save()
     }
 
+    /// Reads the stored settings without writing any. Without a readable list, the
+    /// default rules apply; they are stored with the user's first edit.
     func reload() {
-        isEnabled = UserDefaults.standard.bool(forKey: "ignoreListEnabled")
-        showWhenFiltering = UserDefaults.standard.bool(forKey: "ignoreListShowWhenFiltering")
-        if let data = UserDefaults.standard.data(forKey: Self.defaultsKey),
-           let stored = try? JSONDecoder().decode(IgnoreData.self, from: data) {
-            globalTitles     = stored.globalTitles
-            perApp           = stored.perApp
-            appDisplayNames  = stored.appDisplayNames
-            ignoredApps      = stored.ignoredApps
-            ignoredMenuTitles = stored.ignoredMenuTitles
-        }
+        isLoading = true
+        defer { isLoading = false }
+        isEnabled = defaults.bool(forKey: Self.enabledKey)
+        showWhenFiltering = defaults.bool(forKey: Self.showWhenFilteringKey)
+
+        let stored = defaults.data(forKey: Self.defaultsKey)
+            .flatMap { try? JSONDecoder().decode(IgnoreData.self, from: $0) } ?? .initial
+        globalTitles      = stored.globalTitles
+        perApp            = stored.perApp
+        appDisplayNames   = stored.appDisplayNames
+        ignoredApps       = stored.ignoredApps
+        ignoredMenuTitles = stored.ignoredMenuTitles
     }
 
     private func save() {
@@ -185,14 +161,29 @@ final class IgnoreListStore {
             ignoredMenuTitles: ignoredMenuTitles
         )
         if let encoded = try? JSONEncoder().encode(data) {
-            UserDefaults.standard.set(encoded, forKey: Self.defaultsKey)
+            defaults.set(encoded, forKey: Self.defaultsKey)
         } else {
-            UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
+            defaults.removeObject(forKey: Self.defaultsKey)
         }
     }
 }
 
 struct IgnoreData: Codable {
+    static let defaultMenuTitles = ["Apple"]
+
+    /// The rules before the user has made any.
+    ///
+    /// macOS window-management titles are localized per system language, and
+    /// en-US ("Minimize"/"Center") and en-GB ("Minimise"/"Centre") spell these
+    /// differently — LIKE[cd] matching doesn't equate the two, so both spellings
+    /// are included to avoid one dead rule on every English variant. This is
+    /// English-only by design; other locales simply get no default
+    /// window-management rules (users can add their own).
+    static let initial = IgnoreData(
+        globalTitles: ["Minimize", "Minimise", "Fill", "Center", "Centre", "Move & Resize"],
+        perApp: [:], appDisplayNames: [:], ignoredMenuTitles: defaultMenuTitles
+    )
+
     var globalTitles: [String]
     var perApp: [String: [String]]
     var appDisplayNames: [String: String]
@@ -210,13 +201,14 @@ struct IgnoreData: Codable {
     }
 
     // Custom decoder so that JSON written before `ignoredMenuTitles`/`ignoredApps`
-    // were added decodes gracefully instead of throwing.
+    // were added decodes gracefully instead of throwing. A list from before ignored
+    // menus existed gets the default ones; an emptied one is stored as `[]`.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         globalTitles      = try c.decode([String].self,            forKey: .globalTitles)
         perApp            = try c.decode([String: [String]].self,  forKey: .perApp)
         appDisplayNames   = try c.decode([String: String].self,    forKey: .appDisplayNames)
         ignoredApps       = try c.decodeIfPresent([String: String].self, forKey: .ignoredApps) ?? [:]
-        ignoredMenuTitles = try c.decodeIfPresent([String].self,   forKey: .ignoredMenuTitles) ?? []
+        ignoredMenuTitles = try c.decodeIfPresent([String].self,   forKey: .ignoredMenuTitles) ?? Self.defaultMenuTitles
     }
 }

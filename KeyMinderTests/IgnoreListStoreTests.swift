@@ -59,4 +59,99 @@ final class IgnoreListStoreTests: XCTestCase {
     func testEmptyTitleNoMatch() {
         XCTAssertFalse(IgnoreListStore.isIgnored(title: "", patterns: ["Minimize"]))
     }
+
+    // MARK: Loading
+
+    private let keys = ["ignoreList", "ignoreListEnabled", "ignoreListShowWhenFiltering"]
+
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
+        let suite = "IgnoreListStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try body(defaults)
+    }
+
+    private func stored(in defaults: UserDefaults) throws -> IgnoreData {
+        try JSONDecoder().decode(IgnoreData.self, from: XCTUnwrap(defaults.data(forKey: "ignoreList")))
+    }
+
+    @MainActor
+    func testFreshStartUsesDefaultRulesWithoutWriting() throws {
+        try withDefaults { defaults in
+            let store = IgnoreListStore(defaults: defaults)
+            store.reload()
+            XCTAssertEqual(store.globalTitles, IgnoreData.initial.globalTitles)
+            XCTAssertEqual(store.ignoredMenuTitles, ["Apple"])
+            XCTAssertFalse(store.isEnabled)
+            for key in keys { XCTAssertNil(defaults.object(forKey: key), key) }
+        }
+    }
+
+    @MainActor
+    func testEditsAreStoredTogetherWithTheDefaultRules() throws {
+        try withDefaults { defaults in
+            let store = IgnoreListStore(defaults: defaults)
+            store.isEnabled = true
+            store.addGlobal("Zoom")
+            store.removeIgnoredMenu(at: [0])
+
+            XCTAssertTrue(defaults.bool(forKey: "ignoreListEnabled"))
+            XCTAssertNil(defaults.object(forKey: "ignoreListShowWhenFiltering"))
+            let relaunched = IgnoreListStore(defaults: defaults)
+            XCTAssertTrue(relaunched.isEnabled)
+            XCTAssertEqual(relaunched.globalTitles, IgnoreData.initial.globalTitles + ["Zoom"])
+            XCTAssertEqual(relaunched.ignoredMenuTitles, [])
+        }
+    }
+
+    @MainActor
+    func testStoredListIsKeptOnFirstUse() throws {
+        try withDefaults { defaults in
+            let imported = IgnoreData(globalTitles: ["Zoom"], perApp: ["a.b": ["Copy"]],
+                                      appDisplayNames: ["a.b": "B"], ignoredMenuTitles: ["Help"])
+            let data = try JSONEncoder().encode(imported)
+            defaults.set(data, forKey: "ignoreList")
+
+            let store = IgnoreListStore(defaults: defaults)
+            XCTAssertEqual(store.globalTitles, ["Zoom"])
+            XCTAssertEqual(store.perApp, ["a.b": ["Copy"]])
+            XCTAssertEqual(store.ignoredMenuTitles, ["Help"])
+            XCTAssertEqual(defaults.data(forKey: "ignoreList"), data)
+        }
+    }
+
+    @MainActor
+    func testListFromBeforeIgnoredMenusGetsAppleUntilItIsRemoved() throws {
+        try withDefaults { defaults in
+            defaults.set(Data(#"{"globalTitles":["Zoom"],"perApp":{},"appDisplayNames":{}}"#.utf8), forKey: "ignoreList")
+            let store = IgnoreListStore(defaults: defaults)
+            XCTAssertEqual(store.globalTitles, ["Zoom"])
+            XCTAssertEqual(store.ignoredMenuTitles, ["Apple"])
+
+            store.removeIgnoredMenu(at: [0])
+            store.reload()
+            XCTAssertEqual(store.ignoredMenuTitles, [])
+        }
+    }
+
+    @MainActor
+    func testReloadWithoutReadableListDropsTheOldOne() throws {
+        try withDefaults { defaults in
+            let store = IgnoreListStore(defaults: defaults)
+            store.addGlobal("Old")
+            store.addIgnoredApp(bundleID: "a.b", displayName: "B")
+
+            defaults.removeObject(forKey: "ignoreList")
+            store.reload()
+            XCTAssertEqual(store.globalTitles, IgnoreData.initial.globalTitles)
+            XCTAssertEqual(store.ignoredApps, [:])
+
+            store.addIgnoredApp(bundleID: "c.d", displayName: "D")
+            XCTAssertEqual(try stored(in: defaults).ignoredApps, ["c.d": "D"])
+
+            defaults.set(Data("broken".utf8), forKey: "ignoreList")
+            store.reload()
+            XCTAssertEqual(store.ignoredApps, [:])
+        }
+    }
 }
