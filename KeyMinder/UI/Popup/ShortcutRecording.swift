@@ -21,6 +21,9 @@ struct ShortcutRecording: Equatable {
     /// The value a conflict warning is waiting to have confirmed.
     var pendingValue: String? = nil
 
+    /// The last key press didn't record anything yet; the note says why.
+    var needsAttention: Bool { note != .prompt }
+
     var noteText: String { text(keys: { $0 }) }
 
     /// `noteText` for VoiceOver, with key names in place of glyphs.

@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- While you record a shortcut in the popup, the instructions and warnings have a line of their own and are no longer cut off. The row keeps showing the command’s name.
 - Notes, badges and quiz results are easier to read in Light Mode: the text uses the normal colour, and orange, green or red only marks it. Keys in the popup are darkened or lightened when the accent colour, such as yellow, would make them hard to read.
 - VoiceOver speaks the notes while you record a shortcut, unavailable commands, and the questions and results in Quiz Mode. It says when a system shortcut is deactivated, and “Restore Default Shortcut” is among a command’s actions.
 - Hiding a command in the popup hides only that command. Before, it also switched on the built-in rules for Minimize, Fill, Center and Move & Resize. A notice confirms it, with Undo and a way to your ignored commands.

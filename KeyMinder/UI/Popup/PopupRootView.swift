@@ -484,7 +484,9 @@ private struct FilterableShortcutsView: View {
             }
             contentView
             // Below the grid, so the rows above keep their place.
-            if let hidden = model.lastHidden {
+            if let recording = model.recording {
+                RecordingNoteView(recording: recording)
+            } else if let hidden = model.lastHidden {
                 HiddenNoticeView(hidden: hidden,
                                  onUndo: { withAnimation { model.undoHide() } },
                                  onManage: onManageHidden,
@@ -556,6 +558,11 @@ private struct FilterableShortcutsView: View {
                     .onChange(of: model.returnTarget?.id) { _, id in
                         // Without an anchor this scrolls only when the row is out of sight.
                         if let id { proxy.scrollTo(id) }
+                    }
+                    .onChange(of: model.recording?.noteText) { _, note in
+                        guard note != nil else { return }
+                        // After the note has taken its space from the grid, which can cover the row.
+                        Task { if let id = model.recording?.shortcutID { proxy.scrollTo(id) } }
                     }
             }
         } else {
@@ -930,7 +937,7 @@ struct ShortcutRow: View {
     }
     /// Orange marks a note that needs attention; its text stays in the normal colour.
     private var recordingBorder: Color {
-        recording.map { $0.note == .prompt } ?? true ? ThemeSettings.shared.keyAccent : .orange
+        recording?.needsAttention == true ? .orange : ThemeSettings.shared.keyAccent
     }
     private var canFavourite: Bool { !dimmed && !appID.isEmpty }
 
@@ -962,13 +969,7 @@ struct ShortcutRow: View {
                     .foregroundStyle(dimmed ? Theme.fadedText : ThemeSettings.shared.keyAccentText)
             }
             .frame(width: Theme.keyColumnWidth * scale, alignment: .trailing)
-            if let recording {
-                recordingNote(recording)
-                    .font(.system(size: 11 * scale))
-                    .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.primary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            } else if isUnavailable {
+            if isUnavailable && recording == nil {
                 Text("Not available right now")
                     .font(.system(size: 11 * scale))
                     .foregroundStyle(.secondary)
@@ -1061,19 +1062,6 @@ struct ShortcutRow: View {
                     Button("Restore Default Shortcut") { nativeEditor.restoreDefault(shortcut) }
                 }
             }
-        }
-    }
-
-    @ViewBuilder
-    private func recordingNote(_ recording: ShortcutRecording) -> some View {
-        if recording.note == .prompt {
-            ViewThatFits(in: .horizontal) {
-                Text(recording.noteText)
-                Text("Press the shortcut…")
-            }
-            .help(recording.noteText)
-        } else {
-            Text(recording.noteText)
         }
     }
 }
@@ -1188,6 +1176,35 @@ private struct TipBannerView: View {
                 )
         )
         .transition(.opacity.animation(.easeOut(duration: 0.15)))
+    }
+}
+
+// MARK: - RecordingNoteView
+
+/// What to press, or what was wrong with the last key press, while a row records a shortcut.
+/// Has the full popup width, because the notes don't fit into a row.
+private struct RecordingNoteView: View {
+    @Environment(\.popupTextScale) private var scale
+    let recording: ShortcutRecording
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: recording.needsAttention ? "exclamationmark.triangle.fill" : "keyboard")
+                .foregroundStyle(recording.needsAttention ? Color.orange : Color.secondary)
+                .accessibilityHidden(true)
+            Text(recording.noteText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(recording.spokenNote)
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 11 * scale))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(Theme.sectionHeaderFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(Color.orange.opacity(recording.needsAttention ? 0.45 : 0), lineWidth: 1)
+        )
     }
 }
 
