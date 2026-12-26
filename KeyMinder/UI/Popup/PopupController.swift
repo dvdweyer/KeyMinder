@@ -11,6 +11,8 @@ final class PopupController {
     var onGrant: () -> Void = {}
     /// Called when the onboarding "Open Settings" button is pressed.
     var onOpenSettings: () -> Void = {}
+    /// Called when "Manage…" is pressed after hiding a command.
+    var onManageHidden: () -> Void = {}
     /// Called when the onboarding "Show me how" button (macOS 27.3+) is pressed.
     var onShowGuide: () -> Void = {}
     /// Called when a shortcut edit or ignore rule invalidates cached menus.
@@ -427,6 +429,7 @@ final class PopupController {
             scrolls: scrolls,
             onGrant: { [weak self] in self?.onGrant() },
             onOpenSettings: { [weak self] in self?.onOpenSettings() },
+            onManageHidden: { [weak self] in self?.onManageHidden() },
             onShowGuide: { [weak self] in self?.onShowGuide() },
             onActivate: { [weak self] shortcut in self?.activate(shortcut) },
             onCustomize: customizeHandler(for: model),

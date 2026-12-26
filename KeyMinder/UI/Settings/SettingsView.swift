@@ -6,7 +6,7 @@ import os
 
 private let settingsWidth: CGFloat = 490
 
-private enum SettingsTab: String, CaseIterable {
+enum SettingsTab: String, CaseIterable {
     case general, popup, shortcuts, ignored, advanced
 
     var identifier: NSToolbarItem.Identifier { .init(rawValue) }
@@ -32,7 +32,7 @@ private enum SettingsTab: String, CaseIterable {
     }
 
     @MainActor @ViewBuilder
-    func body(model: SettingsModel) -> some View {
+    fileprivate func body(model: SettingsModel) -> some View {
         switch self {
         case .general: GeneralSettingsBody(model: model)
         case .popup: PopupSettingsBody(model: model)
@@ -59,9 +59,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTo
     /// Set by AppDelegate, which owns the Sparkle updater.
     static var onCheckForUpdates: () -> Void = {}
 
-    static func show() {
+    /// With `tab`, switches to it; otherwise an open window stays on its tab.
+    static func show(tab: SettingsTab? = nil) {
         let isNew = instance == nil
         if isNew { instance = SettingsWindowController() }
+        if let tab, let instance, instance.selectedTab != tab {
+            instance.showTab(tab, animated: !isNew)
+        }
         NSApp.activate()
         instance?.window?.makeKeyAndOrderFront(nil)
         instance?.window?.orderFrontRegardless()

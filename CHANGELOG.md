@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Hiding a command in the popup hides only that command. Before, it also switched on the built-in rules for Minimize, Fill, Center and Move & Resize. A notice confirms it, with Undo and a way to your ignored commands.
 - Importing settings or receiving them through iCloud no longer turns ignore-list settings you never touched into “off” on your other Macs. A backup without an ignore list restores the default rules, and the defaults no longer replace imported ones.
 - A favourite stays a favourite when you change its shortcut in the popup, and when you restore the default.
 - While you type a filter, an outline marks the command that Return will run.

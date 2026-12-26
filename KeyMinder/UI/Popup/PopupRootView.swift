@@ -121,6 +121,8 @@ final class PopupFilterModel {
     /// ignore list is disabled or "show when filtering" is off.
     let hiddenPatterns: [String]
     private var newlyHiddenTitles: [String] = []
+    /// The last command hidden in this popup, until it is undone or dismissed.
+    private(set) var lastHidden: HiddenCommand?
     @ObservationIgnored var onMenuDataChanged: () -> Void = {}
 
     init(app: AppShortcuts, columns: [[MenuSection]], fitsWithoutScrolling: Bool = false, textScale: CGFloat = 1) {
@@ -160,17 +162,26 @@ final class PopupFilterModel {
     }
 
     func hideCommand(_ shortcut: Shortcut, inAllApps: Bool) {
-        guard canHide(shortcut) else { return }
-        let store = IgnoreListStore.shared
-        if inAllApps {
-            store.addGlobal(shortcut.title)
-        } else if let id = app.bundleIdentifier {
-            store.addRule(bundleID: id, displayName: app.appName, title: shortcut.title)
-        } else {
-            return
-        }
-        if !store.isEnabled { store.isEnabled = true }
-        newlyHiddenTitles.append(shortcut.title)
+        guard canHide(shortcut), inAllApps || app.bundleIdentifier != nil else { return }
+        let hidden = IgnoreListStore.shared.hide(shortcut.title,
+                                                 bundleID: inAllApps ? nil : app.bundleIdentifier,
+                                                 displayName: app.appName)
+        newlyHiddenTitles.append(hidden.title)
+        lastHidden = hidden
+        hiddenTitlesChanged()
+    }
+
+    func undoHide() {
+        guard let hidden = lastHidden else { return }
+        IgnoreListStore.shared.undo(hidden)
+        if let index = newlyHiddenTitles.lastIndex(of: hidden.title) { newlyHiddenTitles.remove(at: index) }
+        lastHidden = nil
+        hiddenTitlesChanged()
+    }
+
+    func dismissHiddenNotice() { lastHidden = nil }
+
+    private func hiddenTitlesChanged() {
         selectedIndex = nil
         updateVisibleShortcuts()
         onMenuDataChanged()
@@ -380,6 +391,7 @@ struct PopupRootView: View {
     var scrolls: Bool = true
     var onGrant: () -> Void = {}
     var onOpenSettings: () -> Void = {}
+    var onManageHidden: () -> Void = {}
     var onShowGuide: () -> Void = {}
     var onActivate: (Shortcut) -> Void = { _ in }
     /// Opens the shortcut in CustomShortcuts. `nil` when CustomShortcuts isn't installed.
@@ -422,7 +434,7 @@ struct PopupRootView: View {
         if let model, !app.isEmpty {
             FilterableShortcutsView(model: model, scrolls: scrolls, onActivate: onActivate,
                                     onCustomize: onCustomize, editor: editor,
-                                    onOpenSettings: onOpenSettings)
+                                    onOpenSettings: onOpenSettings, onManageHidden: onManageHidden)
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -453,6 +465,7 @@ private struct FilterableShortcutsView: View {
     var onCustomize: ((Shortcut) -> Void)? = nil
     var editor: NativeShortcutEditor? = nil
     var onOpenSettings: () -> Void = {}
+    var onManageHidden: () -> Void = {}
     @FocusState private var searchFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copied = false
@@ -470,6 +483,17 @@ private struct FilterableShortcutsView: View {
                 }
             }
             contentView
+            // Below the grid, so the rows above keep their place.
+            if let hidden = model.lastHidden {
+                HiddenNoticeView(hidden: hidden,
+                                 onUndo: { withAnimation { model.undoHide() } },
+                                 onManage: onManageHidden,
+                                 onDismiss: { withAnimation { model.dismissHiddenNotice() } })
+            }
+        }
+        .onChange(of: model.lastHidden) { _, hidden in
+            guard let hidden else { return }
+            AccessibilityNotification.Announcement(HiddenNoticeView.message(for: hidden)).post()
         }
         // Auto-focus the field so the user can type immediately. Deferred to the
         // next runloop iteration so the panel is key before focus is requested.
@@ -1177,6 +1201,58 @@ private struct TipBannerView: View {
                         .strokeBorder(ThemeSettings.shared.keyAccent.opacity(0.2), lineWidth: 1)
                 )
         )
+        .transition(.opacity.animation(.easeOut(duration: 0.15)))
+    }
+}
+
+// MARK: - HiddenNoticeView
+
+/// Confirms a hidden command and offers the way back.
+private struct HiddenNoticeView: View {
+    let hidden: HiddenCommand
+    let onUndo: () -> Void
+    let onManage: () -> Void
+    let onDismiss: () -> Void
+
+    static func message(for hidden: HiddenCommand) -> String {
+        let message = String(localized: "“\(hidden.title)” is hidden.")
+        guard hidden.activatedOtherRules else { return message }
+        return message + " " + String(localized: "Hiding was off. From now on, your other ignored commands are hidden too.")
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "eye.slash")
+                .font(.caption)
+                .foregroundStyle(ThemeSettings.shared.keyAccent)
+                .accessibilityHidden(true)
+
+            Text(Self.message(for: hidden))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 0)
+
+            Group {
+                Button("Undo", action: onUndo)
+                Button("Manage…", action: onManage)
+            }
+            .controlSize(.small)
+            .fixedSize()
+
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .help("Dismiss")
+            .accessibilityLabel("Dismiss")
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(Theme.sectionHeaderFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .transition(.opacity.animation(.easeOut(duration: 0.15)))
     }
 }

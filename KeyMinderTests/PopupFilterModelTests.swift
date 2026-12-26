@@ -524,16 +524,13 @@ final class PopupFilterModelTests: XCTestCase {
 
     // MARK: - showWhenFiltering
 
-    private var savedIgnoreEnabled = false
-    private var savedShowWhenFiltering = false
-    private var savedGlobalTitles: [String] = []
     private var savedRequireFilter = false
     /// Raw UserDefaults values of every key these tests write (directly, or via
     /// IgnoreListStore's didSet). The test host is the real app with the user's real
     /// prefs domain, so an originally-absent key must be removed again, not left as an
     /// explicit `false` (which SettingsSync would treat as a change and push to iCloud).
     private static let touchedKeys = ["requireFilterForAllMenuItems",
-                                      "ignoreListEnabled", "ignoreListShowWhenFiltering"]
+                                      "ignoreList", "ignoreListEnabled", "ignoreListShowWhenFiltering"]
     private var savedRawDefaults: [String: Any] = [:]
 
     override func setUp() {
@@ -542,9 +539,6 @@ final class PopupFilterModelTests: XCTestCase {
         for key in Self.touchedKeys {
             if let value = UserDefaults.standard.object(forKey: key) { savedRawDefaults[key] = value }
         }
-        savedIgnoreEnabled      = IgnoreListStore.shared.isEnabled
-        savedShowWhenFiltering  = IgnoreListStore.shared.showWhenFiltering
-        savedGlobalTitles       = IgnoreListStore.shared.globalTitles
         savedRequireFilter      = UserDefaults.standard.requireFilterForAllMenuItems
         // Tests that check showsAllItems behaviour depend on requireFilterForAllMenuItems
         // being on so that an empty / short query does not enable all-entries mode.
@@ -552,9 +546,6 @@ final class PopupFilterModelTests: XCTestCase {
     }
 
     override func tearDown() {
-        IgnoreListStore.shared.isEnabled       = savedIgnoreEnabled
-        IgnoreListStore.shared.showWhenFiltering = savedShowWhenFiltering
-        IgnoreListStore.shared.globalTitles    = savedGlobalTitles
         UserDefaults.standard.requireFilterForAllMenuItems = savedRequireFilter
         for key in Self.touchedKeys {
             if let value = savedRawDefaults[key] {
@@ -563,6 +554,7 @@ final class PopupFilterModelTests: XCTestCase {
                 UserDefaults.standard.removeObject(forKey: key)
             }
         }
+        IgnoreListStore.shared.reload()
         super.tearDown()
     }
 
@@ -654,5 +646,33 @@ final class PopupFilterModelTests: XCTestCase {
         let model = makeModel(sections: [section])
         // "Minimize" is always excluded from the displayable denominator.
         XCTAssertEqual(model.displayableCount, 1)
+    }
+
+    // MARK: - Hiding a command
+
+    func testHideCommand_removesTheRowAndUndoBringsItBack() {
+        IgnoreListStore.shared.isEnabled = true
+        IgnoreListStore.shared.showWhenFiltering = false
+        let element = AXUIElementCreateSystemWide()
+        let print = Shortcut(title: "Print…", keys: "⌘P", axElement: element, isDisabled: false)
+        let save = Shortcut(title: "Save", keys: "⌘S", axElement: element, isDisabled: false)
+        let model = makeModel(sections: [makeSection("File", shortcuts: [print, save])])
+        var changes = 0
+        model.onMenuDataChanged = { changes += 1 }
+
+        model.hideCommand(print, inAllApps: true)
+        XCTAssertEqual(model.visibleShortcuts.map(\.title), ["Save"])
+        XCTAssertEqual(model.lastHidden?.title, "Print…")
+
+        model.undoHide()
+        XCTAssertEqual(model.visibleShortcuts.map(\.title), ["Print…", "Save"])
+        XCTAssertNil(model.lastHidden)
+        XCTAssertFalse(IgnoreListStore.shared.globalTitles.contains("Print…"))
+        XCTAssertEqual(changes, 2)
+
+        model.hideCommand(print, inAllApps: true)
+        model.dismissHiddenNotice()
+        XCTAssertNil(model.lastHidden)
+        XCTAssertEqual(model.visibleShortcuts.map(\.title), ["Save"])
     }
 }

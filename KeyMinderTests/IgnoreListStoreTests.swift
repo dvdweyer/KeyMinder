@@ -154,4 +154,86 @@ final class IgnoreListStoreTests: XCTestCase {
             XCTAssertEqual(store.ignoredApps, [:])
         }
     }
+
+    // MARK: Hide and undo
+
+    @MainActor
+    func testHideDropsUntouchedDefaultsAndUndoBringsThemBack() throws {
+        for bundleID in [nil, "a.b"] {
+            try withDefaults { defaults in
+                let store = IgnoreListStore(defaults: defaults)
+                let hidden = store.hide("Print…", bundleID: bundleID, displayName: "B")
+                XCTAssertTrue(store.isEnabled)
+                XCTAssertEqual(store.ignoredTitles(for: "a.b"), ["Print…"])
+                XCTAssertEqual(store.ignoredTitles(for: "other"), bundleID == nil ? ["Print…"] : [])
+                XCTAssertFalse(hidden.activatedOtherRules)
+
+                store.undo(hidden)
+                let relaunched = IgnoreListStore(defaults: defaults)
+                XCTAssertFalse(relaunched.isEnabled)
+                XCTAssertEqual(relaunched.globalTitles, IgnoreData.initial.globalTitles)
+                XCTAssertEqual(relaunched.perApp, [:])
+                XCTAssertEqual(relaunched.appDisplayNames, [:])
+            }
+        }
+    }
+
+    @MainActor
+    func testHideKeepsAnEditedListAndSaysSo() throws {
+        try withDefaults { defaults in
+            let store = IgnoreListStore(defaults: defaults)
+            store.addGlobal("Zoom")
+            let edited = store.globalTitles
+
+            let hidden = store.hide("Print…", bundleID: nil, displayName: "B")
+            XCTAssertEqual(store.globalTitles, edited + ["Print…"])
+            XCTAssertTrue(hidden.activatedOtherRules)
+
+            store.undo(hidden)
+            XCTAssertFalse(store.isEnabled)
+            XCTAssertEqual(store.globalTitles, edited)
+        }
+    }
+
+    @MainActor
+    func testHideWhileOnKeepsDefaultsAndUndoStaysOn() throws {
+        try withDefaults { defaults in
+            let store = IgnoreListStore(defaults: defaults)
+            store.isEnabled = true
+            store.addRule(bundleID: "a.b", displayName: "Old name", title: "Copy")
+
+            let hidden = store.hide("Print…", bundleID: "a.b", displayName: "New name")
+            XCTAssertEqual(store.globalTitles, IgnoreData.initial.globalTitles)
+            XCTAssertFalse(hidden.activatedOtherRules)
+
+            store.undo(hidden)
+            XCTAssertTrue(store.isEnabled)
+            XCTAssertEqual(store.perApp, ["a.b": ["Copy"]])
+            XCTAssertEqual(store.appDisplayNames, ["a.b": "Old name"])
+        }
+    }
+
+    @MainActor
+    func testUndoKeepsARuleThatWasAlreadyThere() throws {
+        try withDefaults { defaults in
+            let store = IgnoreListStore(defaults: defaults)
+            store.addRule(bundleID: "a.b", displayName: "B", title: "Print…")
+
+            let hidden = store.hide("Print…", bundleID: "a.b", displayName: "B")
+            store.undo(hidden)
+            XCTAssertEqual(store.perApp, ["a.b": ["Print…"]])
+            XCTAssertFalse(store.isEnabled)
+        }
+    }
+
+    @MainActor
+    func testUndoKeepsRulesAddedSince() throws {
+        try withDefaults { defaults in
+            let store = IgnoreListStore(defaults: defaults)
+            let hidden = store.hide("Minimize", bundleID: nil, displayName: "B")
+            store.addGlobal("Zoom")
+            store.undo(hidden)
+            XCTAssertEqual(store.globalTitles, IgnoreData.initial.globalTitles + ["Zoom"])
+        }
+    }
 }

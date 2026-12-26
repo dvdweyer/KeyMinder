@@ -131,6 +131,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.popup.hide()
             SettingsWindowController.show()
         }
+        popup.onManageHidden = { [weak self] in
+            self?.popup.hide()
+            SettingsWindowController.show(tab: .ignored)
+        }
         popup.onShowGuide = { [weak self] in
             self?.popup.hide()
             PermissionGuideWindowController.show()

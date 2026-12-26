@@ -108,6 +108,51 @@ final class IgnoreListStore {
         save()
     }
 
+    /// Adds a rule for exactly `title`, for one app or with a `nil` `bundleID` for all,
+    /// and switches the list on. Default rules the user never touched are dropped when
+    /// the list was off, because nobody asked for those commands to disappear.
+    func hide(_ title: String, bundleID: String?, displayName: String) -> HiddenCommand {
+        let title = title.trimmingCharacters(in: .whitespaces)
+        let switchedOn = !isEnabled
+        let droppedDefaults = switchedOn && globalTitles == IgnoreData.initial.globalTitles
+        if droppedDefaults { globalTitles = [] }
+        let hasOtherRules = !globalTitles.isEmpty || !perApp.isEmpty
+
+        let addedRule: Bool
+        let previousDisplayName = bundleID.flatMap { appDisplayNames[$0] }
+        if let bundleID {
+            addedRule = !(perApp[bundleID] ?? []).contains(title)
+            addRule(bundleID: bundleID, displayName: displayName, title: title)
+        } else {
+            addedRule = !globalTitles.contains(title)
+            addGlobal(title)
+        }
+        if switchedOn { isEnabled = true }
+        return HiddenCommand(title: title, bundleID: bundleID, addedRule: addedRule,
+                             previousDisplayName: previousDisplayName, switchedOn: switchedOn,
+                             droppedDefaults: droppedDefaults,
+                             activatedOtherRules: switchedOn && hasOtherRules)
+    }
+
+    /// Takes back one `hide`, leaving rules added in the meantime alone.
+    func undo(_ hidden: HiddenCommand) {
+        if hidden.addedRule {
+            if let bundleID = hidden.bundleID {
+                let titles = (perApp[bundleID] ?? []).filter { $0 != hidden.title }
+                perApp[bundleID] = titles.isEmpty ? nil : titles
+                appDisplayNames[bundleID] = titles.isEmpty ? nil : hidden.previousDisplayName ?? appDisplayNames[bundleID]
+            } else {
+                globalTitles.removeAll { $0 == hidden.title }
+            }
+        }
+        if hidden.droppedDefaults {
+            let defaultTitles = IgnoreData.initial.globalTitles
+            globalTitles = defaultTitles + globalTitles.filter { !defaultTitles.contains($0) }
+        }
+        save()
+        if hidden.switchedOn { isEnabled = false }
+    }
+
     func isAppIgnored(_ bundleID: String?) -> Bool {
         guard let id = bundleID else { return false }
         return ignoredApps[id] != nil
@@ -166,6 +211,18 @@ final class IgnoreListStore {
             defaults.removeObject(forKey: Self.defaultsKey)
         }
     }
+}
+
+/// What one `IgnoreListStore.hide` changed, so that it can be undone.
+struct HiddenCommand: Equatable {
+    let title: String
+    let bundleID: String?
+    let addedRule: Bool
+    let previousDisplayName: String?
+    let switchedOn: Bool
+    let droppedDefaults: Bool
+    /// Switching the list on also hides commands from the user's earlier rules.
+    let activatedOtherRules: Bool
 }
 
 struct IgnoreData: Codable {
