@@ -40,20 +40,175 @@ final class UserKeyEquivalentTests: XCTestCase {
         XCTAssertNil(UserKeyEquivalentStore.containerDomain(for: "org.example.Link", home: home))
     }
 
-    func testMisplacedEntriesDontReplaceTheAppsOwn() {
-        let merged = UserKeyEquivalentStore.merging(misplaced: ["Open": "@o", "Close": "@w"], into: ["Open": "@$o"])
-        XCTAssertEqual(merged as? [String: String], ["Open": "@$o", "Close": "@w"])
+    // MARK: - Preferences files (temporary home folders only)
+
+    private let openKey = "\u{1b}File\u{1b}Open"
+    private let closeKey = "\u{1b}File\u{1b}Close"
+
+    /// A home folder with an empty container for a bundle ID no other test uses.
+    private func withHome(_ body: (_ bundleID: String, _ home: URL, _ container: URL, _ old: URL) throws -> Void) throws {
+        let id = "org.example.KM" + UUID().uuidString
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let container = home.appendingPathComponent("Library/Containers/\(id)/Data/Library/Preferences")
+        let old = home.appendingPathComponent("Old")
+        for folder in [container, old] {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        try body(id, home, container.appendingPathComponent(id + ".plist"), old.appendingPathComponent(id + ".plist"))
+    }
+
+    /// In the temporary folder: a named suite leaves an empty file in ~/Library/Preferences.
+    private func makeDefaults(in home: URL) throws -> UserDefaults {
+        try XCTUnwrap(UserDefaults(suiteName: home.appendingPathComponent("KeyMinderTests").path))
+    }
+
+    private func plant(_ entries: [String: Any], at file: URL) throws {
+        try PropertyListSerialization.data(fromPropertyList: ["NSUserKeyEquivalents": entries, "Marker": "keep"],
+                                           format: .xml, options: 0).write(to: file)
+    }
+
+    /// Read through CFPreferences: cfprefsd writes the file itself a little later.
+    private func entries(at file: URL) -> [String: Any]? {
+        let name = file.deletingPathExtension().path as CFString
+        CFPreferencesSynchronize(name, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        return CFPreferencesCopyValue("NSUserKeyEquivalents" as CFString, name,
+                                      kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String: Any]
+    }
+
+    func testLinkedPreferencesFilesAreRefused() throws {
+        try withHome { id, home, container, _ in
+            let secret = home.appendingPathComponent("secret.plist")
+            try plant([:], at: secret)
+            // The file was fine when the popup opened and is swapped before the change.
+            let domain = try XCTUnwrap(UserKeyEquivalentStore.containerDomain(for: id, home: home))
+
+            try FileManager.default.createSymbolicLink(at: container, withDestinationURL: secret)
+            XCTAssertNil(UserKeyEquivalentStore.containerDomain(for: id, home: home))
+            XCTAssertFalse(UserKeyEquivalentStore.save("@o", for: openKey, in: domain))
+            XCTAssertNoThrow(try FileManager.default.destinationOfSymbolicLink(atPath: container.path))
+
+            try FileManager.default.removeItem(at: container)
+            try FileManager.default.linkItem(at: secret, to: container)
+            XCTAssertNil(UserKeyEquivalentStore.containerDomain(for: id, home: home))
+            XCTAssertFalse(UserKeyEquivalentStore.save("@o", for: openKey, in: domain))
+        }
+    }
+
+    func testLinkedPreferencesFilesOfUnsandboxedAppsAreRefused() throws {
+        try withHome { id, home, _, _ in
+            let file = home.appendingPathComponent("Library/Preferences/\(id).plist")
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let secret = home.appendingPathComponent("secret.plist")
+            try plant([:], at: secret)
+            try FileManager.default.createSymbolicLink(at: file, withDestinationURL: secret)
+            let domain = UserKeyEquivalentStore.plainDomain(for: id, home: home)
+            XCTAssertFalse(UserKeyEquivalentStore.save("@o", for: openKey, in: domain))
+        }
+    }
+
+    func testSwappedContainerFolderIsRefused() throws {
+        try withHome { id, home, container, old in
+            let domain = try XCTUnwrap(UserKeyEquivalentStore.containerDomain(for: id, home: home))
+            let folder = container.deletingLastPathComponent()
+            try FileManager.default.removeItem(at: folder)
+            try FileManager.default.createSymbolicLink(at: folder, withDestinationURL: old.deletingLastPathComponent())
+            XCTAssertFalse(UserKeyEquivalentStore.save("@o", for: openKey, in: domain))
+        }
+    }
+
+    func testSavingKeepsOtherEntriesAndRemovesItsOwn() throws {
+        try withHome { id, home, container, _ in
+            try plant([closeKey: "@w"], at: container)
+            let domain = try XCTUnwrap(UserKeyEquivalentStore.containerDomain(for: id, home: home))
+            XCTAssertTrue(UserKeyEquivalentStore.save("@o", for: openKey, in: domain))
+            XCTAssertEqual(UserKeyEquivalentStore.equivalents(in: domain), [openKey: "@o", closeKey: "@w"])
+            XCTAssertTrue(UserKeyEquivalentStore.save(nil, for: openKey, in: domain))
+            XCTAssertEqual(UserKeyEquivalentStore.equivalents(in: domain), [closeKey: "@w"])
+        }
+    }
+
+    func testOnlyFullMenuPathsWithValidShortcutsAreMovable() {
+        XCTAssertEqual(UserKeyEquivalentStore.movable([
+            openKey: "@o", "Close": "@w", "\u{1b}File": "@f", "\u{1b}File\u{1b}": "@g", "\u{1b}\u{1b}Save": "@s",
+            closeKey: 42, "\u{1b}File\u{1b}Print": "@print", "\u{1b}File\u{1b}New": "",
+        ]), [openKey: "@o"])
+    }
+
+    func testMisplacedEntriesMoveOnceAndTheAppsOwnWin() throws {
+        try withHome { id, home, container, old in
+            let defaults = try makeDefaults(in: home)
+            try plant([openKey: "@o", closeKey: "@w", "Plain": "@p"], at: old)
+            try plant([openKey: "@$o"], at: container)
+            let domain = try XCTUnwrap(UserKeyEquivalentStore.containerDomain(
+                for: id, home: home, oldFolder: old.deletingLastPathComponent()))
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain, defaults: defaults)
+            XCTAssertEqual(UserKeyEquivalentStore.equivalents(in: domain), [openKey: "@$o", closeKey: "@w"])
+            XCTAssertEqual(entries(at: old) as? [String: String], ["Plain": "@p"])
+        }
+    }
+
+    func testAFailedCleanUpDoesNotBringBackRemovedShortcuts() throws {
+        try withHome { id, home, _, old in
+            let defaults = try makeDefaults(in: home)
+            try plant([openKey: "@o"], at: old)
+            let domain = try XCTUnwrap(UserKeyEquivalentStore.containerDomain(
+                for: id, home: home, oldFolder: old.deletingLastPathComponent()))
+            var writes = 0
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain, defaults: defaults) { dictionary, location in
+                writes += 1
+                return writes == 1 && UserKeyEquivalentStore.write(dictionary, to: location)
+            }
+            XCTAssertEqual(writes, 2)
+            XCTAssertNotNil(entries(at: old))
+            XCTAssertTrue(UserKeyEquivalentStore.save(nil, for: openKey, in: domain))
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain, defaults: defaults)
+            XCTAssertEqual(UserKeyEquivalentStore.equivalents(in: domain), [:])
+        }
+    }
+
+    func testAnUnconfirmedMoveKeepsTheOldEntriesAndRunsAgain() throws {
+        try withHome { id, home, _, old in
+            let defaults = try makeDefaults(in: home)
+            try plant([openKey: "@o"], at: old)
+            let domain = try XCTUnwrap(UserKeyEquivalentStore.containerDomain(
+                for: id, home: home, oldFolder: old.deletingLastPathComponent()))
+            // Claims success without writing.
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain, defaults: defaults) { _, _ in true }
+            XCTAssertNotNil(entries(at: old))
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain, defaults: defaults)
+            XCTAssertEqual(UserKeyEquivalentStore.equivalents(in: domain), [openKey: "@o"])
+            XCTAssertNil(entries(at: old))
+        }
+    }
+
+    func testNothingToMoveLeavesBothFilesAlone() throws {
+        try withHome { id, home, container, old in
+            let defaults = try makeDefaults(in: home)
+            let domain = try XCTUnwrap(UserKeyEquivalentStore.containerDomain(
+                for: id, home: home, oldFolder: old.deletingLastPathComponent()))
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain, defaults: defaults) { _, _ in
+                XCTFail("nothing to write")
+                return false
+            }
+            XCTAssertFalse(FileManager.default.fileExists(atPath: container.path))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: old.path))
+            // Entries that turn up later weren't written by KeyMinder 1.1.
+            try plant([openKey: "@o"], at: old)
+            UserKeyEquivalentStore.moveMisplacedEntries(in: domain, defaults: defaults)
+            XCTAssertEqual(UserKeyEquivalentStore.equivalents(in: domain), [:])
+        }
     }
 
     func testUpdatingAppShortcutsPreservesOtherEntries() {
         let added = UserKeyEquivalentStore.updating(["Other": 42], key: "Open", value: "@o")
-        XCTAssertEqual(added?["Open"] as? String, "@o")
-        let replaced = UserKeyEquivalentStore.updating(added ?? [:], key: "Open", value: "@$o")
-        XCTAssertEqual(replaced?["Open"] as? String, "@$o")
-        let removed = UserKeyEquivalentStore.updating(replaced ?? [:], key: "Open", value: nil)
-        XCTAssertNil(removed?["Open"])
-        XCTAssertEqual(removed?["Other"] as? Int, 42)
-        XCTAssertNil(UserKeyEquivalentStore.updating(["Open": "@o"], key: "Open", value: nil))
+        XCTAssertEqual(added["Open"] as? String, "@o")
+        let replaced = UserKeyEquivalentStore.updating(added, key: "Open", value: "@$o")
+        XCTAssertEqual(replaced["Open"] as? String, "@$o")
+        let removed = UserKeyEquivalentStore.updating(replaced, key: "Open", value: nil)
+        XCTAssertNil(removed["Open"])
+        XCTAssertEqual(removed["Other"] as? Int, 42)
+        XCTAssertTrue(UserKeyEquivalentStore.updating(["Open": "@o"], key: "Open", value: nil).isEmpty)
     }
 
     private func encode(_ keyCode: UInt16, _ flags: NSEvent.ModifierFlags, _ char: String?) -> String? {

@@ -19,49 +19,101 @@ enum UserKeyEquivalentStore {
 
     /// The preferences an app reads its shortcuts from. Only `access(bundleID:pid:)` makes one.
     struct Domain: Equatable {
-        /// The bundle ID, or for a sandboxed app the path of its container's plist without extension.
-        fileprivate let name: String
+        fileprivate let bundleID: String
+        fileprivate let current: Location
         /// Where KeyMinder 1.1 wrote a sandboxed app's shortcuts, unseen by the app.
-        fileprivate let misplacedName: String?
+        fileprivate let misplaced: Location?
+    }
+
+    /// A preferences domain and the file behind it.
+    struct Location: Equatable {
+        /// The bundle ID, or the path of the plist without its extension.
+        fileprivate let name: String
+        fileprivate let file: URL
+        /// The app owns every folder in its container and could replace one with a link.
+        fileprivate var isInContainer = false
+
+        /// CFPreferences follows links when it reads, and saves the whole list as a new file. With
+        /// Full Disk Access, an app could link its preferences to a protected list and get a copy.
+        fileprivate var isSafe: Bool {
+            let folder = file.deletingLastPathComponent()
+            if isInContainer, folder.resolvingSymlinksInPath().path != folder.path { return false }
+            var info = stat()
+            guard lstat(file.path, &info) == 0 else { return errno == ENOENT }
+            return info.st_mode & S_IFMT == S_IFREG && info.st_nlink == 1 && info.st_uid == getuid()
+        }
     }
 
     /// The app's current dictionary, empty when it has none.
     static func equivalents(in domain: Domain) -> [String: String] {
-        (read(domain.name) as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
+        (read(domain.current) ?? [:]).compactMapValues { $0 as? String }
     }
 
-    private static func read(_ name: String) -> Any? {
-        CFPreferencesCopyValue(preferenceKey as CFString, name as CFString,
-                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
-    }
-
-    private static func write(_ dictionary: [String: Any]?, to name: String) -> Bool {
-        CFPreferencesSetValue(preferenceKey as CFString, dictionary.map { $0 as CFDictionary },
-                              name as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
-        return CFPreferencesSynchronize(name as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
-    }
-
-    /// Entries already in the container win: the app has been using those.
-    static func merging(misplaced: [String: Any], into current: [String: Any]) -> [String: Any] {
-        misplaced.merging(current) { _, current in current }
-    }
-
-    /// Moves shortcuts KeyMinder 1.1 saved for a sandboxed app to where the app reads them.
-    /// They take effect the next time the app starts.
-    static func moveMisplacedEntries(in domain: Domain) {
-        guard let old = domain.misplacedName, let misplaced = read(old) as? [String: Any],
-              let current = (read(domain.name) ?? [String: Any]()) as? [String: Any] else { return }
-        guard write(merging(misplaced: misplaced, into: current), to: domain.name) else {
-            Logger.integration.error("Could not move misplaced \(preferenceKey, privacy: .public)")
-            return
+    /// Empty when nothing is set, `nil` when the entry can't be used.
+    private static func read(_ location: Location) -> [String: Any]? {
+        guard location.isSafe else {
+            Logger.integration.error("Refused a linked or foreign preferences file")
+            return nil
         }
-        _ = write(nil, to: old)
+        let name = location.name as CFString
+        // Picks up what another process, such as System Settings, has just changed.
+        CFPreferencesSynchronize(name, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        guard let value = CFPreferencesCopyValue(preferenceKey as CFString, name,
+                                                 kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else { return [:] }
+        guard let dictionary = value as? [String: Any] else {
+            Logger.integration.error("Unexpected preference type for \(preferenceKey, privacy: .public)")
+            return nil
+        }
+        return dictionary
     }
 
-    static func updating(_ dictionary: [String: Any], key: String, value: String?) -> [String: Any]? {
+    /// An empty dictionary removes the preference.
+    static func write(_ dictionary: [String: Any], to location: Location) -> Bool {
+        guard location.isSafe else { return false }
+        let name = location.name as CFString
+        CFPreferencesSetValue(preferenceKey as CFString, dictionary.isEmpty ? nil : dictionary as CFDictionary,
+                              name, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        return CFPreferencesSynchronize(name, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+    }
+
+    /// The entries KeyMinder 1.1 can have written: a full menu path and a valid shortcut.
+    /// Any process can add to the old place, so nothing else may reach a container.
+    static func movable(_ misplaced: [String: Any]) -> [String: String] {
+        misplaced.compactMapValues { $0 as? String }.filter { key, value in
+            let path = key.components(separatedBy: "\u{1b}")
+            return path.count > 2 && path[0].isEmpty && path.dropFirst().allSatisfy { !$0.isEmpty }
+                && SystemShortcutsProvider.formatUserKeyEquivalent(value) != nil
+        }
+    }
+
+    /// Moves shortcuts KeyMinder 1.1 saved for a sandboxed app to where the app reads them, once
+    /// per app: a repeated move would bring back shortcuts the user has removed since. Entries
+    /// already in the container win. The moved ones work the next time the app starts.
+    static func moveMisplacedEntries(in domain: Domain, defaults: UserDefaults = .standard,
+                                     write: ([String: Any], Location) -> Bool = write(_:to:)) {
+        let key = "movedShortcutBundleIDs"
+        let finished = defaults.stringArray(forKey: key) ?? []
+        guard let old = domain.misplaced, !finished.contains(domain.bundleID),
+              let misplaced = read(old), let current = read(domain.current) else { return }
+        let entries = movable(misplaced)
+        if !entries.isEmpty {
+            let merged = current.merging(entries) { current, _ in current }
+            guard write(merged, domain.current), let saved = read(domain.current),
+                  entries.keys.allSatisfy({ saved[$0] != nil }) else {
+                Logger.integration.error("Could not move misplaced \(preferenceKey, privacy: .public)")
+                return
+            }
+        }
+        defaults.set(finished + [domain.bundleID], forKey: key)
+        if !entries.isEmpty, !write(misplaced.filter { entries[$0.key] == nil }, old) {
+            Logger.integration.error("Could not remove misplaced \(preferenceKey, privacy: .public)")
+        }
+    }
+
+    static func updating(_ dictionary: [String: Any], key: String, value: String?) -> [String: Any] {
         var result = dictionary
         result[key] = value
-        return result.isEmpty ? nil : result
+        return result
     }
 
     /// The value KeyMinder (or System Settings) set for this menu item, if any.
@@ -72,24 +124,25 @@ enum UserKeyEquivalentStore {
     }
 
     /// Sets (`value != nil`) or removes the entry. Returns false when the
-    /// preferences couldn't be written.
+    /// preferences couldn't be written or don't hold the change afterwards.
     @discardableResult
     @MainActor
     static func set(_ value: String?, for menuPathKey: String, bundleID: String, pid: pid_t) -> Bool {
         guard case .writable(let domain) = access(bundleID: bundleID, pid: pid) else { return false }
-        let existing = read(domain.name)
-        guard let dictionary = (existing ?? [String: Any]()) as? [String: Any] else {
-            Logger.integration.error("Unexpected preference type for \(preferenceKey, privacy: .public)")
-            return false
-        }
-        let updated = updating(dictionary, key: menuPathKey, value: value)
-        guard write(updated, to: domain.name) else {
+        guard save(value, for: menuPathKey, in: domain) else {
             Logger.integration.error("Could not write \(preferenceKey, privacy: .public) for \(bundleID, privacy: .public)")
             return false
         }
         if value != nil { registerWithSystemSettings(bundleID) }
         notifyRunningApps()
         return true
+    }
+
+    static func save(_ value: String?, for menuPathKey: String, in domain: Domain) -> Bool {
+        guard let dictionary = read(domain.current),
+              write(updating(dictionary, key: menuPathKey, value: value), to: domain.current),
+              let saved = read(domain.current) else { return false }
+        return saved[menuPathKey] as? String == value
     }
 
     /// System Settings' App Shortcuts posts this after each change. Running apps still
@@ -142,25 +195,37 @@ enum UserKeyEquivalentStore {
               let dict = info as? [String: Any],
               dict[kSecCodeInfoIdentifier as String] as? String == bundleID,
               matchesInstalledApp(guest, bundleID: bundleID) else { return .unavailable }
+        let home = FileManager.default.homeDirectoryForCurrentUser
         let entitlements = dict[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
         if entitlements?["com.apple.security.app-sandbox"] as? Bool != true {
-            return .writable(Domain(name: bundleID, misplacedName: nil))
+            let domain = plainDomain(for: bundleID, home: home)
+            return domain.current.isSafe ? .writable(domain) : .unavailable
         }
         guard FullDiskAccess.isGranted else { return .needsFullDiskAccess }
-        return containerDomain(for: bundleID, home: FileManager.default.homeDirectoryForCurrentUser)
-            .map { .writable($0) } ?? .unavailable
+        return containerDomain(for: bundleID, home: home).map { .writable($0) } ?? .unavailable
     }
 
-    /// `nil` when the container has no preferences folder, or the app replaced it with a link.
-    static func containerDomain(for bundleID: String, home: URL) -> Domain? {
+    static func plainDomain(for bundleID: String, home: URL) -> Domain {
+        let file = home.appendingPathComponent("Library/Preferences/\(bundleID).plist")
+        return Domain(bundleID: bundleID, current: Location(name: bundleID, file: file), misplaced: nil)
+    }
+
+    /// `nil` when the container has no preferences folder, or the app replaced the folder or
+    /// the file in it with a link.
+    /// `oldFolder` is for tests: CFPreferences takes any path ending in `Library/Preferences/<id>`
+    /// outside a container for the bundle ID's domain in the real home folder.
+    static func containerDomain(for bundleID: String, home: URL, oldFolder: URL? = nil) -> Domain? {
         let library = home.resolvingSymlinksInPath().appendingPathComponent("Library")
         let preferences = library.appendingPathComponent("Containers/\(bundleID)/Data/Library/Preferences")
         var isDirectory: ObjCBool = false
-        guard preferences.resolvingSymlinksInPath().path == preferences.path,
-              FileManager.default.fileExists(atPath: preferences.path, isDirectory: &isDirectory),
-              isDirectory.boolValue else { return nil }
-        return Domain(name: preferences.appendingPathComponent(bundleID).path,
-                      misplacedName: library.appendingPathComponent("Preferences/\(bundleID)").path)
+        let current = Location(name: preferences.appendingPathComponent(bundleID).path,
+                               file: preferences.appendingPathComponent(bundleID + ".plist"), isInContainer: true)
+        guard FileManager.default.fileExists(atPath: preferences.path, isDirectory: &isDirectory),
+              isDirectory.boolValue, current.isSafe else { return nil }
+        let old = oldFolder ?? library.appendingPathComponent("Preferences")
+        return Domain(bundleID: bundleID, current: current,
+                      misplaced: Location(name: old.appendingPathComponent(bundleID).path,
+                                          file: old.appendingPathComponent(bundleID + ".plist")))
     }
 
     static func isAppPreferenceDomain(_ bundleID: String) -> Bool {

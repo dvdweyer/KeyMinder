@@ -99,7 +99,11 @@ KeyMinder is a local, non-sandboxed macOS utility. Its attack surface is:
    → "Edit shortcuts in the popup") — when the user records a shortcut, KeyMinder
    writes that one menu item's entry into the target app's `NSUserKeyEquivalents`
    preference through CFPreferences, as System Settings → Keyboard → App Shortcuts
-   does, and may relaunch the app on request. For sandboxed apps this needs Full
+   does, adds the app to that System Settings list, and may relaunch the app on
+   request. It refuses preferences files that are links or belong to another user.
+   Shortcuts that the first 1.1 builds saved outside a sandboxed app's container
+   are moved into it once per app, when the popup opens; only full menu paths with
+   a valid shortcut are moved. For sandboxed apps this needs Full
    Disk Access, which the user grants by hand; KeyMinder uses it only for those
    preferences and checks for it by listing a protected folder such as
    `~/Library/Safari` without opening files there.

@@ -5,6 +5,9 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 ## [Unreleased]
 
 - With “Always show favourites” on, Return runs only a command that matches the filter, no longer a pinned one that doesn’t. The match count and the “No matching shortcuts” message leave such favourites out too.
+- Shortcut editing refuses an app whose preferences file is a link, so an app can’t use KeyMinder’s Full Disk Access to get a copy of protected settings.
+- A changed shortcut is read back after saving, and the popup says so if it wasn’t kept.
+- Shortcuts saved in the wrong place by the first builds of 1.1 are moved once per app, and only valid ones. Shortcuts you have removed since don’t come back.
 
 ## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)
 

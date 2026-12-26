@@ -371,7 +371,8 @@ final class PopupController {
         // taller all-entries height. When it is on, no-shortcut rows are absent.
         let model = PopupFilterModel(app: app, columns: displayColumns, textScale: scale)
         model.onMenuDataChanged = { [weak self] in self?.onMenuDataChanged() }
-        let measureView = rootView(content, model: model, width: width,
+        let editor = nativeEditor(for: model)
+        let measureView = rootView(content, model: model, editor: editor, width: width,
                                    height: nil, scrolls: false)
         let measurer = NSHostingController(rootView: measureView)
         let naturalHeight = measurer.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
@@ -389,7 +390,7 @@ final class PopupController {
         model.heldModifiers = Self.heldFilter(from: NSEvent.modifierFlags)
         filterModel = model
 
-        let root = rootView(content, model: model, width: width,
+        let root = rootView(content, model: model, editor: editor, width: width,
                             height: height, scrolls: true)
         return (NSHostingView(rootView: root), CGSize(width: width, height: height))
     }
@@ -414,6 +415,7 @@ final class PopupController {
 
     private func rootView(_ content: PopupContent,
                           model: PopupFilterModel?,
+                          editor: NativeShortcutEditor? = nil,
                           width: CGFloat,
                           height: CGFloat? = nil,
                           scrolls: Bool = true) -> PopupRootView {
@@ -428,7 +430,7 @@ final class PopupController {
             onShowGuide: { [weak self] in self?.onShowGuide() },
             onActivate: { [weak self] shortcut in self?.activate(shortcut) },
             onCustomize: customizeHandler(for: model),
-            editor: nativeEditor(for: model)
+            editor: editor
         )
     }
 
@@ -704,8 +706,8 @@ final class PopupController {
     /// The editor for the popup's app, or `nil` when native editing is off or the
     /// app can't be edited. A sandboxed app without Full Disk Access gets an editor
     /// whose "Set Shortcut…" explains how to grant it.
-    private func nativeEditor(for model: PopupFilterModel?) -> NativeShortcutEditor? {
-        guard UserKeyEquivalentStore.isEnabled, let model,
+    private func nativeEditor(for model: PopupFilterModel) -> NativeShortcutEditor? {
+        guard UserKeyEquivalentStore.isEnabled,
               let bundleID = model.app.bundleIdentifier, let pid = model.app.pid else { return nil }
         let appName = model.app.appName
         switch UserKeyEquivalentStore.access(bundleID: bundleID, pid: pid) {
