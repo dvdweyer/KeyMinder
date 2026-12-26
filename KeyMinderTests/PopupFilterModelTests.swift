@@ -174,20 +174,20 @@ final class PopupFilterModelTests: XCTestCase {
         XCTAssertEqual(model.selectedShortcut?.title, "B")
     }
 
-    func testPlainKeyCommandsRequireASelection() {
+    func testActionListRequiresASelection() {
         let model = makeModel(sections: [makeSection("File", shortcuts: [makeShortcut(title: "Save", keys: "⌘S")])])
-        XCTAssertFalse(model.allowsPlainKeyCommands)
+        XCTAssertFalse(model.canOpenActionList)
         model.selectNext()
-        XCTAssertTrue(model.allowsPlainKeyCommands)
+        XCTAssertTrue(model.canOpenActionList)
     }
 
-    func testPlainKeyCommandsAreDisabledWhenTheFilterContainsText() {
+    func testActionListIsNotAvailableWhenTheFilterContainsText() {
         let model = makeModel(sections: [makeSection("File", shortcuts: [makeShortcut(title: "Save", keys: "⌘S")])])
         for query in ["sa", "  "] {
             model.query = query
             model.selectNext()
             XCTAssertNotNil(model.selectedShortcut)
-            XCTAssertFalse(model.allowsPlainKeyCommands)
+            XCTAssertFalse(model.canOpenActionList)
         }
     }
 
@@ -329,7 +329,7 @@ final class PopupFilterModelTests: XCTestCase {
         XCTAssertNil(model.returnTarget)
         model.query = "p"
         XCTAssertEqual(model.returnTarget?.title, "Print…")
-        XCTAssertFalse(model.allowsPlainKeyCommands)
+        XCTAssertFalse(model.canOpenActionList)
         model.query = "pa"
         XCTAssertEqual(model.returnTarget?.title, "Page Setup…")
         XCTAssertEqual(model.returnTarget, model.returnShortcut)
@@ -530,7 +530,7 @@ final class PopupFilterModelTests: XCTestCase {
     /// prefs domain, so an originally-absent key must be removed again, not left as an
     /// explicit `false` (which SettingsSync would treat as a change and push to iCloud).
     private static let touchedKeys = ["requireFilterForAllMenuItems",
-                                      "ignoreList", "ignoreListEnabled", "ignoreListShowWhenFiltering"]
+                                      "popupTipIndex", "ignoreList", "ignoreListEnabled", "ignoreListShowWhenFiltering"]
     private var savedRawDefaults: [String: Any] = [:]
 
     override func setUp() {
@@ -674,5 +674,33 @@ final class PopupFilterModelTests: XCTestCase {
         model.dismissHiddenNotice()
         XCTAssertNil(model.lastHidden)
         XCTAssertEqual(model.visibleShortcuts.map(\.title), ["Save"])
+    }
+
+    // MARK: - Action list
+
+    func testOpenActionList_offersTheSelectedRowAndBlocksASecondOne() {
+        let model = makeModel(sections: [makeSection("File", shortcuts: [
+            makeRunnable(title: "New", keys: "⌘N"), makeRunnable(title: "Print…", keys: "⌘P"),
+        ])])
+        model.openActionList()
+        XCTAssertNil(model.actionList)
+
+        model.selectedIndex = 1
+        model.openActionList()
+        XCTAssertEqual(model.actionList?.shortcut.title, "Print…")
+        XCTAssertEqual(model.actionList?.focused, .run)
+        XCTAssertFalse(model.canOpenActionList)
+    }
+
+    // MARK: - Tips
+
+    func testTips_continueForUsersWhoFinishedTheFirstThree() {
+        UserDefaults.standard.popupTipIndex = 3
+        let model = makeModel(sections: [])
+        XCTAssertEqual(model.currentTip, .returnKey)
+        model.advanceTip()
+        XCTAssertEqual(model.currentTip, .actions)
+        model.advanceTip()
+        XCTAssertNil(model.currentTip)
     }
 }

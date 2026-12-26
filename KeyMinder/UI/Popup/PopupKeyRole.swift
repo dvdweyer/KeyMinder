@@ -8,6 +8,8 @@ enum PopupKeyRole: Equatable {
     case move(backwards: Bool)
     /// Runs the selection or the first match.
     case run
+    /// Opens the action list of the selected row; without one, Space is text for the filter.
+    case actions
     /// Anything else: one of the app's own shortcuts, or text for the filter.
     case other
 
@@ -20,6 +22,7 @@ enum PopupKeyRole: Equatable {
         case 125 where modifiers.isEmpty: self = .move(backwards: false)
         case 126 where modifiers.isEmpty: self = .move(backwards: true)
         case 36 where modifiers.isEmpty, 76 where modifiers.isEmpty: self = .run
+        case 49 where modifiers.isEmpty: self = .actions
         default: self = .other
         }
     }

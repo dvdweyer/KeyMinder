@@ -4,6 +4,8 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Space opens a list of actions for the selected command: run, favourite, copy, hide, change the shortcut, export and settings. It replaces the keys F, E and S, so that letters always go into the filter.
+- Two new tips explain Return with the arrow keys, and Space with the right-click menu.
 - While you record a shortcut in the popup, the instructions and warnings have a line of their own and are no longer cut off. The row keeps showing the command’s name.
 - Notes, badges and quiz results are easier to read in Light Mode: the text uses the normal colour, and orange, green or red only marks it. Keys in the popup are darkened or lightened when the accent colour, such as yellow, would make them hard to read.
 - VoiceOver speaks the notes while you record a shortcut, unavailable commands, and the questions and results in Quiz Mode. It says when a system shortcut is deactivated, and “Restore Default Shortcut” is among a command’s actions.

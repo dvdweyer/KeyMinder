@@ -83,8 +83,27 @@ final class PopupFilterModel {
         return idx < visibleShortcuts.count ? visibleShortcuts[idx] : nil
     }
 
-    var allowsPlainKeyCommands: Bool {
-        query.isEmpty && selectedShortcut != nil && disambiguation == nil && recording == nil
+    // MARK: Action list
+
+    /// Set by `PopupController`: what the action list can offer for this app.
+    @ObservationIgnored var editor: NativeShortcutEditor?
+    @ObservationIgnored var onCustomize: ((Shortcut) -> Void)?
+
+    /// The open action list of the selected row, if any.
+    var actionList: RowActionList?
+
+    /// Only with an empty filter: otherwise Space belongs to the text.
+    var canOpenActionList: Bool {
+        query.isEmpty && selectedShortcut != nil && disambiguation == nil && recording == nil && actionList == nil
+    }
+
+    func openActionList() {
+        guard canOpenActionList, let shortcut = selectedShortcut else { return }
+        let actions = RowAction.list(
+            for: shortcut, appName: app.bundleIdentifier == nil ? nil : app.appName,
+            isFavourite: isFavourite(shortcut), canHide: canHide(shortcut),
+            editing: RowEditing(shortcut, editor: editor, hasCustomShortcuts: onCustomize != nil))
+        actionList = RowActionList(shortcut: shortcut, actions: actions)
     }
 
     /// The row Return runs: the selection, else the first runnable match. Favourites that are
@@ -354,12 +373,16 @@ enum PopupTip: Int, CaseIterable {
     case modifierFilter = 0
     case search         = 1
     case favourites     = 2
+    case returnKey      = 3
+    case actions        = 4
 
     var text: LocalizedStringKey {
         switch self {
         case .modifierFilter: "Filter by modifier — click ⌃ ⌥ ⇧ ⌘ to narrow the list"
         case .search:         "Start typing to search across all shortcuts"
         case .favourites:     "Star any shortcut ★ to pin it — tap ★ in the header to see only favourites"
+        case .returnKey:      "Type, then press ↩ to run the outlined command — ↑ and ↓ choose another"
+        case .actions:        "Press Space on a selected command, or right-click it, for more actions"
         }
     }
 }
@@ -394,6 +417,8 @@ struct PopupRootView: View {
     var onManageHidden: () -> Void = {}
     var onShowGuide: () -> Void = {}
     var onActivate: (Shortcut) -> Void = { _ in }
+    /// Runs a choice from the action list.
+    var onRowAction: (RowAction) -> Void = { _ in }
     /// Opens the shortcut in CustomShortcuts. `nil` when CustomShortcuts isn't installed.
     var onCustomize: ((Shortcut) -> Void)? = nil
     /// Native editing for this app; `nil` when off or not possible.
@@ -434,7 +459,8 @@ struct PopupRootView: View {
         if let model, !app.isEmpty {
             FilterableShortcutsView(model: model, scrolls: scrolls, onActivate: onActivate,
                                     onCustomize: onCustomize, editor: editor,
-                                    onOpenSettings: onOpenSettings, onManageHidden: onManageHidden)
+                                    onOpenSettings: onOpenSettings, onManageHidden: onManageHidden,
+                                    onRowAction: onRowAction)
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -466,6 +492,7 @@ private struct FilterableShortcutsView: View {
     var editor: NativeShortcutEditor? = nil
     var onOpenSettings: () -> Void = {}
     var onManageHidden: () -> Void = {}
+    var onRowAction: (RowAction) -> Void = { _ in }
     @FocusState private var searchFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copied = false
@@ -524,7 +551,14 @@ private struct FilterableShortcutsView: View {
                 .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.96)))
             }
         }
+        .overlay {
+            if let list = model.actionList {
+                RowActionOverlay(list: list, onChoose: onRowAction)
+                    .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.96)))
+            }
+        }
         .animation(.easeOut(duration: 0.12), value: model.disambiguation != nil)
+        .animation(.easeOut(duration: 0.12), value: model.actionList != nil)
         .environment(\.popupTextScale, model.textScale)
     }
 
@@ -627,7 +661,7 @@ private struct FilterableShortcutsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(copied ? "Exported" : "Export shortcuts")
-        .help(model.allowsPlainKeyCommands ? "Export shortcuts (E)" : "Export shortcuts")
+        .help("Export shortcuts")
     }
 
     private func exportShortcuts() {
@@ -685,7 +719,7 @@ private struct FilterableShortcutsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
-        .help(model.allowsPlainKeyCommands ? "Settings (S)" : "Settings")
+        .help("Settings")
     }
 
     private var modifierButtons: some View {
@@ -840,7 +874,6 @@ struct MenuSectionView: View {
                                             appID: appID,
                                             selected: selectedShortcutID == shortcut.id,
                                             isReturnTarget: returnTargetID == shortcut.id,
-                                            showsFavouriteKey: selectedShortcutID == shortcut.id && model.allowsPlainKeyCommands,
                                             dimmed: model.isDimmed(shortcut),
                                             conflictHelp: conflicts[shortcut.keys].flatMap {
                                                 Shortcut.conflictHelp(for: shortcut.id, among: $0)
@@ -895,7 +928,6 @@ struct ShortcutRow: View {
     var selected: Bool = false
     /// Return would run this row although it isn't selected: outlined, not filled.
     var isReturnTarget = false
-    var showsFavouriteKey = false
     /// Fades the row and disables pointer activation.
     var dimmed: Bool = false
     /// Set when this key binding is shared with other commands: says which ones.
@@ -912,17 +944,11 @@ struct ShortcutRow: View {
 
     @State private var hovered = false
 
-    private var editable: Bool { !dimmed && CustomShortcutsBridge.canEdit(shortcut) }
-
-    /// Native editing wins; the CustomShortcuts hand-off covers apps it can't edit.
-    private var nativeEditor: NativeShortcutEditor? {
-        editable && UserKeyEquivalent.menuPathKey(for: shortcut) != nil ? editor : nil
+    private var editing: RowEditing {
+        RowEditing(shortcut, editor: editor, hasCustomShortcuts: onCustomize != nil)
     }
-
-    /// The CustomShortcuts hand-off, when native editing is off or still needs Full Disk Access.
-    private var customizable: Bool {
-        onCustomize != nil && editable && (nativeEditor == nil || nativeEditor?.needsFullDiskAccess == true)
-    }
+    private var nativeEditor: NativeShortcutEditor? { dimmed ? nil : editing.native }
+    private var customizable: Bool { !dimmed && editing.canCustomize }
 
     private var clickable: Bool { shortcut.axElement != nil && !dimmed }
     private var isFavourite: Bool {
@@ -930,10 +956,7 @@ struct ShortcutRow: View {
     }
     private var showStar: Bool { !dimmed && !appID.isEmpty && (hovered || isFavourite) }
     private var favouriteHelp: LocalizedStringKey {
-        if showsFavouriteKey {
-            return isFavourite ? "Remove from favourites (F)" : "Add to favourites (F)"
-        }
-        return isFavourite ? "Remove from favourites" : "Add to favourites"
+        isFavourite ? "Remove from favourites" : "Add to favourites"
     }
     /// Orange marks a note that needs attention; its text stays in the normal colour.
     private var recordingBorder: Color {
@@ -1387,6 +1410,63 @@ private struct DisambiguationOverlay: View {
                     .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        }
+    }
+}
+
+// MARK: - RowActionOverlay
+
+/// The action list of the selected row, opened with Space. Navigated like the
+/// disambiguation overlay; scrolls in a popup too low for all actions.
+private struct RowActionOverlay: View {
+    let list: RowActionList
+    let onChoose: (RowAction) -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.18)
+                .ignoresSafeArea()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(list.shortcut.title)
+                    .font(.headline)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+
+                ViewThatFits(in: .vertical) {
+                    buttons
+                    ScrollViewReader { proxy in
+                        ScrollView(.vertical) { buttons }
+                            .onChange(of: list.focused) { _, action in proxy.scrollTo(action) }
+                    }
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: 320)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                    .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
+            )
+            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        }
+    }
+
+    private var buttons: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(list.actions, id: \.self) { action in
+                Button { onChoose(action) } label: {
+                    Label {
+                        Text(verbatim: action.title)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } icon: {
+                        Image(systemName: action.systemImage).frame(width: 18)
+                    }
+                }
+                .buttonStyle(DisambiguationButtonStyle(isPrimary: action == .run,
+                                                       isFocused: action == list.focused))
+                .accessibilityAddTraits(action == list.focused ? .isSelected : [])
+            }
         }
     }
 }

@@ -374,6 +374,8 @@ final class PopupController {
         let model = PopupFilterModel(app: app, columns: displayColumns, textScale: scale)
         model.onMenuDataChanged = { [weak self] in self?.onMenuDataChanged() }
         let editor = nativeEditor(for: model)
+        model.editor = editor
+        model.onCustomize = customizeHandler(for: model)
         let measureView = rootView(content, model: model, editor: editor, width: width,
                                    height: nil, scrolls: false)
         let measurer = NSHostingController(rootView: measureView)
@@ -432,6 +434,7 @@ final class PopupController {
             onManageHidden: { [weak self] in self?.onManageHidden() },
             onShowGuide: { [weak self] in self?.onShowGuide() },
             onActivate: { [weak self] shortcut in self?.activate(shortcut) },
+            onRowAction: { [weak self] action in self?.perform(action) },
             onCustomize: customizeHandler(for: model),
             editor: editor
         )
@@ -537,15 +540,9 @@ final class PopupController {
                     || (keyModifiers == [.command, .shift] && key == "z") {
                     return event
                 }
-                if keyModifiers.isEmpty, editor?.hasMarkedText() != true,
-                   let model = self.filterModel, model.allowsPlainKeyCommands,
-                   let shortcut = model.selectedShortcut {
-                    switch event.charactersIgnoringModifiers?.lowercased() {
-                    case "f": model.toggleFavourite(shortcut); return nil
-                    case "e": model.exportRequest += 1; return nil
-                    case "s": self.onOpenSettings(); return nil
-                    default: break
-                    }
+                if self.filterModel?.actionList != nil {
+                    self.handleActionListKey(role)
+                    return nil
                 }
                 switch role {
                 case .escape:
@@ -594,6 +591,14 @@ final class PopupController {
                         return nil
                     }
                     return event
+                case .actions:
+                    guard let model = self.filterModel, model.canOpenActionList,
+                          editor?.hasMarkedText() != true else { return event }
+                    model.openActionList()
+                    if let list = model.actionList {
+                        announce(list.shortcut.title + ", " + list.focused.title, in: self.panel)
+                    }
+                    return nil
                 case .other:
                     // Chord invocation: ⌘ or ⌃ held + exactly one visible shortcut
                     // matches the key combo → invoke it directly.
@@ -823,6 +828,43 @@ final class PopupController {
         Task { AppRelauncher.offerRelaunch(pid: pid, bundleID: bundleID, appName: appName) }
     }
 
+    /// While the action list is open it takes every key, so that nothing reaches the
+    /// filter or the app's shortcuts behind it.
+    private func handleActionListKey(_ role: PopupKeyRole) {
+        guard let model = filterModel, let list = model.actionList else { return }
+        switch role {
+        case .escape:
+            _ = handleEscape()
+        case .move(let backwards):
+            model.actionList?.moveFocus(backwards: backwards)
+            if let title = model.actionList?.focused.title { announce(title, in: panel, priority: .medium) }
+        case .run:
+            perform(list.focused)
+        case .actions, .other:
+            break
+        }
+    }
+
+    private func perform(_ action: RowAction) {
+        guard let model = filterModel, let shortcut = model.actionList?.shortcut else { return }
+        model.actionList = nil
+        switch action {
+        case .run: activate(shortcut)
+        case .toggleFavourite: model.toggleFavourite(shortcut)
+        case .copy:
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(shortcut.keys, forType: .string)
+        case .hide: model.hideCommand(shortcut, inAllApps: false)
+        case .hideInAllApps: model.hideCommand(shortcut, inAllApps: true)
+        case .setShortcut: model.editor?.record(shortcut)
+        case .restoreDefault: model.editor?.restoreDefault(shortcut)
+        case .customize: model.onCustomize?(shortcut)
+        case .export: model.exportRequest += 1
+        case .settings: onOpenSettings()
+        case .cancel: break
+        }
+    }
+
     /// Dismisses the popup and fires the AX press action for `shortcut`.
     private func activate(_ shortcut: Shortcut) {
         guard let model = filterModel, let pid = model.app.pid, shortcut.axElement != nil else { return }
@@ -881,6 +923,10 @@ final class PopupController {
         }
         if let filterModel, filterModel.disambiguation != nil {
             withAnimation { filterModel.disambiguation = nil }
+            return true
+        }
+        if let filterModel, filterModel.actionList != nil {
+            filterModel.actionList = nil
             return true
         }
         if let filterModel, filterModel.hasQuery {

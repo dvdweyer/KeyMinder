@@ -26,14 +26,14 @@ let package = Package(
             "Support/SettingsPorter.swift", "Support/SettingsSync.swift", "Support/ShortcutExporter.swift",
             "Support/SpokenKeys.swift",
             "Support/UserKeyEquivalent.swift", "Support/UserKeyEquivalentStore.swift", "UI/Popup/MenuLayout.swift",
-            "UI/Popup/PopupKeyRole.swift", "UI/Popup/ShortcutRecording.swift",
+            "UI/Popup/PopupKeyRole.swift", "UI/Popup/RowAction.swift", "UI/Popup/ShortcutRecording.swift",
         ]),
         .testTarget(name: "KeyMinderTests", dependencies: ["KeyMinder"], path: "KeyMinderTests", exclude: [
             "ConflictDetectorTests.swift", "DoubleTapTriggerTests.swift", "PopupFilterModelTests.swift",
             "QuizModelTests.swift",
         ], sources: [
             "ColorContrastTests.swift", "CustomShortcutsBridgeTests.swift", "FavouritesStoreTests.swift", "IgnoreListStoreTests.swift",
-            "MenuLayoutTests.swift", "PopupKeyRoleTests.swift", "ScrapedStringPolicyTests.swift", "SettingsPorterTests.swift",
+            "MenuLayoutTests.swift", "PopupKeyRoleTests.swift", "RowActionTests.swift", "ScrapedStringPolicyTests.swift", "SettingsPorterTests.swift",
             "SettingsSyncLifecycleTests.swift", "SettingsSyncResolverTests.swift", "ShortcutExporterTests.swift",
             "ShortcutFormatterTests.swift", "ShortcutMatchingTests.swift", "ShortcutRecordingTests.swift", "SpokenKeysTests.swift",
             "SystemShortcutsProviderTests.swift", "UserKeyEquivalentTests.swift",
