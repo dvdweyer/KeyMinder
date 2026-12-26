@@ -317,6 +317,42 @@ final class PopupFilterModelTests: XCTestCase {
         }
     }
 
+    // MARK: - returnTarget
+
+    func testReturnTarget_followsTheFilterAndGivesWayToASelection() {
+        let section = makeSection("File", shortcuts: [
+            makeRunnable(title: "New Window", keys: "⌘N"),
+            makeRunnable(title: "Print…", keys: "⌘P"),
+            makeRunnable(title: "Page Setup…", keys: "⇧⌘P"),
+        ])
+        let model = makeModel(sections: [section])
+        XCTAssertNil(model.returnTarget)
+        model.query = "p"
+        XCTAssertEqual(model.returnTarget?.title, "Print…")
+        XCTAssertFalse(model.allowsPlainKeyCommands)
+        model.query = "pa"
+        XCTAssertEqual(model.returnTarget?.title, "Page Setup…")
+        XCTAssertEqual(model.returnTarget, model.returnShortcut)
+        model.selectNext()
+        XCTAssertNil(model.returnTarget)
+        XCTAssertNotNil(model.returnShortcut)
+        model.query = ""
+        XCTAssertNil(model.returnTarget)
+    }
+
+    func testReturnTarget_hiddenWhileRecordingOrDisambiguating() {
+        let print = makeRunnable(title: "Print…", keys: "⌘P")
+        let model = makeModel(sections: [makeSection("File", shortcuts: [print])])
+        model.query = "print"
+        model.recording = ShortcutRecording(shortcutID: print.id)
+        XCTAssertNil(model.returnTarget)
+        model.recording = nil
+        model.disambiguation = DisambiguationState(shortcuts: [print], appName: "TestApp", keyMinderAction: nil)
+        XCTAssertNil(model.returnTarget)
+        model.disambiguation = nil
+        XCTAssertEqual(model.returnTarget, print)
+    }
+
     // MARK: - query change resets selectedIndex
 
     func testQueryChange_resetsSelectedIndex() {

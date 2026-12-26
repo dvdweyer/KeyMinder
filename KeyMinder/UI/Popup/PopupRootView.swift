@@ -95,6 +95,12 @@ final class PopupFilterModel {
         return visibleShortcuts.first { $0.axElement != nil && matchesFilter($0) }
     }
 
+    /// The row to mark as Return's target while nothing is selected.
+    var returnTarget: Shortcut? {
+        guard selectedShortcut == nil, disambiguation == nil, recording == nil else { return nil }
+        return returnShortcut
+    }
+
     func selectNext() {
         let count = visibleShortcuts.count
         guard count > 0 else { return }
@@ -523,6 +529,10 @@ private struct FilterableShortcutsView: View {
                             }
                         }
                     }
+                    .onChange(of: model.returnTarget?.id) { _, id in
+                        // Without an anchor this scrolls only when the row is out of sight.
+                        if let id { proxy.scrollTo(id) }
+                    }
             }
         } else {
             grid
@@ -530,7 +540,8 @@ private struct FilterableShortcutsView: View {
     }
 
     private var grid: some View {
-        HStack(alignment: .top, spacing: MenuLayout.columnSpacing * scale) {
+        let returnTargetID = model.returnTarget?.id
+        return HStack(alignment: .top, spacing: MenuLayout.columnSpacing * scale) {
             ForEach(Array(model.columns.enumerated()), id: \.offset) { _, column in
                 VStack(alignment: .leading, spacing: MenuLayout.sectionSpacing * scale) {
                     ForEach(column) { section in
@@ -538,6 +549,7 @@ private struct FilterableShortcutsView: View {
                                         appID: model.app.bundleIdentifier ?? model.app.appName,
                                         conflicts: model.conflicts,
                                         selectedShortcutID: model.selectedShortcut?.id,
+                                        returnTargetID: returnTargetID,
                                         onActivate: onActivate,
                                         onCustomize: onCustomize,
                                         editor: editor,
@@ -738,6 +750,7 @@ struct MenuSectionView: View {
     var appID: String = ""
     var conflicts: [String: [ShortcutConflictEntry]] = [:]
     var selectedShortcutID: UUID? = nil
+    var returnTargetID: UUID? = nil
     var onActivate: (Shortcut) -> Void = { _ in }
     var onCustomize: ((Shortcut) -> Void)? = nil
     var editor: NativeShortcutEditor? = nil
@@ -795,6 +808,7 @@ struct MenuSectionView: View {
                                 ShortcutRow(shortcut: shortcut,
                                             appID: appID,
                                             selected: selectedShortcutID == shortcut.id,
+                                            isReturnTarget: returnTargetID == shortcut.id,
                                             showsFavouriteKey: selectedShortcutID == shortcut.id && model.allowsPlainKeyCommands,
                                             dimmed: model.isDimmed(shortcut),
                                             conflictHelp: conflicts[shortcut.keys].flatMap {
@@ -848,6 +862,8 @@ struct ShortcutRow: View {
     /// App identifier used to check and toggle favourite status.
     var appID: String = ""
     var selected: Bool = false
+    /// Return would run this row although it isn't selected: outlined, not filled.
+    var isReturnTarget = false
     var showsFavouriteKey = false
     /// Fades the row and disables pointer activation.
     var dimmed: Bool = false
@@ -961,6 +977,10 @@ struct ShortcutRow: View {
         .overlay(
             RoundedRectangle(cornerRadius: 4)
                 .strokeBorder(ThemeSettings.shared.keyAccent, lineWidth: recording == nil ? 0 : 1)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Color.accentColor.opacity(0.6), lineWidth: isReturnTarget ? 1 : 0)
         )
         .onHover { hovered = $0 }
         .onTapGesture { if clickable && recording == nil { onActivate(shortcut) } }
