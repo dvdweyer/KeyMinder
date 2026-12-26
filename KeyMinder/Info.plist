@@ -30,6 +30,8 @@
 	<true/>
 	<key>KMReleaseChannel</key>
 	<string>$(KM_RELEASE_CHANNEL)</string>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>

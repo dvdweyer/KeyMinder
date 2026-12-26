@@ -55,11 +55,11 @@ No runtime exceptions in Hardened Runtime (no JIT, no unsigned executable memory
 
 ## 2. Dependency Audit
 
-**One third-party dependency:** Sparkle 2.11.0 (SPM, `https://github.com/sparkle-project/Sparkle`). All other dependencies are Apple system frameworks:
+**One third-party dependency:** Sparkle 2.11.1 (SPM, `https://github.com/sparkle-project/Sparkle`). All other dependencies are Apple system frameworks:
 
 | Framework / Library | Purpose |
 |---------------------|---------|
-| **Sparkle 2.11.0** | Auto-updater (`SPUStandardUpdaterController`) |
+| **Sparkle 2.11.1** | Auto-updater (`SPUStandardUpdaterController`) |
 | AppKit / SwiftUI | UI |
 | ApplicationServices | Accessibility API (`AXUIElement*`) |
 | Carbon.HIToolbox | Global hotkey (`RegisterEventHotKey`) |
@@ -70,9 +70,9 @@ No runtime exceptions in Hardened Runtime (no JIT, no unsigned executable memory
 
 No Podfile or Cartfile. No binary blobs, pre-built XCFrameworks, or vendored `.a`/`.dylib` files beyond the Sparkle XCFramework fetched by SPM.
 
-**CVE exposure:** Sparkle 2.x uses Ed25519 signatures to verify update packages before installation; update feeds are fetched over HTTPS. The project pins Sparkle at 2.11.0 via `Package.resolved`. Review release notes on Sparkle version bumps.
+**CVE exposure:** Sparkle 2.x uses Ed25519 signatures to verify update packages before installation; update feeds are fetched over HTTPS. The project pins Sparkle at 2.11.1 via `Package.resolved`. Review release notes on Sparkle version bumps.
 
-**Auto-updater:** Sparkle 2.11.0 (added v0.1.84). `SPUStandardUpdaterController` is instantiated in `AppDelegate` with a custom `UpdaterDelegate` that suppresses Sparkle's own first-run permission dialog (v0.1.90) — the onboarding wizard handles this preference instead. The Ed25519 signing key lives in the macOS Keychain (never in the repo); the public key is embedded in `Info.plist → SUPublicEDKey`. Update packages are downloaded and verified by Sparkle before installation; no app code executes during the update process.
+**Auto-updater:** Sparkle 2.11.1 (added v0.1.84). `SPUStandardUpdaterController` is instantiated in `AppDelegate` with a custom `UpdaterDelegate` that suppresses Sparkle's own first-run permission dialog (v0.1.90) — the onboarding wizard handles this preference instead. The Ed25519 signing key lives in the macOS Keychain (never in the repo); the public key is embedded in `Info.plist → SUPublicEDKey`. Update packages are downloaded and verified by Sparkle before installation; no app code executes during the update process.
 
 ---
 
@@ -259,7 +259,7 @@ This section has **no actionable findings**.
 
 ## 7. Update & Distribution Mechanism
 
-**Auto-updater: Sparkle 2.11.0** (added v0.1.84). `SPUStandardUpdaterController` fetches `https://keyminder.app/appcast.xml` and verifies each update package with Ed25519 before installation. The signing key is stored in the macOS Keychain and never leaves the developer machine; the public key is embedded in `Info.plist → SUPublicEDKey`. No app code is involved in the download or verification — Sparkle handles this entirely. The "Check for Updates Automatically" user preference is written to `SUEnableAutomaticChecks` in `UserDefaults`; Sparkle reads this key directly and falls back to `Info.plist`, which turns the checks on.
+**Auto-updater: Sparkle 2.11.1** (added v0.1.84). `SPUStandardUpdaterController` fetches `https://keyminder.app/appcast.xml` and verifies each update package with Ed25519 before installation. The signing key is stored in the macOS Keychain and never leaves the developer machine; the public key is embedded in `Info.plist → SUPublicEDKey`. No app code is involved in the download or verification — Sparkle handles this entirely. The "Check for Updates Automatically" user preference is written to `SUEnableAutomaticChecks` in `UserDefaults`; Sparkle reads this key directly and falls back to `Info.plist`, which turns the checks on.
 
 **Distribution path:** Developer ID + Hardened Runtime + `xcrun notarytool` (documented in `CLAUDE.md` and `scripts/release.sh`). Hardened Runtime is correctly enabled on both Debug and Release configs. ✓
 

@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- Sparkle, the updater, is now version 2.11.1, which includes security fixes. It refuses updates that come as installer packages, which KeyMinder doesn’t use.
 - ← and → move the selection to the neighbouring column of the popup. While you edit the filter text, they still move the cursor.
 - Space opens a list of actions for the selected command: run, favourite, copy, hide, change the shortcut, export and settings. It replaces the keys F, E and S, so that letters always go into the filter.
 - Two new tips explain Return with the arrow keys, and Space with the right-click menu.
