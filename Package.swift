@@ -26,13 +26,14 @@ let package = Package(
             "Support/SettingsPorter.swift", "Support/SettingsSync.swift", "Support/ShortcutExporter.swift",
             "Support/SpokenKeys.swift",
             "Support/UserKeyEquivalent.swift", "Support/UserKeyEquivalentStore.swift", "UI/Popup/MenuLayout.swift",
+            "UI/Popup/PopupKeyRole.swift",
         ]),
         .testTarget(name: "KeyMinderTests", dependencies: ["KeyMinder"], path: "KeyMinderTests", exclude: [
             "ConflictDetectorTests.swift", "DoubleTapTriggerTests.swift", "PopupFilterModelTests.swift",
             "QuizModelTests.swift",
         ], sources: [
             "CustomShortcutsBridgeTests.swift", "FavouritesStoreTests.swift", "IgnoreListStoreTests.swift",
-            "MenuLayoutTests.swift", "ScrapedStringPolicyTests.swift", "SettingsPorterTests.swift",
+            "MenuLayoutTests.swift", "PopupKeyRoleTests.swift", "ScrapedStringPolicyTests.swift", "SettingsPorterTests.swift",
             "SettingsSyncLifecycleTests.swift", "SettingsSyncResolverTests.swift", "ShortcutExporterTests.swift",
             "ShortcutFormatterTests.swift", "ShortcutMatchingTests.swift", "SpokenKeysTests.swift",
             "SystemShortcutsProviderTests.swift", "UserKeyEquivalentTests.swift",

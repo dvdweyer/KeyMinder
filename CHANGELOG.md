@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- App shortcuts with Return or Tab, such as ⌘↩ or ⌃⇥, work while the popup is open. Before, they ran the first match or moved the selection.
 - With “Always show favourites” on, Return runs only a command that matches the filter, no longer a pinned one that doesn’t. The match count and the “No matching shortcuts” message leave such favourites out too.
 - Shortcut editing refuses an app whose preferences file is a link, so an app can’t use KeyMinder’s Full Disk Access to get a copy of protected settings.
 - A changed shortcut is read back after saving, and the popup says so if it wasn’t kept.

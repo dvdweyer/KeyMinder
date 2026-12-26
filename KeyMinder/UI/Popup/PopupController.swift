@@ -521,6 +521,7 @@ final class PopupController {
                     return nil
                 }
                 let keyModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+                let role = PopupKeyRole(keyCode: event.keyCode, modifierFlags: event.modifierFlags)
                 let isArrowNavigation = keyModifiers.isEmpty && [125, 126].contains(event.keyCode)
                 let isReturn = event.keyCode == 36 || event.keyCode == 76
                 let editor = self.panel?.firstResponder as? NSTextView
@@ -543,14 +544,11 @@ final class PopupController {
                     default: break
                     }
                 }
-                switch event.keyCode {
-                case 53: // Esc
+                switch role {
+                case .escape:
                     _ = self.handleEscape()
                     return nil
-                case 48, // Tab
-                     125 where isArrowNavigation, // Down
-                     126 where isArrowNavigation: // Up
-                    let backwards = event.keyCode == 126 || event.modifierFlags.contains(.shift)
+                case .move(let backwards):
                     if let model = self.filterModel, let d = model.disambiguation {
                         let count = d.buttonCount
                         if backwards {
@@ -574,7 +572,7 @@ final class PopupController {
                         ])
                     }
                     return nil
-                case 36, 76: // Return / numpad Enter
+                case .run:
                     if let model = self.filterModel, let d = model.disambiguation {
                         let idx = model.disambiguationFocusedIndex
                         if idx < d.shortcuts.count {
@@ -595,7 +593,7 @@ final class PopupController {
                         return nil
                     }
                     return event
-                default:
+                case .other:
                     // Chord invocation: ⌘ or ⌃ held + exactly one visible shortcut
                     // matches the key combo → invoke it directly.
                     let flags = event.modifierFlags
@@ -626,7 +624,8 @@ final class PopupController {
                             }
                         }
                     }
-                    return event
+                    // The filter field would take ⌥↩ as text and ⌃⇥ as a change of focus.
+                    return isReturn || event.keyCode == 48 ? nil : event
                 }
             }
         ) {
