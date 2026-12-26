@@ -4,6 +4,8 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- With “Always show favourites” on, Return runs only a command that matches the filter, no longer a pinned one that doesn’t. The match count and the “No matching shortcuts” message leave such favourites out too.
+
 ## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-22)
 
 ### New since build 655

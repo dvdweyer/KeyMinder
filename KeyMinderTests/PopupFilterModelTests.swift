@@ -242,6 +242,81 @@ final class PopupFilterModelTests: XCTestCase {
         XCTAssertEqual(model.matchCount, 0)
     }
 
+    // MARK: - always-shown favourites
+
+    /// Runs `body` with "Always show favourites" on and `pinned` as a favourite, then puts the
+    /// stored values back.
+    private func withPinnedFavourite(_ pinned: Shortcut, then body: () -> Void) {
+        let defaults = UserDefaults.standard
+        let keys = ["alwaysShowFavourites", "pinnedShortcuts"]
+        let saved = keys.map { defaults.object(forKey: $0) }
+        defer {
+            for (key, value) in zip(keys, saved) {
+                if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+            }
+            FavouritesStore.shared.reload()
+        }
+        defaults.set([String](), forKey: "pinnedShortcuts")
+        FavouritesStore.shared.reload()
+        defaults.alwaysShowFavourites = true
+        FavouritesStore.shared.toggle(pinned, appID: "TestApp")
+        body()
+    }
+
+    private func makeRunnable(title: String, keys: String) -> Shortcut {
+        Shortcut(title: title, keys: keys, axElement: AXUIElementCreateSystemWide(), isDisabled: false)
+    }
+
+    func testReturn_skipsPinnedFavouriteThatDoesNotMatch() {
+        let pinned = makeRunnable(title: "New Window", keys: "⌘N")
+        let section = makeSection("File", shortcuts: [pinned, makeRunnable(title: "Print…", keys: "⌘P")])
+        withPinnedFavourite(pinned) {
+            let model = makeModel(sections: [section])
+            model.query = "print"
+            XCTAssertEqual(model.visibleShortcuts.map(\.title), ["New Window", "Print…"])
+            XCTAssertEqual(model.returnShortcut?.title, "Print…")
+            XCTAssertEqual(model.matchCount, 1)
+            XCTAssertEqual(model.displayableCount, 2)
+            XCTAssertFalse(model.hasNoMatches)
+        }
+    }
+
+    func testReturn_respectsTheModifierFilterForPinnedFavourites() {
+        let pinned = makeRunnable(title: "Save", keys: "⌘S")
+        let section = makeSection("File", shortcuts: [pinned, makeRunnable(title: "Save As…", keys: "⇧⌘S")])
+        withPinnedFavourite(pinned) {
+            let model = makeModel(sections: [section])
+            model.query = "save"
+            XCTAssertEqual(model.returnShortcut?.title, "Save")
+            model.toggleModifier("⇧")
+            model.toggleModifier("⌘")
+            XCTAssertEqual(model.returnShortcut?.title, "Save As…")
+        }
+    }
+
+    func testReturn_runsNothingWhenOnlyPinnedFavouritesAreLeft() {
+        let pinned = makeRunnable(title: "New Window", keys: "⌘N")
+        withPinnedFavourite(pinned) {
+            let model = makeModel(sections: [makeSection("File", shortcuts: [pinned])])
+            model.query = "xyz"
+            XCTAssertEqual(model.visibleShortcuts.map(\.title), ["New Window"])
+            XCTAssertNil(model.returnShortcut)
+            XCTAssertEqual(model.matchCount, 0)
+            XCTAssertTrue(model.hasNoMatches)
+        }
+    }
+
+    func testReturn_runsASelectedFavouriteThatDoesNotMatch() {
+        let pinned = makeRunnable(title: "New Window", keys: "⌘N")
+        let section = makeSection("File", shortcuts: [pinned, makeRunnable(title: "Print…", keys: "⌘P")])
+        withPinnedFavourite(pinned) {
+            let model = makeModel(sections: [section])
+            model.query = "print"
+            model.selectNext()
+            XCTAssertEqual(model.returnShortcut?.title, "New Window")
+        }
+    }
+
     // MARK: - query change resets selectedIndex
 
     func testQueryChange_resetsSelectedIndex() {

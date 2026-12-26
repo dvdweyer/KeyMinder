@@ -87,10 +87,12 @@ final class PopupFilterModel {
         query.isEmpty && selectedShortcut != nil && disambiguation == nil && recording == nil
     }
 
+    /// The row Return runs: the selection, else the first runnable match. Favourites that are
+    /// only visible because they are always shown don't count as matches.
     var returnShortcut: Shortcut? {
         if let selectedShortcut { return selectedShortcut }
         guard hasQuery else { return nil }
-        return visibleShortcuts.first { $0.axElement != nil }
+        return visibleShortcuts.first { $0.axElement != nil && matchesFilter($0) }
     }
 
     func selectNext() {
@@ -257,7 +259,14 @@ final class PopupFilterModel {
     }
 
     var displayableCount: Int { countRows(where: isDisplayable) }
-    var matchCount: Int { countRows(where: isShown) }
+    var matchCount: Int {
+        countRows { isDisplayable($0) && ($0.isDisabled ? $0.matches(activeQuery) : matchesFilter($0)) }
+    }
+
+    /// True when a filter matches nothing. Always-shown favourites can still be visible then.
+    var hasNoMatches: Bool {
+        (hasQuery || hasToggledModifiers || showOnlyFavourites) && matchCount == 0
+    }
 
     /// Shortcuts sharing a key string, by key string — forwarded to `MenuSectionView`
     /// to flag conflicted rows. Empty when the setting is off.
@@ -489,7 +498,8 @@ private struct FilterableShortcutsView: View {
 
     @ViewBuilder
     private var contentView: some View {
-        if (model.hasQuery || model.hasToggledModifiers || model.showOnlyFavourites), model.matchCount == 0 {
+        let hasNoMatches = model.hasNoMatches
+        if hasNoMatches {
             HStack {
                 PopupMessageView(text: "No matching shortcuts", systemImage: "magnifyingglass", compact: true)
                 Button("Clear Filter") {
@@ -499,6 +509,9 @@ private struct FilterableShortcutsView: View {
                     searchFocused = true
                 }
             }
+        }
+        if hasNoMatches && model.visibleShortcuts.isEmpty {
+            EmptyView()
         } else if scrolls {
             ScrollViewReader { proxy in
                 ScrollView(.vertical) { grid }
