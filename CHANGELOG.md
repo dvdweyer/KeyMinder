@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- A favourite stays a favourite when you change its shortcut in the popup, and when you restore the default.
 - While you type a filter, an outline marks the command that Return will run.
 - App shortcuts with Return or Tab, such as ⌘↩ or ⌃⇥, work while the popup is open. Before, they ran the first match or moved the selection.
 - With “Always show favourites” on, Return runs only a command that matches the filter, no longer a pinned one that doesn’t. The match count and the “No matching shortcuts” message leave such favourites out too.

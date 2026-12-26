@@ -809,6 +809,9 @@ final class PopupController {
             }
             return
         }
+        if let value, let newKeys = SystemShortcutsProvider.formatUserKeyEquivalent(value) {
+            FavouritesStore.shared.keysChanged(for: shortcut, to: newKeys, appID: bundleID)
+        }
         model.recording = nil
         let appName = model.app.appName
         hide()
