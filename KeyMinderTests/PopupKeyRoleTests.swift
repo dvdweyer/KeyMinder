@@ -19,6 +19,8 @@ final class PopupKeyRoleTests: XCTestCase {
         XCTAssertEqual(role(returnKey), .run)
         XCTAssertEqual(role(enter), .run)
         XCTAssertEqual(role(49), .actions)
+        XCTAssertEqual(role(123, [.numericPad, .function]), .moveColumn(right: false))
+        XCTAssertEqual(role(124, [.numericPad, .function]), .moveColumn(right: true))
     }
 
     func testSpaceWithModifiersIsLeftToTheAppAndTheFilter() {
@@ -29,7 +31,7 @@ final class PopupKeyRoleTests: XCTestCase {
 
     func testReturnAndTabWithModifiersAreLeftToTheApp() {
         for flags: NSEvent.ModifierFlags in [.command, .control, .option, [.command, .shift], [.control, .shift]] {
-            for key in [tab, returnKey, enter, down, up] {
+            for key in [tab, returnKey, enter, down, up, 123, 124] {
                 XCTAssertEqual(role(key, flags), .other, "\(key) \(flags)")
             }
         }

@@ -54,6 +54,23 @@ enum MenuLayout {
             + CGFloat(gaps)            * rowSpacing
     }
 
+    /// Removes leading, trailing, and consecutive separators from an already-filtered list.
+    static func cleanSeparators(_ items: [Shortcut]) -> [Shortcut] {
+        var result: [Shortcut] = []
+        var lastWasSeparator = true
+        for item in items {
+            if item.isSeparator {
+                if !lastWasSeparator { result.append(item) }
+                lastWasSeparator = true
+            } else {
+                result.append(item)
+                lastWasSeparator = false
+            }
+        }
+        if result.last?.isSeparator == true { result.removeLast() }
+        return result
+    }
+
     // MARK: - Section splitting
 
     /// Splits sections that exceed `maxHeight` into continuation pieces with the

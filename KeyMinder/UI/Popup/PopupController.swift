@@ -528,7 +528,7 @@ final class PopupController {
                 }
                 let keyModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
                 let role = PopupKeyRole(keyCode: event.keyCode, modifierFlags: event.modifierFlags)
-                let isArrowNavigation = keyModifiers.isEmpty && [125, 126].contains(event.keyCode)
+                let isArrowNavigation = keyModifiers.isEmpty && [123, 124, 125, 126].contains(event.keyCode)
                 let isReturn = event.keyCode == 36 || event.keyCode == 76
                 let editor = self.panel?.firstResponder as? NSTextView
                 if (isArrowNavigation || isReturn), editor?.hasMarkedText() == true {
@@ -561,14 +561,15 @@ final class PopupController {
                     } else {
                         self.filterModel?.selectNext()
                     }
-                    if let model = self.filterModel, let shortcut = model.selectedShortcut,
-                       model.disambiguation == nil, let panel = self.panel {
-                        let conflict = model.conflicts[shortcut.keys].flatMap {
-                            Shortcut.conflictHelp(for: shortcut.id, among: $0)
-                        }
-                        announce(shortcutAccessibilityLabel(shortcut, conflictHelp: conflict),
-                                 in: panel, priority: .medium)
-                    }
+                    self.announceSelection()
+                    return nil
+                case .moveColumn(let right):
+                    guard let model = self.filterModel else { return event }
+                    guard model.disambiguation == nil else { return nil }
+                    guard model.movesBetweenColumns else { return event }
+                    let isMirrored = NSApp.userInterfaceLayoutDirection == .rightToLeft
+                    model.selectColumn(after: right != isMirrored)
+                    self.announceSelection()
                     return nil
                 case .run:
                     if let model = self.filterModel, let d = model.disambiguation {
@@ -828,6 +829,15 @@ final class PopupController {
         Task { AppRelauncher.offerRelaunch(pid: pid, bundleID: bundleID, appName: appName) }
     }
 
+    private func announceSelection() {
+        guard let model = filterModel, let shortcut = model.selectedShortcut,
+              model.disambiguation == nil else { return }
+        let conflict = model.conflicts[shortcut.keys].flatMap {
+            Shortcut.conflictHelp(for: shortcut.id, among: $0)
+        }
+        announce(shortcutAccessibilityLabel(shortcut, conflictHelp: conflict), in: panel, priority: .medium)
+    }
+
     /// While the action list is open it takes every key, so that nothing reaches the
     /// filter or the app's shortcuts behind it.
     private func handleActionListKey(_ role: PopupKeyRole) {
@@ -840,7 +850,7 @@ final class PopupController {
             if let title = model.actionList?.focused.title { announce(title, in: panel, priority: .medium) }
         case .run:
             perform(list.focused)
-        case .actions, .other:
+        case .moveColumn, .actions, .other:
             break
         }
     }

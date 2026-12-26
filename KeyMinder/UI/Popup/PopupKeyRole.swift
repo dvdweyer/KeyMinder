@@ -6,6 +6,8 @@ enum PopupKeyRole: Equatable {
     case escape
     /// Moves the selection, or the focused button of the disambiguation overlay.
     case move(backwards: Bool)
+    /// Moves the selection to the column on that side, or the cursor in the filter text.
+    case moveColumn(right: Bool)
     /// Runs the selection or the first match.
     case run
     /// Opens the action list of the selected row; without one, Space is text for the filter.
@@ -21,6 +23,8 @@ enum PopupKeyRole: Equatable {
         case 48 where modifiers.isEmpty || modifiers == .shift: self = .move(backwards: modifiers == .shift)
         case 125 where modifiers.isEmpty: self = .move(backwards: false)
         case 126 where modifiers.isEmpty: self = .move(backwards: true)
+        case 123 where modifiers.isEmpty: self = .moveColumn(right: false)
+        case 124 where modifiers.isEmpty: self = .moveColumn(right: true)
         case 36 where modifiers.isEmpty, 76 where modifiers.isEmpty: self = .run
         case 49 where modifiers.isEmpty: self = .actions
         default: self = .other

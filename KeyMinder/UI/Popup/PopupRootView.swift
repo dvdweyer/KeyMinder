@@ -132,6 +132,54 @@ final class PopupFilterModel {
         selectedIndex = ((selectedIndex ?? count) - 1 + count) % count
     }
 
+    /// ← and → change the column, unless they are needed to edit the filter text: once a row
+    /// is selected, typing starts over at the end of the text anyway.
+    var movesBetweenColumns: Bool { selectedShortcut != nil || query.isEmpty }
+
+    /// Selects the row at about the same height in the next column that has visible rows,
+    /// starting over at the other side after the last one.
+    func selectColumn(after: Bool) {
+        guard !visibleShortcuts.isEmpty else { return }
+        guard let selected = selectedShortcut else {
+            selectedIndex = 0
+            return
+        }
+        let rows = columns.map(rowOffsets)
+        guard let column = rows.firstIndex(where: { $0.contains { $0.id == selected.id } }),
+              let offset = rows[column].first(where: { $0.id == selected.id })?.y else { return }
+        for step in 1..<max(rows.count, 1) {
+            let candidates = rows[(column + (after ? step : rows.count - step)) % rows.count]
+            if let nearest = candidates.min(by: { abs($0.y - offset) < abs($1.y - offset) }) {
+                selectedIndex = visibleShortcuts.firstIndex { $0.id == nearest.id }
+                return
+            }
+        }
+    }
+
+    /// The selectable rows of a column with their estimated top edges, as `MenuSectionView`
+    /// lays them out under the current filter.
+    private func rowOffsets(in column: [MenuSection]) -> [(id: UUID, y: CGFloat)] {
+        var result: [(id: UUID, y: CGFloat)] = []
+        var y: CGFloat = 0
+        for section in column {
+            let groups = section.groups.filter(groupPassesFilter)
+                .map { (title: $0.title, items: MenuLayout.cleanSeparators($0.shortcuts.filter(isShown))) }
+                .filter { !$0.items.isEmpty }
+            guard !groups.isEmpty else { continue }
+            y += MenuLayout.headerHeight
+            for group in groups {
+                if group.title != nil { y += MenuLayout.rowSpacing + MenuLayout.subGroupHeaderHeight }
+                for item in group.items {
+                    y += MenuLayout.rowSpacing
+                    if !item.isSeparator && !item.isDisabled { result.append((item.id, y)) }
+                    y += item.isSeparator ? MenuLayout.separatorHeight : MenuLayout.rowHeight
+                }
+            }
+            y += MenuLayout.sectionSpacing
+        }
+        return result
+    }
+
     /// Whether the initial, unfiltered grid fits without scrolling.
     var fitsWithoutScrolling: Bool
 
@@ -826,23 +874,6 @@ struct MenuSectionView: View {
         model.groupPassesFilter(group) && group.shortcuts.contains { !$0.isSeparator && model.isShown($0) }
     }
 
-    /// Removes leading, trailing, and consecutive separators from an already-filtered list.
-    private func cleanSeparators(_ items: [Shortcut]) -> [Shortcut] {
-        var result: [Shortcut] = []
-        var lastWasSeparator = true
-        for item in items {
-            if item.isSeparator {
-                if !lastWasSeparator { result.append(item) }
-                lastWasSeparator = true
-            } else {
-                result.append(item)
-                lastWasSeparator = false
-            }
-        }
-        if result.last?.isSeparator == true { result.removeLast() }
-        return result
-    }
-
     private var hasVisibleContent: Bool {
         section.groups.contains { groupHasContent($0) }
     }
@@ -865,7 +896,7 @@ struct MenuSectionView: View {
                         if let groupTitle = group.title {
                             SubGroupHeader(title: groupTitle)
                         }
-                        let items = cleanSeparators(group.shortcuts.filter { model.isShown($0) })
+                        let items = MenuLayout.cleanSeparators(group.shortcuts.filter { model.isShown($0) })
                         ForEach(items) { shortcut in
                             if shortcut.isSeparator {
                                 Divider().padding(.horizontal, 8 * scale)

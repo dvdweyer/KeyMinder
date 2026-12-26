@@ -703,4 +703,67 @@ final class PopupFilterModelTests: XCTestCase {
         model.advanceTip()
         XCTAssertNil(model.currentTip)
     }
+
+    // MARK: - Moving between columns
+
+    private func makeColumnsModel() -> PopupFilterModel {
+        func section(_ name: String, _ count: Int) -> MenuSection {
+            makeSection(name, shortcuts: (1...count).map { makeShortcut(title: "\(name)\($0)", keys: "⌘\($0)") })
+        }
+        let columns = [[section("a", 3), section("b", 3)], [section("c", 8)], [section("d", 2)]]
+        let app = AppShortcuts(appName: "TestApp", bundleIdentifier: nil, icon: nil,
+                               sections: columns.flatMap { $0 }, includesItemsWithoutShortcuts: false)
+        return PopupFilterModel(app: app, columns: columns)
+    }
+
+    private func select(_ title: String, in model: PopupFilterModel) {
+        model.selectedIndex = model.visibleShortcuts.firstIndex { $0.title == title }
+    }
+
+    func testSelectColumn_staysAtTheSameHeightAndWraps() {
+        let model = makeColumnsModel()
+        model.selectColumn(after: true)
+        XCTAssertEqual(model.selectedShortcut?.title, "a1")
+
+        select("a2", in: model)
+        for expected in ["c2", "d2", "a2"] {
+            model.selectColumn(after: true)
+            XCTAssertEqual(model.selectedShortcut?.title, expected)
+        }
+        for expected in ["d2", "c2", "a2"] {
+            model.selectColumn(after: false)
+            XCTAssertEqual(model.selectedShortcut?.title, expected)
+        }
+        // The second section's header and gap push "b1" down from the 4th row to about the 6th.
+        select("b1", in: model)
+        model.selectColumn(after: true)
+        XCTAssertEqual(model.selectedShortcut?.title, "c6")
+        model.selectColumn(after: true)
+        XCTAssertEqual(model.selectedShortcut?.title, "d2")
+    }
+
+    func testSelectColumn_skipsColumnsWithoutMatches() {
+        let model = makeColumnsModel()
+        model.query = "2"
+        XCTAssertFalse(model.movesBetweenColumns, "the arrows edit the text until a row is selected")
+        model.selectNext()
+        XCTAssertTrue(model.movesBetweenColumns)
+        XCTAssertEqual(model.selectedShortcut?.title, "a2")
+
+        model.query = "3"
+        select("b3", in: model)
+        for expected in ["c3", "a3"] {
+            model.selectColumn(after: true)
+            XCTAssertEqual(model.selectedShortcut?.title, expected)
+        }
+    }
+
+    func testSelectColumn_staysPutInASingleColumn() {
+        let model = makeModel(sections: [makeSection("File", shortcuts: [
+            makeShortcut(title: "A", keys: "⌘A"), makeShortcut(title: "B", keys: "⌘B"),
+        ])])
+        model.selectedIndex = 1
+        model.selectColumn(after: true)
+        XCTAssertEqual(model.selectedIndex, 1)
+    }
 }
