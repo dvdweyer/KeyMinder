@@ -928,6 +928,10 @@ struct ShortcutRow: View {
         }
         return isFavourite ? "Remove from favourites" : "Add to favourites"
     }
+    /// Orange marks a note that needs attention; its text stays in the normal colour.
+    private var recordingBorder: Color {
+        recording.map { $0.note == .prompt } ?? true ? ThemeSettings.shared.keyAccent : .orange
+    }
     private var canFavourite: Bool { !dimmed && !appID.isEmpty }
 
     private func copyShortcut() {
@@ -955,13 +959,13 @@ struct ShortcutRow: View {
                 }
                 keysText(recording.map { $0.preview.isEmpty ? "…" : $0.preview } ?? shortcut.keys)
                     .font(.system(size: 12 * scale, weight: .medium, design: .rounded))
-                    .foregroundStyle(dimmed ? Theme.fadedText : ThemeSettings.shared.keyAccent)
+                    .foregroundStyle(dimmed ? Theme.fadedText : ThemeSettings.shared.keyAccentText)
             }
             .frame(width: Theme.keyColumnWidth * scale, alignment: .trailing)
             if let recording {
                 recordingNote(recording)
                     .font(.system(size: 11 * scale))
-                    .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.orange)
+                    .foregroundStyle(recording.note == .prompt ? Color.secondary : Color.primary)
                     .lineLimit(1)
                     .truncationMode(.tail)
             } else if isUnavailable {
@@ -982,7 +986,7 @@ struct ShortcutRow: View {
             Button(action: onToggleFavourite) {
                 Image(systemName: isFavourite ? "star.fill" : "star")
                     .font(.system(size: 10 * scale))
-                    .foregroundStyle(isFavourite ? ThemeSettings.shared.keyAccent : Color.secondary.opacity(0.5))
+                    .foregroundStyle(isFavourite ? ThemeSettings.shared.keyAccentText : Color.secondary.opacity(0.5))
             }
             .buttonStyle(.plain)
             .opacity(showStar ? 1 : 0)
@@ -1000,7 +1004,7 @@ struct ShortcutRow: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(ThemeSettings.shared.keyAccent, lineWidth: recording == nil ? 0 : 1)
+                .strokeBorder(recordingBorder, lineWidth: recording == nil ? 0 : 1)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 4)
@@ -1086,7 +1090,7 @@ private struct ModifierToggle: View {
         Button(action: action) {
             Text(String(glyph))
                 .font(.system(size: 12 * scale, weight: .medium, design: .rounded))
-                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccent)
+                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccentText)
                 .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
@@ -1112,7 +1116,7 @@ private struct FavouritesToggle: View {
         Button(action: action) {
             Image(systemName: isActive ? "star.fill" : "star")
                 .font(.system(size: 11 * scale, weight: .medium))
-                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccent)
+                .foregroundStyle(isActive ? Theme.activeToggleForeground : ThemeSettings.shared.keyAccentText)
                 .frame(width: 22 * scale, height: 22 * scale)
                 .background(isActive ? ThemeSettings.shared.keyAccent : Color.clear,
                             in: RoundedRectangle(cornerRadius: 4))
@@ -1390,7 +1394,7 @@ private struct DisambiguationButtonStyle: ButtonStyle {
                     .strokeBorder(ThemeSettings.shared.keyAccent, lineWidth: 1.5)
                     .opacity(isFocused ? 1 : 0)
             )
-            .foregroundStyle(isPrimary ? ThemeSettings.shared.keyAccent : Color.primary)
+            .foregroundStyle(isPrimary ? ThemeSettings.shared.keyAccentText : Color.primary)
     }
 }
 

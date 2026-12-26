@@ -269,7 +269,6 @@ private struct WelcomePermissionStep: View {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                     Text("Access granted")
-                        .foregroundStyle(.green)
                         .fontWeight(.medium)
                 } else {
                     ProgressView().scaleEffect(0.75).frame(width: 16, height: 16)

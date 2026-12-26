@@ -140,8 +140,8 @@ struct PermissionGuideView: View {
                     Text("Access granted for all or selected apps", tableName: "PermissionGuide")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
                 }
-                .foregroundStyle(.green)
                 .font(.subheadline.weight(.medium))
                 .fixedSize()
             }

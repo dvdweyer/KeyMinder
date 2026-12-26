@@ -22,7 +22,7 @@ let package = Package(
             "Settings/AppIconVariant.swift", "Settings/DoubleTapTrigger.swift", "Settings/FavouritesStore.swift",
             "Settings/GlobalHotkey.swift", "Settings/IgnoreListStore.swift", "Settings/MenuBarIconStyle.swift",
             "Settings/PopupDisplayMode.swift", "Settings/PopupTextSize.swift", "Settings/ThemeSettings.swift",
-            "Support/CustomShortcutsBridge.swift", "Support/FullDiskAccess.swift", "Support/Logging.swift",
+            "Support/ColorContrast.swift", "Support/CustomShortcutsBridge.swift", "Support/FullDiskAccess.swift", "Support/Logging.swift",
             "Support/SettingsPorter.swift", "Support/SettingsSync.swift", "Support/ShortcutExporter.swift",
             "Support/SpokenKeys.swift",
             "Support/UserKeyEquivalent.swift", "Support/UserKeyEquivalentStore.swift", "UI/Popup/MenuLayout.swift",
@@ -32,7 +32,7 @@ let package = Package(
             "ConflictDetectorTests.swift", "DoubleTapTriggerTests.swift", "PopupFilterModelTests.swift",
             "QuizModelTests.swift",
         ], sources: [
-            "CustomShortcutsBridgeTests.swift", "FavouritesStoreTests.swift", "IgnoreListStoreTests.swift",
+            "ColorContrastTests.swift", "CustomShortcutsBridgeTests.swift", "FavouritesStoreTests.swift", "IgnoreListStoreTests.swift",
             "MenuLayoutTests.swift", "PopupKeyRoleTests.swift", "ScrapedStringPolicyTests.swift", "SettingsPorterTests.swift",
             "SettingsSyncLifecycleTests.swift", "SettingsSyncResolverTests.swift", "ShortcutExporterTests.swift",
             "ShortcutFormatterTests.swift", "ShortcutMatchingTests.swift", "ShortcutRecordingTests.swift", "SpokenKeysTests.swift",

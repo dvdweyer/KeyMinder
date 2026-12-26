@@ -17,6 +17,11 @@ final class ThemeSettings {
         Color(nsColor: customColor ?? .controlAccentColor)
     }
 
+    /// The accent colour for text such as key glyphs, adjusted where it would be hard to read.
+    var keyAccentText: Color {
+        Color(nsColor: (customColor ?? .controlAccentColor).popupTextVariant)
+    }
+
     var followsSystemAccent: Bool { customColor == nil }
 
     func setCustomColor(_ color: Color) {

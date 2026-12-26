@@ -258,16 +258,17 @@ private struct QuizQuestionView: View {
                 .foregroundStyle(.tertiary)
         case .correct:
             if let q = model.current {
-                Label { keysText(q.keys) } icon: { Image(systemName: "checkmark.circle.fill") }
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.green)
+                Label { keysText(q.keys) } icon: {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                }
+                .font(.title3.weight(.semibold))
             }
         case .wrong(let pressed):
             if let q = model.current {
                 VStack(spacing: 4) {
                     HStack(spacing: 5) {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
-                        Text("You pressed \(pressed)").foregroundStyle(.red)
+                        Text("You pressed \(pressed)")
                     }
                     Text("Correct: \(keysText(q.keys))").foregroundStyle(.secondary)
                 }

@@ -970,10 +970,10 @@ private struct ExperimentalBadge: View {
     var body: some View {
         Text("experimental")
             .font(.caption)
-            .foregroundStyle(Color.orange)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.orange.opacity(0.45), lineWidth: 1))
     }
 }
 
@@ -1603,8 +1603,7 @@ struct HotkeyBadge: View {
     var model: SettingsModel
 
     private var badgeForeground: Color {
-        if model.isRecording { return .orange }
-        return model.hotkey != nil ? .primary : .secondary
+        model.isRecording || model.hotkey != nil ? .primary : .secondary
     }
 
     private var badgeFill: Color {
