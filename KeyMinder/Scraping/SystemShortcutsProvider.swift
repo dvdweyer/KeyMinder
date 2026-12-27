@@ -107,7 +107,7 @@ enum SystemShortcutsProvider {
 
     // MARK: - Section builder
 
-    private static func buildSection(resolved: [Int: (keys: String, isDisabled: Bool)]) -> MenuSection? {
+    static func buildSection(resolved: [Int: (keys: String, isDisabled: Bool)]) -> MenuSection? {
         var groups: [ShortcutGroup] = [ShortcutGroup(title: nil, shortcuts: [])]
 
         for (groupName, ids) in Self.groupOrder {
@@ -129,7 +129,7 @@ enum SystemShortcutsProvider {
     }
 
     /// Fallback: all bundled defaults in their default enabled/disabled state, no plist overrides.
-    private static func allEnabledDefaults() -> [Int: (keys: String, isDisabled: Bool)] {
+    static func allEnabledDefaults() -> [Int: (keys: String, isDisabled: Bool)] {
         var result: [Int: (keys: String, isDisabled: Bool)] = [:]
         for (id, params) in enabledByDefault {
             if let keys = formatParameters(params) { result[id] = (keys, false) }
@@ -295,16 +295,23 @@ enum SystemShortcutsProvider {
         32: [65535, 126, 262144],   // ⌃↑
         33: [65535, 125, 262144],   // ⌃↓
         36: [65535, 103, 0],        // F11 (Show Desktop)
-        // Keyboard navigation (⌃F2–F8, ⌘`)
+        79: [65535, 123, 262144],   // ⌃←
+        81: [65535, 124, 262144],   // ⌃→
+        // Dock
+        52: [100, 2, 1572864],      // ⌥⌘D
+        // Keyboard navigation (⌃F2–F8, ⌘`, ⇧⌘/)
         7:  [65535, 120, 262144],   // ⌃F2
         8:  [65535, 99,  262144],   // ⌃F3
         9:  [65535, 118, 262144],   // ⌃F4
         10: [65535, 96,  262144],   // ⌃F5
         11: [65535, 97,  262144],   // ⌃F6
+        13: [65535, 98,  262144],   // ⌃F7
         27: [96,    50,  1048576],  // ⌘`
         57: [65535, 100, 262144],   // ⌃F8
+        98: [47,    44,  1179648],  // ⇧⌘/
         // Accessibility
         59: [65535, 96,  1048576],  // ⌘F5 (VoiceOver)
+        162: [65535, 96, 1572864],  // ⌥⌘F5
     ]
 
     /// Parameters for IDs that are **disabled** by default; plist entry with
@@ -313,6 +320,10 @@ enum SystemShortcutsProvider {
         // Input Sources
         60: [32, 49, 262144],       // ⌃Space
         61: [32, 49, 786432],       // ⌃⌥Space
+        // Accessibility Zoom
+        15: [56, 28, 1572864],      // ⌥⌘8
+        17: [61, 24, 1572864],      // ⌥⌘=
+        19: [45, 27, 1572864],      // ⌥⌘-
         // Spaces (Switch to Space 1–10; IDs 118–127 from DefaultSpacesShortcuts.xml)
         118: [49, 18, 262144],      // ⌃1
         119: [50, 19, 262144],      // ⌃2
@@ -342,19 +353,29 @@ enum SystemShortcutsProvider {
         32:  String(localized: "Mission Control"),
         33:  String(localized: "Application Windows"),
         36:  String(localized: "Show Desktop"),
+        79:  String(localized: "Move Left a Space"),
+        81:  String(localized: "Move Right a Space"),
+        // Dock
+        52:  String(localized: "Turn Dock Hiding On/Off"),
         // Keyboard Navigation
         7:   String(localized: "Move Focus to Menu Bar"),
         8:   String(localized: "Move Focus to Dock"),
         9:   String(localized: "Move Focus to Active Window"),
         10:  String(localized: "Move Focus to Window Toolbar"),
         11:  String(localized: "Move Focus to Floating Window"),
+        13:  String(localized: "Change the Way Tab Moves Focus"),
         27:  String(localized: "Move Focus to Next Window"),
         57:  String(localized: "Move Focus to Status Menus"),
+        98:  String(localized: "Show Help Menu"),
         // Input Sources
         60:  String(localized: "Select Previous Input Source"),
         61:  String(localized: "Select Next Input Source"),
         // Accessibility
+        15:  String(localized: "Turn Zoom On/Off"),
+        17:  String(localized: "Zoom In"),
+        19:  String(localized: "Zoom Out"),
         59:  String(localized: "Turn VoiceOver On/Off"),
+        162: String(localized: "Show Accessibility Controls"),
         // Spaces
         118: String(localized: "Switch to Space 1"),
         119: String(localized: "Switch to Space 2"),
@@ -371,10 +392,11 @@ enum SystemShortcutsProvider {
     private static let groupOrder: [(String, [Int])] = [
         (String(localized: "Spotlight"),           [64, 65]),
         (String(localized: "Screenshots"),          [28, 29, 30, 31, 184]),
-        (String(localized: "Mission Control"),      [32, 33, 36]),
-        (String(localized: "Keyboard Navigation"),  [7, 8, 9, 10, 11, 27, 57]),
+        (String(localized: "Mission Control"),      [32, 33, 79, 81, 36]),
+        (String(localized: "Dock"),                 [52]),
+        (String(localized: "Keyboard Navigation"),  [7, 8, 9, 10, 11, 13, 27, 57, 98]),
         (String(localized: "Input Sources"),        [60, 61]),
-        (String(localized: "Accessibility"),        [59]),
+        (String(localized: "Accessibility"),        [59, 162, 15, 17, 19]),
         (String(localized: "Spaces"),               [118, 119, 120, 121, 122, 123, 124, 125, 126, 127]),
     ]
 }

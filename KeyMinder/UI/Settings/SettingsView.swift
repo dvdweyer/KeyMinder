@@ -622,6 +622,8 @@ private struct GeneralSettingsBody: View {
             Toggle("Launch at Login", isOn: $model.launchAtLogin)
             if model.loginItemNeedsApproval { LoginItemApprovalNote() }
 
+            Divider()
+
             Text("Updates")
                 .font(.headline)
 

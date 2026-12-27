@@ -33,16 +33,10 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
     private static var current: QuizWindowController?
     private var advanceTask: Task<Void, Never>?
 
-    static func show(appName: String, appIcon: NSImage?, bundleID: String?, sections: [MenuSection]) {
+    /// Returns false when there is nothing to quiz.
+    static func show(appName: String, appIcon: NSImage?, bundleID: String?, sections: [MenuSection]) -> Bool {
         let model = QuizModel(sections: sections, appName: appName, appIcon: appIcon, bundleID: bundleID)
-        guard model.total > 0 else {
-            let alert = NSAlert()
-            alert.messageText = String(localized: "Nothing to quiz")
-            alert.informativeText = String(localized: "\(appName) has no keyboard shortcuts to quiz.")
-            alert.addButton(withTitle: String(localized: "OK"))
-            alert.runModal()
-            return
-        }
+        guard model.total > 0 else { return false }
         current?.close()
         current = QuizWindowController(model: model)
         DockIconManager.shared.windowOpened()
@@ -50,6 +44,7 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
         current?.window?.makeKeyAndOrderFront(nil)
         current?.window?.orderFrontRegardless()
         current?.announcePhase(of: model)
+        return true
     }
 
     private init(model: QuizModel) {

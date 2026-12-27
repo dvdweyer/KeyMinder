@@ -11,6 +11,8 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 - In the quiz, a wrong answer stays until you press a key. “Show Answer” gives the answer away, and the result lists the shortcuts you missed. Holding a key a little too long no longer answers the next question, and the result is a whole percentage.
 - The popup text size also applies to tips, notices, messages and choices, and there is an Extra Large size.
 - The app icon returns to the default when you turn off “Match app icon to trigger key” or the double-tap trigger.
+- The system shortcuts include switching between Spaces (⌃← and ⌃→), Dock hiding, the Help menu, Tab focus, the Accessibility controls and Zoom.
+- When an app has nothing to quiz, Return or Esc closes the message. If the app isn’t responding, Quiz Mode says so.
 - Settings: the double-tap trigger is next to the global shortcut, the text size is under Appearance, and the conflict indicator is explained.
 - While you type Japanese, Chinese or Korean in the filter, Esc and Tab work on the text you are composing. Before, they cleared the filter, closed the popup or moved the selection.
 - Sparkle, the updater, is now version 2.11.1, which includes security fixes. It refuses updates that come as installer packages, which KeyMinder doesn’t use.

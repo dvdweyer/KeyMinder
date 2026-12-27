@@ -770,10 +770,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             guard !Task.isCancelled else { return }
 
+            // A hanging app reads like one without menus.
+            var notResponding = false
+            if sections.isEmpty {
+                notResponding = await Task.detached(priority: .userInitiated) {
+                    AccessibilityPermission.access(to: pid) == .notResponding
+                }.value
+                guard !Task.isCancelled else { return }
+            }
+
             // Before hiding the panel, which cancels whatever is still pending.
             finishPending()
             if popup.isLoading { popup.hide(immediately: true) }
-            QuizWindowController.show(appName: appName, appIcon: appIcon, bundleID: bundleID, sections: sections)
+            if notResponding || !QuizWindowController.show(appName: appName, appIcon: appIcon,
+                                                           bundleID: bundleID, sections: sections) {
+                popup.show(.noQuiz(appName: appName, notResponding: notResponding))
+            }
         }
     }
 

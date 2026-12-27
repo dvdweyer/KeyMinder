@@ -119,6 +119,9 @@ enum PopupContent {
     case noAccess(appName: String, pid: pid_t)
     /// The frontmost app is on the ignore list, and the user clicked the menu-bar icon.
     case ignoredApp(appName: String)
+    /// Quiz Mode found nothing to ask. Shown here because an alert from the menu-bar menu
+    /// doesn't get the keyboard: macOS can refuse to activate KeyMinder.
+    case noQuiz(appName: String, notResponding: Bool)
     case noApp
 }
 

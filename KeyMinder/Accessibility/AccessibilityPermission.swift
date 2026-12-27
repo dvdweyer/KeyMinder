@@ -25,7 +25,9 @@ enum AccessibilityPermission {
         /// this also triggers macOS's "Allow KeyMinder to temporarily control …?" prompt
         /// for apps set to "Ask First".
         case denied
-        /// Any other failure (no menu bar, app busy, …): not a permission problem.
+        /// The app didn't answer (`kAXErrorCannotComplete`), usually because it hangs.
+        case notResponding
+        /// Any other failure (no menu bar, …): not a permission problem.
         case unavailable
     }
 
@@ -38,6 +40,7 @@ enum AccessibilityPermission {
         switch AXUIElementCopyAttributeValue(app, kAXMenuBarAttribute as CFString, &value) {
         case .success: return .granted
         case .apiDisabled: return .denied
+        case .cannotComplete: return .notResponding
         default: return .unavailable
         }
     }
