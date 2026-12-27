@@ -288,7 +288,7 @@ final class PopupController {
             return fixedContent(content, size: CGSize(width: 350, height: 72))
         case .needsPermission, .noAccess:
             return fixedContent(content, size: CGSize(width: 420, height: 300))
-        case .noApp:
+        case .noApp, .ignoredApp:
             return fixedContent(content, size: CGSize(width: 360, height: 200))
         case .shortcuts(let app):
             guard !app.isEmpty else {
@@ -298,8 +298,11 @@ final class PopupController {
         }
     }
 
-    /// Hosting view for the fixed-size states (onboarding, no app, empty app).
+    /// Hosting view for the fixed-size states (onboarding, no app, empty app). They grow with
+    /// the text size, but don't shrink: some translations need all of the room.
     private func fixedContent(_ content: PopupContent, size: CGSize) -> (NSView, CGSize) {
+        let scale = max(1, UserDefaults.standard.popupTextSize.scale)
+        let size = CGSize(width: size.width * scale, height: size.height * scale)
         let root = rootView(content, model: nil, width: size.width, height: size.height)
         return (NSHostingView(rootView: root), size)
     }
@@ -600,18 +603,20 @@ final class PopupController {
                     }
                     return nil
                 case .other:
-                    // Chord invocation: ⌘ or ⌃ held + exactly one visible shortcut
-                    // matches the key combo → invoke it directly.
+                    // Chord invocation: ⌘ or ⌃ held + a visible shortcut matches the key
+                    // combo → invoke it directly, or ask when several do.
                     let flags = event.modifierFlags
                     if flags.contains(.command) || flags.contains(.control) {
-                        if let shortcut = self.matchShortcutEvent(event),
+                        let matches = self.shortcuts(matching: event)
+                        if let shortcut = matches.first,
                            let keysStr = ShortcutFormatter.keys(from: event) {
                             // If the key also maps to a KeyMinder action, show
                             // disambiguation rather than immediately invoking.
-                            if KeyMinderActions.action(for: keysStr,
-                                                       onOpenSettings: { [weak self] in self?.onOpenSettings() },
-                                                       onClose: { [weak self] in self?.hide() }) != nil {
-                                self.showDisambiguation(shortcuts: [shortcut], keys: keysStr)
+                            if matches.count > 1
+                                || KeyMinderActions.action(for: keysStr,
+                                                           onOpenSettings: { [weak self] in self?.onOpenSettings() },
+                                                           onClose: { [weak self] in self?.hide() }) != nil {
+                                self.showDisambiguation(shortcuts: matches, keys: keysStr)
                             } else {
                                 self.activate(shortcut)
                             }
@@ -679,17 +684,13 @@ final class PopupController {
         }
     }
 
-    /// Returns the unique visible shortcut whose `keys` string matches the key
-    /// event, or `nil` when zero or multiple shortcuts match. Only shortcuts with
-    /// an AX element (i.e. actionable) are considered.
-    private func matchShortcutEvent(_ event: NSEvent) -> Shortcut? {
+    /// The visible shortcuts whose `keys` string matches the key event. Only shortcuts
+    /// with an AX element (i.e. actionable) are considered.
+    private func shortcuts(matching event: NSEvent) -> [Shortcut] {
         guard let model = filterModel,
               let keysStr = ShortcutFormatter.keys(from: event),
-              !keysStr.isEmpty else { return nil }
-        let candidates = model.visibleShortcuts.filter {
-            $0.keys == keysStr && $0.axElement != nil
-        }
-        return candidates.count == 1 ? candidates[0] : nil
+              !keysStr.isEmpty else { return [] }
+        return model.visibleShortcuts.filter { $0.keys == keysStr && $0.axElement != nil }
     }
 
     /// Returns the "Change Shortcut in CustomShortcuts…" handler, or `nil` when
@@ -906,7 +907,8 @@ final class PopupController {
         }
     }
 
-    /// Shows the disambiguation overlay for `shortcuts` (from an ignored menu).
+    /// Shows the disambiguation overlay for `shortcuts`, which share `keys` with each other or
+    /// with KeyMinder, or come from an ignored menu.
     private func showDisambiguation(shortcuts: [Shortcut], keys: String) {
         guard let model = filterModel else { return }
         let kmAction = KeyMinderActions.action(for: keys,

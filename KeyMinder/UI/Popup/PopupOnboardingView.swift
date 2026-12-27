@@ -4,6 +4,7 @@ import SwiftUI
 /// Shown in the popup when KeyMinder doesn't yet have Accessibility permission, or
 /// (macOS 27.3+, `blockedAppName` set) when it may not read the active app.
 struct PopupOnboardingView: View {
+    @Environment(\.popupTextScale) private var scale
     /// Name of the app macOS refused access to; `nil` when KeyMinder isn't trusted at all.
     var blockedAppName: String? = nil
     var onGrant: () -> Void
@@ -13,15 +14,15 @@ struct PopupOnboardingView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "accessibility")
-                .font(.system(size: 40))
+                .font(.system(size: 40 * scale))
                 .foregroundStyle(ThemeSettings.shared.keyAccent)
 
             Text(title)
-                .font(.headline)
+                .font(.system(size: 13 * scale, weight: .bold))
                 .multilineTextAlignment(.center)
 
             Text(message)
-                .font(.subheadline)
+                .font(.system(size: 11 * scale))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -39,6 +40,7 @@ struct PopupOnboardingView: View {
                     Button("Open Settings…", action: onOpenSettings)
                 }
             }
+            .controlSize(scale > 1 ? .large : .regular)
             .padding(.top, 4)
         }
         .padding(28)

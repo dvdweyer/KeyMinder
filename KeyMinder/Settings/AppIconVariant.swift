@@ -16,6 +16,11 @@ enum AppIconVariant: Int, CaseIterable {
         }
     }
 
+    /// The icon that belongs to the trigger settings; the default one unless it should match the trigger.
+    static func matching(trigger modifier: DoubleTapModifier, isEnabled: Bool, matchesTrigger: Bool) -> AppIconVariant {
+        isEnabled && matchesTrigger ? modifier.appIconVariant : .command
+    }
+
     /// Named image from the asset catalog, or nil to use the default bundle icon.
     var imageName: String? {
         switch self {

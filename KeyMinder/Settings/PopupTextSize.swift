@@ -2,13 +2,14 @@
 import Foundation
 
 enum PopupTextSize: Int, CaseIterable {
-    case small, standard, large
+    case small, standard, large, extraLarge
 
     var scale: CGFloat {
         switch self {
         case .small: 0.9
         case .standard: 1
         case .large: 1.2
+        case .extraLarge: 1.5
         }
     }
 
@@ -17,6 +18,7 @@ enum PopupTextSize: Int, CaseIterable {
         case .small: String(localized: "Small")
         case .standard: String(localized: "Default")
         case .large: String(localized: "Large")
+        case .extraLarge: String(localized: "Extra Large")
         }
     }
 }

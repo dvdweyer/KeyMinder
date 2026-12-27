@@ -53,7 +53,7 @@ struct PermissionGuideView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("How to give KeyMinder access", tableName: "PermissionGuide")
                 .font(.title2).fontWeight(.semibold)
-            Text("macOS lets you choose whether KeyMinder can read all apps or only the apps you pick. Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs.",
+            Text("macOS lets you choose whether KeyMinder can read all apps or only the apps you pick. What KeyMinder reads in menus stays on this Mac, except for favourites and ignore rules if you turn on iCloud sync.",
                  tableName: "PermissionGuide")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

@@ -311,17 +311,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.menuBarIconStyle = expected
             updateMenuBarIcon()
         }
-        // Reconcile appIconVariant with the trigger modifier when match-icon is on.
-        // Same rationale as menuBarIconStyle above: the stored value can be stale after
-        // an upgrade from pre-v1.0.128 or a settings import.
-        if UserDefaults.standard.matchAppIconToTrigger {
-            let expectedVariant: AppIconVariant = UserDefaults.standard.doubleTapEnabled
-                ? UserDefaults.standard.doubleTapModifier.appIconVariant
-                : .command
-            if UserDefaults.standard.appIconVariant != expectedVariant {
-                UserDefaults.standard.appIconVariant = expectedVariant
-                expectedVariant.apply()
-            }
+        // Same rationale for the app icon, which older versions also left behind when
+        // matching was turned off.
+        let expectedVariant = AppIconVariant.matching(
+            trigger: UserDefaults.standard.doubleTapModifier,
+            isEnabled: UserDefaults.standard.doubleTapEnabled,
+            matchesTrigger: UserDefaults.standard.matchAppIconToTrigger
+        )
+        if UserDefaults.standard.appIconVariant != expectedVariant {
+            UserDefaults.standard.appIconVariant = expectedVariant
+            expectedVariant.apply()
         }
     }
 
@@ -369,7 +368,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if isSecondary {
             showContextMenu()
         } else {
-            togglePopup()
+            togglePopup(isClick: true)
         }
     }
 
@@ -378,13 +377,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         togglePopup()
     }
 
-    private func togglePopup() {
+    private func togglePopup(isClick: Bool = false) {
         if popup.isVisible {
             popup.hide()
         } else if scrapeTask != nil {
             cancelPendingPopup()
         } else {
-            presentPopup()
+            presentPopup(isClick: isClick)
         }
     }
 
@@ -402,6 +401,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loadingTask?.cancel()
         loadingTask = nil
         if !popup.isVisible { showWelcomeHintIfPending() }
+    }
+
+    /// Like `cancelPendingPopup`, for a coordinator that has its result.
+    private func finishPending() {
+        pendingPopupPID = nil
+        scrapeTask = nil
+        loadingTask?.cancel()
+        loadingTask = nil
     }
 
     private func scheduleLoading(appName: String) {
@@ -432,8 +439,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var readablePIDs: Set<pid_t> = []
 
     /// Scrapes the frontmost app's menus off the main thread, then presents
-    /// the popup with the result. Slow reads show a progress panel.
-    private func presentPopup(showHintAfter: Bool = false) {
+    /// the popup with the result. Slow reads show a progress panel. In an ignored app
+    /// only a click in the menu bar gets an answer; the hotkey and double-tap stay silent.
+    private func presentPopup(showHintAfter: Bool = false, isClick: Bool = false) {
         dismissHint()
         // Cancel any outstanding scrape from a previous invocation before any early
         // return below, so a stale task can never call popup.show(...) after a newer
@@ -475,7 +483,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let showThirdParty = UserDefaults.standard.showThirdPartyShortcuts
         let ignoreStore = IgnoreListStore.shared
         guard !ignoreStore.isAppIgnored(bundleID) else {
-            showWelcomeHintIfPending()
+            if isClick { popup.show(.ignoredApp(appName: appName)) } else { showWelcomeHintIfPending() }
             return
         }
         let ignoredTitles: [String] = (ignoreStore.isEnabled && !ignoreStore.showWhenFiltering)
@@ -489,14 +497,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         pendingPopupPID = pid
         scrapeTask = Task {
-            defer {
-                if !Task.isCancelled {
-                    self.pendingPopupPID = nil
-                    self.scrapeTask = nil
-                    self.loadingTask?.cancel()
-                    self.loadingTask = nil
-                }
-            }
+            defer { if !Task.isCancelled { self.finishPending() } }
             let needsAccessProbe = AccessibilityPermission.usesAppProtectionOverride
             if !needsAccessProbe { scheduleLoading(appName: appName) }
             // Drain any in-flight AX traversal before starting a new one.
@@ -676,18 +677,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !AccessibilityPermission.isTrusted || AccessibilityPermission.usesAppProtectionOverride {
             menu.addItem(.separator())
         }
-        // Discoverable hotkey row — shows the current shortcut (or "(unset)") so
-        // users learn the keyboard trigger without having to open Settings.
+        // Names the trigger, so users learn it without having to open Settings.
         let hotkeyTitle: String
         if let hk = UserDefaults.standard.globalHotkey {
             hotkeyTitle = HotkeyManager.shared.registrationFailed
                 ? String(localized: "Show Shortcuts  \(hk.displayString) (unavailable)")
                 : String(localized: "Show Shortcuts  \(hk.displayString)")
+        } else if UserDefaults.standard.doubleTapEnabled {
+            let symbol = UserDefaults.standard.doubleTapModifier.symbol
+            hotkeyTitle = String(localized: "Show Shortcuts  \(symbol + symbol)")
         } else {
             hotkeyTitle = String(localized: "Show Shortcuts  (unset)")
         }
-        let hotkeyInfo = menu.addItem(withTitle: hotkeyTitle, action: nil, keyEquivalent: "")
-        hotkeyInfo.isEnabled = false
+        let showPopup = menu.addItem(withTitle: hotkeyTitle, action: #selector(showPopupFromMenu), keyEquivalent: "")
+        showPopup.target = self
 
         let checkUpdates = NSMenuItem(
             title: String(localized: "Check for Updates…"),
@@ -724,30 +727,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.menu = nil
     }
 
-    // Note: unlike presentPopup()/precacheMenus(), this starts a scrape without
-    // draining detachedScrapeTask first, so it can race a concurrent popup/pre-cache
-    // traversal (lower priority than the presentPopup/precacheMenus races fixed
-    // alongside this — Quiz Mode is user-invoked and infrequent).
+    /// Reads the menus like `presentPopup`, as its pending task: slow reads show the progress
+    /// panel, and Esc, the popup trigger or an app switch cancel.
     @objc private func startQuiz() {
         guard let app = frontmostMonitor.frontmostApp else { return }
         let pid = app.processIdentifier
         let appName = ScrapedStringPolicy.sanitize(app.localizedName ?? "App")
         let appIcon = app.icon
         let bundleID = app.bundleIdentifier
-        Task {
+        let key = PrecacheKey(pid: pid, includeAll: false, ignoredTitles: [],
+                              ignoredMenuTitles: IgnoreListStore.shared.ignoredMenuTitles, maxSubmenuSize: nil)
+        cancelPendingPopup()
+        pendingPopupPID = pid
+        scrapeTask = Task {
+            // The probe can make macOS ask for access; the progress panel would be in the way.
             if AccessibilityPermission.usesAppProtectionOverride {
                 let access = await Task.detached(priority: .userInitiated) {
                     AccessibilityPermission.access(to: pid)
                 }.value
+                guard !Task.isCancelled else { return }
                 if access == .denied {
+                    finishPending()
                     popup.show(.noAccess(appName: appName, pid: pid))
                     return
                 }
+                if access == .granted { readablePIDs.insert(pid) }
             }
-            let ignoredMenuTitles = IgnoreListStore.shared.ignoredMenuTitles
-            let sections = await Task.detached(priority: .userInitiated) {
-                MenuScraper.scrape(pid: pid, ignoredMenuTitles: ignoredMenuTitles)
-            }.value
+            scheduleLoading(appName: appName)
+            await drainTraversals()
+            guard !Task.isCancelled else { return }
+
+            let sections: [MenuSection]
+            if let hit = menuCache, hit.matches(key) {
+                sections = hit.scrape.sections
+            } else {
+                let work = Task.detached(priority: .userInitiated) { MenuScrape.run(for: key) }
+                detachedScrapeTask = work
+                inFlightKey = key
+                let scrape = await work.value
+                finishTraversal(work, scrape)
+                sections = scrape.sections
+            }
+            guard !Task.isCancelled else { return }
+
+            // Before hiding the panel, which cancels whatever is still pending.
+            finishPending()
+            if popup.isLoading { popup.hide(immediately: true) }
             QuizWindowController.show(appName: appName, appIcon: appIcon, bundleID: bundleID, sections: sections)
         }
     }
@@ -808,6 +833,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc private func showPopupFromMenu() { presentPopup(isClick: true) }
     @objc private func grantAccess() { AccessibilityPermission.requestAccess() }
     @objc private func showPermissionGuide() { PermissionGuideWindowController.show() }
     @objc private func openSettings() { SettingsWindowController.show() }

@@ -1281,166 +1281,6 @@
         }
       }
     },
-    "Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die optionale iCloud-Synchronisierung kopiert Favoriten, Ausblendregeln und ausgewählte Einstellungen auf Ihre anderen Macs."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تنسخ مزامنة iCloud الاختيارية المفضلة وقواعد التجاهل وتفضيلات محددة إلى أجهزة Mac الأخرى لديك."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ঐচ্ছিক iCloud সিঙ্ক আপনার পছন্দসই, উপেক্ষার নিয়ম ও নির্বাচিত পছন্দগুলি আপনার অন্যান্য Mac-এ কপি করে।"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valgfri iCloud-synkronisering kopierer favoritter, ignoreringsregler og udvalgte indstillinger til dine andre Mac-computere."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sincronización opcional con iCloud copia los favoritos, las reglas de exclusión y determinadas preferencias en tus otros Mac."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valinnainen iCloud-synkronointi kopioi suosikit, ohitussäännöt ja valitut asetukset muihin Maceihisi."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La synchronisation iCloud facultative copie les favoris, les règles d’exclusion et certaines préférences sur vos autres Mac."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "סנכרון iCloud אופציונלי מעתיק מועדפים, כללי התעלמות והעדפות נבחרות אל מחשבי ה-Mac האחרים שלך."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वैकल्पिक iCloud सिंक आपके पसंदीदा, अनदेखा करने के नियम और चुनी हुई प्राथमिकताएँ आपके दूसरे Mac पर कॉपी करता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sinkronisasi iCloud opsional menyalin favorit, aturan pengabaian, dan preferensi tertentu ke Mac Anda yang lain."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sincronizzazione iCloud facoltativa copia preferiti, regole di esclusione e alcune preferenze sugli altri tuoi Mac."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オプションのiCloud同期を使うと、よく使う項目、無視ルール、および一部の設定がほかのMacにコピーされます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택 사항인 iCloud 동기화를 사용하면 즐겨찾기, 무시 규칙 및 일부 환경설정이 사용자의 다른 Mac에 복사됩니다."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valgfri iCloud-synkronisering kopierer favoritter, ignoreringsregler og utvalgte innstillinger til de andre Macene dine."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Met optionele iCloud-synchronisatie worden favorieten, negeerregels en geselecteerde voorkeuren naar je andere Macs gekopieerd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcjonalna synchronizacja iCloud kopiuje ulubione, reguły ignorowania i wybrane preferencje na Twoje pozostałe Maki."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sincronização opcional com o iCloud copia favoritos, regras de exclusão e preferências selecionadas para seus outros Macs."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sincronização opcional com a iCloud copia os favoritos, as regras para ignorar e as preferências selecionadas para os seus outros Macs."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Синхронизация через iCloud (необязательно) копирует избранное, правила игнорирования и некоторые настройки на другие Ваши компьютеры Mac."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valfri iCloud-synkronisering kopierar favoriter, ignoreringsregler och valda inställningar till dina andra Mac-datorer."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การเชื่อมข้อมูล iCloud (ไม่บังคับ) จะคัดลอกรายการโปรด กฎการละเว้น และการตั้งค่าที่เลือกไปยัง Mac เครื่องอื่นของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İsteğe bağlı iCloud eşzamanlaması; favorileri, yok sayma kurallarını ve seçili tercihleri diğer Mac’lerinize kopyalar."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tính năng đồng bộ hóa iCloud tùy chọn sẽ sao chép mục ưa thích, quy tắc bỏ qua và một số tùy chọn sang các máy Mac khác của bạn."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可选的 iCloud 同步会将个人收藏、忽略规则和所选偏好设置拷贝到你的其他 Mac。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選用的 iCloud 同步功能會將喜好項目、忽略規則和所選偏好設定拷貝到你的其他 Mac。"
-          }
-        }
-      }
-    },
     "Your beta or alpha update preferences changed." : {
       "localizations" : {
         "de" : {
@@ -8806,7 +8646,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Taste kann nicht in einem App-Kurzbefehl verwendet werden"
+            "value" : "Diese Taste kann nicht in App-Tastenkürzeln verwendet werden"
           }
         },
         "en" : {
@@ -12260,7 +12100,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder liest die Menüs der aktiven App, um ihre Tastaturkurzbefehle anzuzeigen. Erteilen Sie den Zugriff unter Datenschutz & Sicherheit – das Popup aktualisiert sich automatisch."
+            "value" : "KeyMinder liest die Menüs der aktiven App, um ihre Tastenkürzel anzuzeigen. Erteilen Sie den Zugriff unter Datenschutz & Sicherheit – das Popup aktualisiert sich automatisch."
           }
         },
         "es" : {
@@ -12415,7 +12255,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeyMinder liest die Menüs der aktiven App, um ihre Tastaturkurzbefehle anzuzeigen. Fügen Sie KeyMinder unter Datenschutz & Sicherheit → „Umgehen von Schutzfunktionen für System und Apps“ mit + hinzu und wählen Sie „Schutzfunktionen des Systems umgehen“. Das Popup aktualisiert sich automatisch."
+            "value" : "KeyMinder liest die Menüs der aktiven App, um ihre Tastenkürzel anzuzeigen. Fügen Sie KeyMinder unter Datenschutz & Sicherheit → „Umgehen von Schutzfunktionen für System und Apps“ mit + hinzu und wählen Sie „Schutzfunktionen des Systems umgehen“. Das Popup aktualisiert sich automatisch."
           }
         },
         "es" : {
@@ -19368,7 +19208,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hat keine Tastaturkürzel zum Abfragen."
+            "value" : "%@ hat keine Tastenkürzel zum Abfragen."
           }
         },
         "es" : {
@@ -21102,7 +20942,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle von %@ exportieren"
+            "value" : "Tastenkürzel von %@ exportieren"
           }
         },
         "es" : {
@@ -26394,7 +26234,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehl in CustomShortcuts ändern …"
+            "value" : "Tastenkürzel in CustomShortcuts ändern …"
           }
         },
         "es" : {
@@ -31688,7 +31528,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzbefehle exportieren"
+            "value" : "Tastenkürzel exportieren"
           }
         },
         "es" : {
@@ -33865,7 +33705,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blende einen Befehl nur in einer App aus. Nutze * als Platzhalter — z.B. blendet *Window* alle Befehle aus, die ‘Window’ enthalten."
+            "value" : "Blendet einen Befehl nur in einer App aus. Verwenden Sie * als Platzhalter: *Window* blendet zum Beispiel alle Befehle aus, die „Window“ enthalten."
           }
         },
         "es" : {
@@ -43215,7 +43055,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kürzel drücken …"
+            "value" : "Tastenkürzel drücken …"
           }
         },
         "es" : {
@@ -44617,7 +44457,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starte KeyMinder neu, um alle Änderungen zu übernehmen."
+            "value" : "Starten Sie KeyMinder neu, um alle Änderungen zu übernehmen."
           }
         },
         "es" : {
@@ -53974,6 +53814,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在所選指令上按下空白鍵,或按右鍵,即可顯示更多動作"
+          }
+        }
+      }
+    },
+    "What KeyMinder reads in menus stays on this Mac, except for favourites and ignore rules if you turn on iCloud sync." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was KeyMinder in Menüs liest, bleibt auf diesem Mac. Ausgenommen sind Favoriten und Ausblendregeln, wenn Sie die iCloud-Synchronisierung einschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What KeyMinder reads in menus stays on this Mac, except for favourites and ignore rules if you turn on iCloud sync."
+          }
+        }
+      }
+    },
+    "An orange triangle marks keys that another command also uses, or that a system-wide shortcut takes first. Point at it to see which one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein orangefarbenes Dreieck markiert Tasten, die auch ein anderer Befehl verwendet oder für die ein systemweites Tastenkürzel Vorrang hat. Bewegen Sie den Zeiger darauf, um zu sehen, welches es ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An orange triangle marks keys that another command also uses, or that a system-wide shortcut takes first. Point at it to see which one."
+          }
+        }
+      }
+    },
+    "KeyMinder ignores %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder ignoriert %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder ignores %@"
+          }
+        }
+      }
+    },
+    "Extra Large" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr groß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra Large"
+          }
+        }
+      }
+    },
+    "Show Answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwort anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Answer"
+          }
+        }
+      }
+    },
+    "Missed Shortcuts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gewusste Tastenkürzel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed Shortcuts"
+          }
+        }
+      }
+    },
+    "Press any key to continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Fortfahren eine beliebige Taste drücken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press any key to continue"
           }
         }
       }

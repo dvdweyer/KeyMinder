@@ -2,7 +2,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-private extension EnvironmentValues {
+extension EnvironmentValues {
     @Entry var popupTextScale: CGFloat = 1
 }
 
@@ -402,9 +402,9 @@ final class PopupFilterModel {
 // MARK: - Disambiguation
 
 /// State for the in-popup disambiguation overlay, shown when the user presses a
-/// chord matching a shortcut from an ignored menu (e.g. the Apple menu).
+/// chord that several rows share or that matches a shortcut from an ignored menu.
 struct DisambiguationState {
-    /// Matching shortcuts from ignored menus (usually one; may be multiple on key conflict).
+    /// The matching shortcuts: rows that share the chord, or shortcuts from ignored menus.
     let shortcuts: [Shortcut]
     /// Display name of the frontmost app, used in button labels.
     let appName: String
@@ -472,12 +472,15 @@ struct PopupRootView: View {
     /// Native editing for this app; `nil` when off or not possible.
     var editor: NativeShortcutEditor? = nil
 
+    private var scale: CGFloat { model?.textScale ?? UserDefaults.standard.popupTextSize.scale }
+
     var body: some View {
         Group {
             switch content {
             case .loading(let appName):
                 ProgressView("Reading \(appName)’s menus…")
                     .controlSize(.small)
+                    .font(scale == 1 ? nil : .system(size: 13 * scale))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .shortcuts(let app):
                 shortcutsView(app)
@@ -487,10 +490,17 @@ struct PopupRootView: View {
             case .noAccess(let appName, _):
                 PopupOnboardingView(blockedAppName: appName, onGrant: onGrant,
                                     onOpenSettings: onOpenSettings, onShowGuide: onShowGuide)
+            case .ignoredApp(let appName):
+                VStack(spacing: 12) {
+                    PopupMessageView(text: "KeyMinder ignores \(appName)", systemImage: "eye.slash")
+                    Button("Manage…", action: onManageHidden)
+                        .controlSize(scale > 1 ? .large : .regular)
+                }
             case .noApp:
                 PopupMessageView(text: "No active application", systemImage: "app.dashed")
             }
         }
+        .environment(\.popupTextScale, scale)
         .padding(Theme.contentPadding)
         .frame(width: width, height: height, alignment: .top)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
@@ -515,7 +525,7 @@ struct PopupRootView: View {
                     if let icon = app.icon {
                         Image(nsImage: icon).resizable().frame(width: 20, height: 20)
                     }
-                    Text(app.appName).font(.headline)
+                    Text(app.appName).font(.system(size: 13 * scale, weight: .bold))
                     Spacer()
                 }
                 PopupMessageView(text: "No keyboard shortcuts found for \(app.appName)",
@@ -607,7 +617,6 @@ private struct FilterableShortcutsView: View {
         }
         .animation(.easeOut(duration: 0.12), value: model.disambiguation != nil)
         .animation(.easeOut(duration: 0.12), value: model.actionList != nil)
-        .environment(\.popupTextScale, model.textScale)
     }
 
     @ViewBuilder
@@ -829,6 +838,7 @@ private struct FilterableShortcutsView: View {
 
 /// Centered icon-over-text placeholder used for empty / no-match / no-app states.
 struct PopupMessageView: View {
+    @Environment(\.popupTextScale) private var scale
     let text: LocalizedStringKey
     let systemImage: String
     var compact = false
@@ -836,15 +846,17 @@ struct PopupMessageView: View {
     var body: some View {
         if compact {
             Label(text, systemImage: systemImage)
+                .font(.system(size: 13 * scale))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(spacing: 10) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 28))
+                    .font(.system(size: 28 * scale))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Text(text)
+                    .font(.system(size: 13 * scale))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -1194,17 +1206,18 @@ func keysText(_ keys: String) -> Text {
 // MARK: - TipBannerView
 
 private struct TipBannerView: View {
+    @Environment(\.popupTextScale) private var scale
     let tip: PopupTip
     let onDismiss: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "lightbulb")
-                .font(.caption)
+                .font(.system(size: 10 * scale))
                 .foregroundStyle(ThemeSettings.shared.keyAccent)
 
             Text(tip.text)
-                .font(.caption)
+                .font(.system(size: 10 * scale))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -1212,7 +1225,7 @@ private struct TipBannerView: View {
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.caption2.weight(.semibold))
+                    .font(.system(size: 10 * scale, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
             .buttonStyle(.plain)
@@ -1266,6 +1279,7 @@ private struct RecordingNoteView: View {
 
 /// Confirms a hidden command and offers the way back.
 private struct HiddenNoticeView: View {
+    @Environment(\.popupTextScale) private var scale
     let hidden: HiddenCommand
     let onUndo: () -> Void
     let onManage: () -> Void
@@ -1280,12 +1294,12 @@ private struct HiddenNoticeView: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "eye.slash")
-                .font(.caption)
+                .font(.system(size: 10 * scale))
                 .foregroundStyle(ThemeSettings.shared.keyAccent)
                 .accessibilityHidden(true)
 
             Text(Self.message(for: hidden))
-                .font(.caption)
+                .font(.system(size: 10 * scale))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -1300,7 +1314,7 @@ private struct HiddenNoticeView: View {
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.caption2.weight(.semibold))
+                    .font(.system(size: 10 * scale, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
@@ -1317,13 +1331,14 @@ private struct HiddenNoticeView: View {
 // MARK: - NudgeBannerView
 
 private struct NudgeBannerView: View {
+    @Environment(\.popupTextScale) private var scale
     let nudge: PopupNudge
     let onDismiss: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: nudge.icon)
-                .font(.caption)
+                .font(.system(size: 10 * scale))
                 .foregroundStyle(ThemeSettings.shared.keyAccent)
 
             Button {
@@ -1331,7 +1346,7 @@ private struct NudgeBannerView: View {
                 onDismiss()
             } label: {
                 Text(nudge.text)
-                    .font(.caption)
+                    .font(.system(size: 10 * scale))
                     .foregroundStyle(.link)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1341,7 +1356,7 @@ private struct NudgeBannerView: View {
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.caption2.weight(.semibold))
+                    .font(.system(size: 10 * scale, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
             .buttonStyle(.plain)
@@ -1364,10 +1379,11 @@ private struct NudgeBannerView: View {
 
 // MARK: - DisambiguationOverlay
 
-/// Covers the shortcut grid when the user presses a key combo that belongs to
-/// a hidden (ignored) menu. Lets the user choose whether to execute the action
-/// in the frontmost app, in KeyMinder itself, or to cancel.
+/// Covers the shortcut grid when the user presses a key combo that several rows share,
+/// or one that belongs to a hidden (ignored) menu or to KeyMinder too. Lets the user
+/// choose which action to run, or cancel. Scrolls in a popup too low for all buttons.
 private struct DisambiguationOverlay: View {
+    @Environment(\.popupTextScale) private var scale
     let state: DisambiguationState
     /// Index of the keyboard-focused button (driven by Tab in PopupController).
     let focusedIndex: Int
@@ -1384,63 +1400,84 @@ private struct DisambiguationOverlay: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("What should happen?")
-                    .font(.headline)
+                    .font(.system(size: 13 * scale, weight: .bold))
 
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(state.shortcuts.enumerated()), id: \.offset) { i, shortcut in
-                        Button {
-                            onActivateAppShortcut(shortcut)
-                        } label: {
-                            Label {
-                                Text("\(shortcut.title) in \(state.appName)")
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            } icon: {
-                                Image(systemName: "arrow.right.circle")
-                            }
-                        }
-                        .buttonStyle(DisambiguationButtonStyle(isPrimary: true, isFocused: focusedIndex == i))
+                ViewThatFits(in: .vertical) {
+                    buttons
+                    ScrollViewReader { proxy in
+                        ScrollView(.vertical) { buttons }
+                            .onChange(of: focusedIndex) { _, index in proxy.scrollTo(index) }
                     }
-
-                    if let km = state.keyMinderAction {
-                        let kmIndex = state.shortcuts.count
-                        let handler = km.handler
-                        Button {
-                            onChooseKMAction { handler() }
-                        } label: {
-                            Label {
-                                Text(verbatim: km.title)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            } icon: {
-                                Image(systemName: "k.circle")
-                            }
-                        }
-                        .buttonStyle(DisambiguationButtonStyle(isPrimary: false, isFocused: focusedIndex == kmIndex))
-                        if let note = km.note {
-                            Text(verbatim: note)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 4)
-                        }
-                    }
-
-                    let cancelIndex = state.buttonCount - 1
-                    Button {
-                        onChooseKMAction {}
-                    } label: {
-                        Text("Cancel")
-                            .frame(maxWidth: .infinity, alignment: .center)
-                    }
-                    .buttonStyle(DisambiguationButtonStyle(isPrimary: false, isFocused: focusedIndex == cancelIndex))
                 }
             }
             .padding(16)
-            .frame(maxWidth: 300)
+            .frame(maxWidth: 300 * scale)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.cornerRadius)
                     .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        }
+    }
+
+    private var buttons: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(state.shortcuts.enumerated()), id: \.offset) { i, shortcut in
+                Button {
+                    onActivateAppShortcut(shortcut)
+                } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("\(shortcut.title) in \(state.appName)")
+                            // Rows that share their keys can share the title too.
+                            if state.shortcuts.count > 1, !shortcut.parents.isEmpty {
+                                Text(verbatim: shortcut.parents.joined(separator: " › "))
+                                    .font(.system(size: 10 * scale))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    } icon: {
+                        Image(systemName: "arrow.right.circle")
+                    }
+                }
+                .buttonStyle(DisambiguationButtonStyle(isPrimary: true, isFocused: focusedIndex == i))
+                .id(i)
+            }
+
+            if let km = state.keyMinderAction {
+                let kmIndex = state.shortcuts.count
+                let handler = km.handler
+                Button {
+                    onChooseKMAction { handler() }
+                } label: {
+                    Label {
+                        Text(verbatim: km.title)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } icon: {
+                        Image(systemName: "k.circle")
+                    }
+                }
+                .buttonStyle(DisambiguationButtonStyle(isPrimary: false, isFocused: focusedIndex == kmIndex))
+                .id(kmIndex)
+                if let note = km.note {
+                    Text(verbatim: note)
+                        .font(.system(size: 10 * scale))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                }
+            }
+
+            let cancelIndex = state.buttonCount - 1
+            Button {
+                onChooseKMAction {}
+            } label: {
+                Text("Cancel")
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .buttonStyle(DisambiguationButtonStyle(isPrimary: false, isFocused: focusedIndex == cancelIndex))
+            .id(cancelIndex)
         }
     }
 }
@@ -1450,6 +1487,7 @@ private struct DisambiguationOverlay: View {
 /// The action list of the selected row, opened with Space. Navigated like the
 /// disambiguation overlay; scrolls in a popup too low for all actions.
 private struct RowActionOverlay: View {
+    @Environment(\.popupTextScale) private var scale
     let list: RowActionList
     let onChoose: (RowAction) -> Void
 
@@ -1460,7 +1498,7 @@ private struct RowActionOverlay: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(list.shortcut.title)
-                    .font(.headline)
+                    .font(.system(size: 13 * scale, weight: .bold))
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
 
@@ -1473,7 +1511,7 @@ private struct RowActionOverlay: View {
                 }
             }
             .padding(12)
-            .frame(maxWidth: 320)
+            .frame(maxWidth: 320 * scale)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.cornerRadius)
@@ -1491,7 +1529,7 @@ private struct RowActionOverlay: View {
                         Text(verbatim: action.title)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } icon: {
-                        Image(systemName: action.systemImage).frame(width: 18)
+                        Image(systemName: action.systemImage).frame(width: 18 * scale)
                     }
                 }
                 .buttonStyle(DisambiguationButtonStyle(isPrimary: action == .run,
@@ -1503,12 +1541,13 @@ private struct RowActionOverlay: View {
 }
 
 private struct DisambiguationButtonStyle: ButtonStyle {
+    @Environment(\.popupTextScale) private var scale
     let isPrimary: Bool
     var isFocused: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.callout)
+            .font(.system(size: 12 * scale))
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .background(

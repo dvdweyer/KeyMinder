@@ -22,6 +22,8 @@ enum AppRelauncher {
             """,
             "sh", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath,
         ]
+        // /bin/sh would import functions named kill or sleep from an inherited environment.
+        helper.environment = ["PATH": "/usr/bin:/bin"]
         try helper.run()
         NSApp.terminate(nil)
     }

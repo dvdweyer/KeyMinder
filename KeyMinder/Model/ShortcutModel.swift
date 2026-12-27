@@ -117,6 +117,8 @@ enum PopupContent {
     case needsPermission
     /// KeyMinder is trusted but macOS refused to let it read this app (27.3+ per-app access).
     case noAccess(appName: String, pid: pid_t)
+    /// The frontmost app is on the ignore list, and the user clicked the menu-bar icon.
+    case ignoredApp(appName: String)
     case noApp
 }
 

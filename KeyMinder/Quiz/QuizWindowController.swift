@@ -91,15 +91,18 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
 
     private func handle(event: NSEvent, model: QuizModel) -> NSEvent? {
         if event.keyCode == 53 { close(); return nil }  // Escape
+        // A key held a little too long must not skip the result and answer the next question.
+        if event.isARepeat, model.phase != .done { return nil }
 
         switch model.phase {
         case .asking:
             guard let formatted = ShortcutFormatter.keys(from: event) else { return event }
             model.checkAnswer(formatted)
+            // A wrong answer stays until a key is pressed, so that the right one can be read.
+            guard model.phase == .correct else { return nil }
             let roundID = model.roundID
-            let delay: TimeInterval = model.phase == .correct ? 0.8 : 1.5
             advanceTask = Task { @MainActor [weak self, weak model] in
-                try? await Task.sleep(for: .seconds(delay))
+                try? await Task.sleep(for: .seconds(0.8))
                 // Cancelling during Task.sleep only throws CancellationError, which try?
                 // swallows — without this guard a cancelled task still advances, double-
                 // advancing whenever the user skips feedback with a keypress.
@@ -109,7 +112,7 @@ final class QuizWindowController: NSWindowController, NSWindowDelegate {
             }
             return nil
 
-        case .correct, .wrong:
+        case .correct, .wrong, .revealed:
             // Any key press skips the result and advances immediately.
             // Cancel the pending auto-advance so it doesn't fire a second time.
             advanceTask?.cancel()

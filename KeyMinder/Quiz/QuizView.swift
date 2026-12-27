@@ -8,6 +8,8 @@ enum QuizPhase: Equatable {
     case asking
     case correct
     case wrong(pressedKeys: String)
+    /// The user asked for the answer; counts as wrong.
+    case revealed
     case done
 }
 
@@ -25,6 +27,7 @@ final class QuizModel {
     private(set) var activeQuestions: [QuizQuestion]
     private(set) var currentIndex = 0
     private(set) var score = 0
+    private(set) var missed: [QuizQuestion] = []
     private(set) var phase: QuizPhase = .asking
     private(set) var roundID = UUID()
     let appName: String
@@ -48,10 +51,17 @@ final class QuizModel {
     var total: Int { activeQuestions.count }
     var wrongCount: Int {
         let answered = switch phase {
-        case .correct, .wrong: currentIndex + 1
+        case .correct, .wrong, .revealed: currentIndex + 1
         case .asking, .done: currentIndex
         }
         return answered - score
+    }
+
+    /// The result in whole percent; 100 only when every answer was right.
+    var percentage: Int {
+        guard total > 0 else { return 0 }
+        let rounded = Int((Double(score) / Double(total) * 100).rounded())
+        return score == total ? 100 : min(rounded, 99)
     }
 
     /// What VoiceOver should say about the current phase: the question, the result or the score.
@@ -63,11 +73,15 @@ final class QuizModel {
         case .correct:
             return correctAnswer
         case .wrong(let pressed):
-            return String(localized: "You pressed \(spokenKeys(pressed))") + ". " + correctAnswer
+            return String(localized: "You pressed \(spokenKeys(pressed))") + ". " + correctAnswer + ". " + Self.continueHint
+        case .revealed:
+            return correctAnswer + ". " + Self.continueHint
         case .done:
             return spokenText(String(localized: "\(score) correct · \(wrongCount) wrong"))
         }
     }
+
+    static var continueHint: String { String(localized: "Press any key to continue") }
 
     private var correctAnswer: String {
         String(localized: "Correct: \(spokenKeys(current?.keys ?? ""))")
@@ -108,8 +122,15 @@ final class QuizModel {
             score += 1
             phase = .correct
         } else {
+            missed.append(current)
             phase = .wrong(pressedKeys: keys)
         }
+    }
+
+    func revealAnswer() {
+        guard phase == .asking, let current else { return }
+        missed.append(current)
+        phase = .revealed
     }
 
     func advance() {
@@ -133,6 +154,7 @@ final class QuizModel {
         roundID = UUID()
         currentIndex = 0
         score = 0
+        missed = []
         phase = activeQuestions.isEmpty ? .done : .asking
     }
 }
@@ -237,7 +259,7 @@ private struct QuizQuestionView: View {
             Spacer()
 
             answerArea
-                .frame(height: 56)
+                .frame(height: 64)
 
             Spacer()
 
@@ -254,8 +276,12 @@ private struct QuizQuestionView: View {
     private var answerArea: some View {
         switch model.phase {
         case .asking:
-            Text("Press the shortcut…")
-                .foregroundStyle(.tertiary)
+            VStack(spacing: 8) {
+                Text("Press the shortcut…")
+                    .foregroundStyle(.secondary)
+                Button("Show Answer") { model.revealAnswer() }
+                    .controlSize(.small)
+            }
         case .correct:
             if let q = model.current {
                 Label { keysText(q.keys) } icon: {
@@ -271,12 +297,27 @@ private struct QuizQuestionView: View {
                         Text("You pressed \(pressed)")
                     }
                     Text("Correct: \(keysText(q.keys))").foregroundStyle(.secondary)
+                    continueHint
                 }
                 .font(.body.weight(.medium))
+            }
+        case .revealed:
+            if let q = model.current {
+                VStack(spacing: 4) {
+                    Text("Correct: \(keysText(q.keys))")
+                        .font(.title3.weight(.semibold))
+                    continueHint
+                }
             }
         case .done:
             EmptyView()
         }
+    }
+
+    private var continueHint: some View {
+        Text(verbatim: QuizModel.continueHint)
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 }
 
@@ -286,14 +327,10 @@ private struct QuizDoneView: View {
     var model: QuizModel
     var onDone: () -> Void
 
-    private var percentage: Int {
-        guard model.total > 0 else { return 0 }
-        return Int(Double(model.score) / Double(model.total) * 100)
-    }
+    private var percentage: Int { model.percentage }
 
     private var percentageFormatted: String {
-        guard model.total > 0 else { return 0.0.formatted(.percent) }
-        return (Double(model.score) / Double(model.total)).formatted(.percent)
+        (Double(percentage) / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 
     private var symbol: String {
@@ -305,12 +342,13 @@ private struct QuizDoneView: View {
     }
 
     var body: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        VStack(spacing: model.missed.isEmpty ? 20 : 10) {
+            Spacer(minLength: 0)
 
             Image(systemName: symbol)
-                .font(.system(size: 48))
+                .font(.system(size: model.missed.isEmpty ? 48 : 24))
                 .foregroundStyle(symbolColor)
+                .accessibilityHidden(true)
 
             VStack(spacing: 4) {
                 Text("\(model.score) / \(model.total)")
@@ -319,7 +357,7 @@ private struct QuizDoneView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Spacer()
+            if model.missed.isEmpty { Spacer(minLength: 0) } else { missedList }
 
             HStack(spacing: 12) {
                 Button("Quiz Again") { model.restart() }
@@ -327,7 +365,34 @@ private struct QuizDoneView: View {
                 Button("Done", action: onDone)
                     .keyboardShortcut(.cancelAction)
             }
-            .padding(.bottom, 24)
+            .padding(.bottom, model.missed.isEmpty ? 24 : 14)
         }
+    }
+
+    private var missedList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Missed Shortcuts")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.vertical) {
+                VStack(spacing: 4) {
+                    ForEach(Array(model.missed.enumerated()), id: \.offset) { _, question in
+                        HStack(spacing: 12) {
+                            Text(question.title).lineLimit(1)
+                            Spacer(minLength: 0)
+                            keysText(question.keys)
+                                .fontWeight(.medium)
+                                .fixedSize()
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(question.title + ", " + spokenKeys(question.keys))
+                    }
+                }
+                .padding(10)
+            }
+            .background(Theme.sectionHeaderFill, in: RoundedRectangle(cornerRadius: 8))
+        }
+        .padding(.horizontal, 24)
     }
 }

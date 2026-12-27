@@ -4,6 +4,14 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- When several commands in the popup share the keys you press, KeyMinder asks which one to run. Before, nothing happened.
+- “Show Shortcuts” in the menu-bar menu opens the popup, and names the double-tap when no shortcut is set.
+- A click on the menu-bar icon in an ignored app says that KeyMinder ignores it, with a way to your ignored apps. The shortcut and the double-tap stay silent there.
+- Quiz Mode shows its progress while it reads the menus of a slow app; Esc cancels.
+- In the quiz, a wrong answer stays until you press a key. “Show Answer” gives the answer away, and the result lists the shortcuts you missed. Holding a key a little too long no longer answers the next question, and the result is a whole percentage.
+- The popup text size also applies to tips, notices, messages and choices, and there is an Extra Large size.
+- The app icon returns to the default when you turn off “Match app icon to trigger key” or the double-tap trigger.
+- Settings: the double-tap trigger is next to the global shortcut, the text size is under Appearance, and the conflict indicator is explained.
 - While you type Japanese, Chinese or Korean in the filter, Esc and Tab work on the text you are composing. Before, they cleared the filter, closed the popup or moved the selection.
 - Sparkle, the updater, is now version 2.11.1, which includes security fixes. It refuses updates that come as installer packages, which KeyMinder doesn’t use.
 

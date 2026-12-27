@@ -137,12 +137,53 @@ final class QuizModelTests: XCTestCase {
                               appName: "TestApp", appIcon: nil, bundleID: nil)
         XCTAssertEqual(model.announcement, "Copy, in Edit")
         model.checkAnswer("⇧⌘C")
-        XCTAssertEqual(model.announcement, "You pressed Shift Command C. Correct: Command C")
+        XCTAssertEqual(model.announcement, "You pressed Shift Command C. Correct: Command C. Press any key to continue")
         model.advance()
         XCTAssertEqual(model.announcement, "0 correct. 1 wrong")
 
         model.restart()
         model.checkAnswer("⌘C")
         XCTAssertEqual(model.announcement, "Correct: Command C")
+    }
+
+    // MARK: - Missed questions and result
+
+    func testMissedQuestions_wrongAndRevealedAnswersUntilTheNextRound() {
+        let model = makeModel(questionCount: 3)
+        let questions = model.activeQuestions.map(\.title)
+        model.checkAnswer("⌘Z")
+        model.advance()
+        model.revealAnswer()
+        XCTAssertEqual(model.phase, .revealed)
+        XCTAssertEqual(model.wrongCount, 2)
+        model.revealAnswer()
+        model.advance()
+        model.checkAnswer(model.current!.keys)
+        model.revealAnswer()
+        XCTAssertEqual(model.phase, .correct, "an answered question can't be revealed")
+        model.advance()
+        XCTAssertEqual(model.phase, .done)
+        XCTAssertEqual(model.missed.map(\.title), Array(questions.prefix(2)))
+        XCTAssertEqual(model.percentage, 33)
+
+        model.restart()
+        XCTAssertTrue(model.missed.isEmpty)
+    }
+
+    func testPercentage_isRoundedAndFullOnlyWithoutMistakes() {
+        func percentage(right: Int, of total: Int) -> Int {
+            let model = makeModel(questionCount: total)
+            model.includesAllQuestions = true
+            for index in 0..<total {
+                model.checkAnswer(index < right ? model.current!.keys : "⌘Z")
+                model.advance()
+            }
+            return model.percentage
+        }
+        XCTAssertEqual(percentage(right: 13, of: 15), 87)
+        XCTAssertEqual(percentage(right: 14, of: 15), 93)
+        XCTAssertEqual(percentage(right: 15, of: 15), 100)
+        XCTAssertEqual(percentage(right: 299, of: 300), 99)
+        XCTAssertEqual(percentage(right: 0, of: 0), 0)
     }
 }

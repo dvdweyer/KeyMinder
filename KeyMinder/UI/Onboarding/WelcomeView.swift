@@ -256,7 +256,7 @@ private struct WelcomePermissionStep: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Optional iCloud sync copies favourites, ignore rules, and selected preferences to your other Macs.")
+                Text("What KeyMinder reads in menus stays on this Mac, except for favourites and ignore rules if you turn on iCloud sync.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

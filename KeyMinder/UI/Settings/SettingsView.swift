@@ -293,9 +293,7 @@ final class SettingsModel {
         didSet {
             guard !isRefreshing else { return }
             UserDefaults.standard.matchAppIconToTrigger = matchAppIconToTrigger
-            if matchAppIconToTrigger && doubleTapEnabled {
-                appIconVariant = doubleTapModifier.appIconVariant
-            }
+            syncAppIcon()
         }
     }
 
@@ -413,12 +411,13 @@ final class SettingsModel {
     }
 
     private func syncIcons() {
-        if doubleTapEnabled {
-            menuBarIconStyle = doubleTapModifier.menuBarIconStyle
-            if matchAppIconToTrigger { appIconVariant = doubleTapModifier.appIconVariant }
-        } else {
-            menuBarIconStyle = .keyboard
-        }
+        menuBarIconStyle = doubleTapEnabled ? doubleTapModifier.menuBarIconStyle : .keyboard
+        syncAppIcon()
+    }
+
+    private func syncAppIcon() {
+        appIconVariant = .matching(trigger: doubleTapModifier, isEnabled: doubleTapEnabled,
+                                   matchesTrigger: matchAppIconToTrigger)
     }
 
     private var eventMonitor: Any?
@@ -591,6 +590,35 @@ private struct GeneralSettingsBody: View {
 
             Divider()
 
+            Text("Double-tap Trigger")
+                .font(.headline)
+
+            Text("Show KeyMinder by quickly pressing and releasing one modifier key twice.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 10) {
+                Toggle("Enable", isOn: $model.doubleTapEnabled)
+                    .toggleStyle(.switch)
+                if model.doubleTapEnabled {
+                    Picker("Modifier", selection: $model.doubleTapModifier) {
+                        ForEach(DoubleTapModifier.allCases, id: \.self) { mod in
+                            (Text(mod.symbol + " ") + Text(mod.label)).tag(mod)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .frame(maxWidth: 130)
+                }
+            }
+
+            if model.doubleTapEnabled {
+                Toggle("Match app icon to trigger key", isOn: $model.matchAppIconToTrigger)
+            }
+
+            Divider()
+
             Toggle("Launch at Login", isOn: $model.launchAtLogin)
             if model.loginItemNeedsApproval { LoginItemApprovalNote() }
 
@@ -625,35 +653,6 @@ private struct GeneralSettingsBody: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            Text("Double-tap Trigger")
-                .font(.headline)
-
-            Text("Show KeyMinder by quickly pressing and releasing one modifier key twice.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 10) {
-                Toggle("Enable", isOn: $model.doubleTapEnabled)
-                    .toggleStyle(.switch)
-                if model.doubleTapEnabled {
-                    Picker("Modifier", selection: $model.doubleTapModifier) {
-                        ForEach(DoubleTapModifier.allCases, id: \.self) { mod in
-                            (Text(mod.symbol + " ") + Text(mod.label)).tag(mod)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .frame(maxWidth: 130)
-                }
-            }
-
-            if model.doubleTapEnabled {
-                Toggle("Match app icon to trigger key", isOn: $model.matchAppIconToTrigger)
-            }
 
             Divider()
 
@@ -882,6 +881,12 @@ private struct PopupSettingsBody: View {
                 set: { if $0 { ts.resetToSystem() } else { ts.enableCustom() } }
             ))
 
+            Picker("Popup text size", selection: $model.popupTextSize) {
+                ForEach(PopupTextSize.allCases, id: \.self) { size in
+                    Text(size.label).tag(size)
+                }
+            }
+
             Divider()
 
             Text("Popup Display")
@@ -898,12 +903,6 @@ private struct PopupSettingsBody: View {
             }
             .pickerStyle(.menu)
             .labelsHidden()
-
-            Picker("Popup text size", selection: $model.popupTextSize) {
-                ForEach(PopupTextSize.allCases, id: \.self) { size in
-                    Text(size.label).tag(size)
-                }
-            }
         }
         .padding(20)
         .frame(width: settingsWidth, alignment: .topLeading)
@@ -942,7 +941,7 @@ private struct FullDiskAccessRow: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Button("Open Settings…") { FullDiskAccess.openSettings() }
+                    Button("Open System Settings…") { FullDiskAccess.openSettings() }
                         .controlSize(.small)
                 }
             }
@@ -1157,6 +1156,11 @@ private struct ShortcutsSettingsBody: View {
                 Toggle("Show conflict indicator", isOn: $model.showConflictIndicator)
                 ExperimentalBadge()
             }
+
+            Text("An orange triangle marks keys that another command also uses, or that a system-wide shortcut takes first. Point at it to see which one.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Toggle("Edit shortcuts in the popup", isOn: $model.editShortcutsNatively)
