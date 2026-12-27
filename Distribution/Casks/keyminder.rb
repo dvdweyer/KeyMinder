@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cask "keyminder" do
-  version "1.1,762"
-  sha256 "2e90e01fb32321837c65237e028a4bed8616801eea841cbf1107bca3658a24a4"
+  version "1.1,773"
+  sha256 "43c79f79fd572f665059c53c006c737cc6c662bfd8be0f5d27bd47827c2ef626"
 
   url "https://keyminder.app/KeyMinder_#{version.csv.first}.dmg"
   name "KeyMinder"
