@@ -496,13 +496,11 @@ struct PopupRootView: View {
                     Button("Manage…", action: onManageHidden)
                         .controlSize(scale > 1 ? .large : .regular)
                 }
-            case .noQuiz(let appName, let notResponding):
-                if notResponding {
-                    PopupMessageView(text: "\(appName) may not be responding. Try again in a moment.",
-                                     systemImage: "hourglass")
-                } else {
-                    PopupMessageView(text: "\(appName) has no keyboard shortcuts to quiz.", systemImage: "keyboard")
-                }
+            case .noQuiz(let appName):
+                PopupMessageView(text: "\(appName) has no keyboard shortcuts to quiz.", systemImage: "keyboard")
+            case .notResponding(let appName):
+                PopupMessageView(text: "\(appName) may not be responding. Try again in a moment.",
+                                 systemImage: "hourglass")
             case .noApp:
                 PopupMessageView(text: "No active application", systemImage: "app.dashed")
             }

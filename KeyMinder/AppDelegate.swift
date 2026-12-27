@@ -547,6 +547,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             guard !Task.isCancelled else { return }
 
+            if sections.isEmpty {
+                let notResponding = await isNotResponding(pid)
+                guard !Task.isCancelled else { return }
+                if notResponding {
+                    popup.show(.notResponding(appName: appName))
+                    return
+                }
+            }
+
             // Loaded off the main actor unconditionally (cache hit or miss) — these read
             // and parse plists/JSON from disk, which is unnecessary main-thread I/O on
             // this hot path even though it's normally only a few ms. Both provider enums
@@ -577,6 +586,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             shortcuts.ignoredMenuShortcuts = ignoredShortcuts
             popup.show(.shortcuts(shortcuts))
         }
+    }
+
+    /// A hanging app reads like one without menus; asked only after an empty read.
+    private func isNotResponding(_ pid: pid_t) async -> Bool {
+        await Task.detached(priority: .userInitiated) {
+            AccessibilityPermission.access(to: pid) == .notResponding
+        }.value
     }
 
     // MARK: - Pre-cache
@@ -770,21 +786,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             guard !Task.isCancelled else { return }
 
-            // A hanging app reads like one without menus.
-            var notResponding = false
-            if sections.isEmpty {
-                notResponding = await Task.detached(priority: .userInitiated) {
-                    AccessibilityPermission.access(to: pid) == .notResponding
-                }.value
-                guard !Task.isCancelled else { return }
-            }
+            let notResponding = sections.isEmpty ? await isNotResponding(pid) : false
+            guard !Task.isCancelled else { return }
 
             // Before hiding the panel, which cancels whatever is still pending.
             finishPending()
             if popup.isLoading { popup.hide(immediately: true) }
-            if notResponding || !QuizWindowController.show(appName: appName, appIcon: appIcon,
-                                                           bundleID: bundleID, sections: sections) {
-                popup.show(.noQuiz(appName: appName, notResponding: notResponding))
+            if notResponding {
+                popup.show(.notResponding(appName: appName))
+            } else if !QuizWindowController.show(appName: appName, appIcon: appIcon,
+                                                 bundleID: bundleID, sections: sections) {
+                popup.show(.noQuiz(appName: appName))
             }
         }
     }

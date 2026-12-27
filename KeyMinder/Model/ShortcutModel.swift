@@ -121,7 +121,9 @@ enum PopupContent {
     case ignoredApp(appName: String)
     /// Quiz Mode found nothing to ask. Shown here because an alert from the menu-bar menu
     /// doesn't get the keyboard: macOS can refuse to activate KeyMinder.
-    case noQuiz(appName: String, notResponding: Bool)
+    case noQuiz(appName: String)
+    /// The app didn't answer, so its menus couldn't be read.
+    case notResponding(appName: String)
     case noApp
 }
 

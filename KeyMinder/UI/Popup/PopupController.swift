@@ -53,7 +53,7 @@ final class PopupController {
 
     var isVisible: Bool { panel?.isVisible ?? false }
     private(set) var isLoading = false
-    /// The quiz message has no buttons, so Return closes it like an alert.
+    /// These messages have no buttons, so Return closes them like an alert.
     private var closesOnReturn = false
 
     /// True while a row waits for the keys of its new shortcut.
@@ -72,7 +72,10 @@ final class PopupController {
     /// Presents the panel with `content`, fading in over ~0.12 s.
     func show(_ content: PopupContent) {
         if case .loading = content { isLoading = true } else { isLoading = false }
-        if case .noQuiz = content { closesOnReturn = true } else { closesOnReturn = false }
+        switch content {
+        case .noQuiz, .notResponding: closesOnReturn = true
+        default: closesOnReturn = false
+        }
         // Manage the permission-poll timer: run it only while the onboarding
         // screen is visible, and stop it the moment any other content is shown.
         switch content {
@@ -115,10 +118,12 @@ final class PopupController {
         } else {
             panel.makeKeyAndOrderFront(nil)
         }
-        if case .noQuiz(let appName, let notResponding) = content {
-            announce(notResponding
-                     ? String(localized: "\(appName) may not be responding. Try again in a moment.")
-                     : String(localized: "\(appName) has no keyboard shortcuts to quiz."), in: panel)
+        switch content {
+        case .noQuiz(let appName):
+            announce(String(localized: "\(appName) has no keyboard shortcuts to quiz."), in: panel)
+        case .notResponding(let appName):
+            announce(String(localized: "\(appName) may not be responding. Try again in a moment."), in: panel)
+        default: break
         }
         installDismissalMonitors()
 
@@ -296,7 +301,7 @@ final class PopupController {
             return fixedContent(content, size: CGSize(width: 350, height: 72))
         case .needsPermission, .noAccess:
             return fixedContent(content, size: CGSize(width: 420, height: 300))
-        case .noApp, .ignoredApp, .noQuiz:
+        case .noApp, .ignoredApp, .noQuiz, .notResponding:
             return fixedContent(content, size: CGSize(width: 360, height: 200))
         case .shortcuts(let app):
             guard !app.isEmpty else {
