@@ -31,12 +31,6 @@ let package = Package(
         .testTarget(name: "KeyMinderTests", dependencies: ["KeyMinder"], path: "KeyMinderTests", exclude: [
             "ConflictDetectorTests.swift", "DoubleTapTriggerTests.swift", "PopupFilterModelTests.swift",
             "QuizModelTests.swift",
-        ], sources: [
-            "ColorContrastTests.swift", "CustomShortcutsBridgeTests.swift", "FavouritesStoreTests.swift", "IgnoreListStoreTests.swift",
-            "MenuLayoutTests.swift", "PopupKeyRoleTests.swift", "RowActionTests.swift", "ScrapedStringPolicyTests.swift", "SettingsPorterTests.swift",
-            "SettingsSyncLifecycleTests.swift", "SettingsSyncResolverTests.swift", "ShortcutExporterTests.swift",
-            "ShortcutFormatterTests.swift", "ShortcutMatchingTests.swift", "ShortcutRecordingTests.swift", "SpokenKeysTests.swift",
-            "SystemShortcutsProviderTests.swift", "UserKeyEquivalentTests.swift",
         ]),
     ],
     swiftLanguageVersions: [.v5]

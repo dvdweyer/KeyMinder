@@ -10,6 +10,7 @@ Profile: macos, direct, public repo. `dev doctor --matrix` shows the same with t
 
 | Step | Command | State |
 |---|---|---|
+| Package tests, no app launch | `dev test` | ready |
 | Host-app tests (launch the app; asks first) | `dev test --host` | ready |
 | macOS build into scratch DerivedData, signed per INSTALL_SIGNING | `dev build` | ready |
 | Install into /Applications with staging and backup | `dev install` | ready |
@@ -52,6 +53,7 @@ Before a stable release:
 1. `CHANGELOG.md` needs an entry for the version: turn `## [Unreleased]` into a heading such as `## v1.0.196–v1.0.230 — Title (2026-12-01)` and leave a new empty Unreleased above it. The release notes users see in the update window come from every section since the last stable release (`dev sparkle notes` shows them; `dev changelog --write` drafts entries from the commits).
 2. `dev web render` moves the download links, the button and the structured data in `Website/index.html` to the project version; the page's "What's new" section is written by hand. Commit both.
 3. `dev strings check` must pass (`dev localize --fill` fills missing translations after asking).
-4. Push with `dev push` (plain `git push --follow-tags` skips lightweight tags).
+4. Run `dev test --host` (launches the app) for the popup, quiz, conflict and double-tap tests.
+5. Push with `dev push` (plain `git push --follow-tags` skips lightweight tags).
 
 `dev release` refuses while one of these is missing. Website-only changes: `dev web publish`.

@@ -35,7 +35,13 @@ git describe --tags --abbrev=0
 
 1. Fork the repository and create a branch from `main`.
 2. Make your changes.
-3. Build and run the tests yourself before you open the pull request; there is no CI. The tests are a host-app target, so running them launches KeyMinder:
+3. Build and run the tests yourself before you open the pull request; there is no CI. Most tests run without the app:
+
+   ```bash
+   swift test --scratch-path "${TMPDIR%/}/KeyMinder-swiftpm-tests"
+   ```
+
+   The tests for the popup, quiz, conflict indicator and double-tap trigger run only inside KeyMinder. If you change one of these, run the full set too; it launches KeyMinder:
 
    ```bash
    xcodebuild test -project KeyMinder.xcodeproj -scheme KeyMinder -destination platform=macOS
