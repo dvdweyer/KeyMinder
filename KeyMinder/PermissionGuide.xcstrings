@@ -582,6 +582,150 @@
             "state" : "translated",
             "value" : "macOS lets you choose whether KeyMinder can read all apps or only the apps you pick. What KeyMinder reads in menus stays on this Mac, except for favourites and ignore rules if you turn on iCloud sync."
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتيح لك macOS اختيار ما إذا كان بإمكان KeyMinder قراءة جميع التطبيقات أو التطبيقات التي تختارها فقط. ما يقرأه KeyMinder في القوائم يبقى على جهاز Mac هذا، باستثناء المفضلة وقواعد التجاهل إذا قمت بتشغيل مزامنة iCloud."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinder সব অ্যাপ পড়তে পারবে, নাকি শুধু আপনার বেছে নেওয়া অ্যাপগুলি, তা macOS-এ আপনি বেছে নিতে পারেন। KeyMinder মেনুতে যা পড়ে তা এই Mac-এই থাকে, তবে আপনি iCloud সিঙ্ক চালু করলে পছন্দসই ও উপেক্ষা করার নিয়মগুলি এর ব্যতিক্রম।"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I macOS kan du vælge, om KeyMinder må læse alle apps eller kun de apps, du vælger. Det, KeyMinder læser i menuer, bliver på denne Mac, bortset fra favoritter og ignoreringsregler, hvis du slår iCloud-synkronisering til."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS te permite elegir si KeyMinder puede leer todas las apps o solo las que selecciones. Lo que KeyMinder lee en los menús permanece en este Mac, salvo los favoritos y las reglas de exclusión si activas la sincronización con iCloud."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS antaa sinun valita, voiko KeyMinder lukea kaikkia appeja vai vain valitsemiasi appeja. KeyMinderin valikoista lukemat tiedot pysyvät tällä Macilla, lukuun ottamatta suosikkeja ja ohitussääntöjä, jos otat iCloud-synkronoinnin käyttöön."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vous permet de choisir si KeyMinder peut lire toutes les apps ou uniquement celles que vous sélectionnez. Ce que KeyMinder lit dans les menus reste sur ce Mac, à l’exception des favoris et des règles d’exclusion si vous activez la synchronisation iCloud."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS מאפשר לך לבחור אם KeyMinder יוכל לקרוא את כל היישומים או רק את היישומים שבחרת. מה ש‑KeyMinder קורא בתפריטים נשאר ב‑Mac הזה, למעט מועדפים וכללי התעלמות אם סנכרון iCloud מופעל."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS आपको यह चुनने देता है कि KeyMinder सभी ऐप्स को पढ़ सकता है या केवल आपके चुने हुए ऐप्स को। KeyMinder मेनू में जो पढ़ता है, वह इसी Mac पर रहता है; iCloud सिंक चालू करने पर केवल पसंदीदा और अनदेखा करने के नियम इसका अपवाद हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS memungkinkan Anda memilih apakah KeyMinder dapat membaca semua app atau hanya app yang Anda pilih. Yang dibaca KeyMinder di menu tetap berada di Mac ini, kecuali favorit dan aturan pengabaian jika Anda menyalakan sinkronisasi iCloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ti consente di scegliere se KeyMinder può leggere tutte le app o solo quelle che selezioni. Ciò che KeyMinder legge nei menu rimane su questo Mac, tranne i preferiti e le regole di esclusione se attivi la sincronizzazione iCloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeyMinderがすべてのアプリを読み取れるようにするか、選択したアプリだけを読み取れるようにするかは、macOSで選択できます。KeyMinderがメニューから読み取った内容は、このMacから外部に送信されません。ただし、iCloud同期をオンにした場合、よく使う項目と無視ルールは同期されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에서 KeyMinder가 모든 앱을 읽을 수 있게 할지, 사용자가 선택한 앱만 읽을 수 있게 할지 선택할 수 있습니다. KeyMinder가 메뉴에서 읽은 내용은 이 Mac에만 저장됩니다. 단, iCloud 동기화를 켜면 즐겨찾기와 무시 규칙은 예외입니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS lar deg velge om KeyMinder kan lese alle apper eller bare appene du velger. Det KeyMinder leser i menyer, blir værende på denne Macen, bortsett fra favoritter og ignoreringsregler hvis du slår på iCloud-synkronisering."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In macOS kun je kiezen of KeyMinder alle apps mag lezen of alleen de apps die jij selecteert. Wat KeyMinder in menu's leest, blijft op deze Mac, behalve favorieten en negeerregels als je iCloud-synchronisatie inschakelt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pozwala wybrać, czy KeyMinder może odczytywać wszystkie aplikacje, czy tylko te, które wskażesz. To, co KeyMinder odczytuje w menu, pozostaje na tym Macu, z wyjątkiem ulubionych i reguł ignorowania, jeśli włączysz synchronizację z iCloud."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS permite escolher se o KeyMinder pode ler todos os apps ou apenas os apps que você selecionar. O que o KeyMinder lê nos menus permanece neste Mac, exceto os favoritos e as regras de exclusão, caso você ative a sincronização com o iCloud."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS permite-lhe escolher se o KeyMinder pode ler todas as aplicações ou apenas as que selecionar. O que o KeyMinder lê nos menus permanece neste Mac, exceto os favoritos e as regras de exclusão, se ativar a sincronização com iCloud."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS позволяет выбрать, может ли KeyMinder считывать данные всех приложений или только выбранных Вами. Всё, что KeyMinder считывает в меню, остаётся на этом Mac, кроме избранного и правил игнорирования, если Вы включите синхронизацию с iCloud."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS låter dig välja om KeyMinder får läsa alla appar eller bara de appar du väljer. Det som KeyMinder läser i menyer stannar på den här datorn, förutom favoriter och ignoreringsregler om du aktiverar iCloud-synkronisering."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ให้คุณเลือกได้ว่าจะให้ KeyMinder อ่านแอปทั้งหมดหรือเฉพาะแอปที่คุณเลือก ข้อมูลที่ KeyMinder อ่านในเมนูจะอยู่บน Mac เครื่องนี้เท่านั้น ยกเว้นรายการโปรดและกฎการละเว้นหากคุณเปิดใช้การเชื่อมข้อมูล iCloud"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS, KeyMinder’ın tüm uygulamaları mı yoksa yalnızca sizin seçtiğiniz uygulamaları mı okuyabileceğini belirlemenize olanak tanır. KeyMinder’ın menülerde okudukları bu Mac’te kalır; iCloud eşzamanlamasını açarsanız favoriler ve yok sayma kuralları bunun dışındadır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS cho phép bạn chọn để KeyMinder đọc tất cả ứng dụng hoặc chỉ những ứng dụng bạn chọn. Nội dung KeyMinder đọc trong các menu được giữ lại trên máy Mac này, ngoại trừ các mục ưa thích và quy tắc bỏ qua nếu bạn bật đồng bộ hóa iCloud."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 可让你选择允许 KeyMinder 读取所有 App，还是仅读取你选取的 App。KeyMinder 在菜单中读取的内容会保留在这台 Mac 上，但如果你打开 iCloud 同步，个人收藏和忽略规则除外。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 可讓你選擇 KeyMinder 能讀取所有 App，或僅能讀取你挑選的 App。KeyMinder 在選單中讀取的內容會保留在這部 Mac 上；但如果你開啟 iCloud 同步，喜好項目和忽略規則則除外。"
+          }
         }
       }
     }
