@@ -528,10 +528,10 @@ final class PopupController {
                 }
                 let keyModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
                 let role = PopupKeyRole(keyCode: event.keyCode, modifierFlags: event.modifierFlags)
-                let isArrowNavigation = keyModifiers.isEmpty && [123, 124, 125, 126].contains(event.keyCode)
                 let isReturn = event.keyCode == 36 || event.keyCode == 76
                 let editor = self.panel?.firstResponder as? NSTextView
-                if (isArrowNavigation || isReturn), editor?.hasMarkedText() == true {
+                // While an input method composes text, these keys choose, confirm or cancel it.
+                if role != .other || isReturn, editor?.hasMarkedText() == true {
                     return event
                 }
                 if editor?.isFieldEditor == true, self.filterModel?.hasQuery == true,
@@ -593,8 +593,7 @@ final class PopupController {
                     }
                     return event
                 case .actions:
-                    guard let model = self.filterModel, model.canOpenActionList,
-                          editor?.hasMarkedText() != true else { return event }
+                    guard let model = self.filterModel, model.canOpenActionList else { return event }
                     model.openActionList()
                     if let list = model.actionList {
                         announce(list.shortcut.title + ", " + list.focused.title, in: self.panel)

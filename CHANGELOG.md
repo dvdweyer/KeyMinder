@@ -4,6 +4,7 @@ All notable changes to KeyMinder are listed here. Grouped by significant milesto
 
 ## [Unreleased]
 
+- While you type Japanese, Chinese or Korean in the filter, Esc and Tab work on the text you are composing. Before, they cleared the filter, closed the popup or moved the selection.
 - Sparkle, the updater, is now version 2.11.1, which includes security fixes. It refuses updates that come as installer packages, which KeyMinder doesn’t use.
 
 ## v1.1 — macOS 27.3 onboarding and editing shortcuts in the popup (2026-12-26)
